@@ -1,0 +1,2576 @@
+{
+  "probed_at_utc": "2026-12-09T14:53:16.691825+00:00",
+  "cli_executable": "D:/vscode/jialichuang/lceda-pro/lceda-pro.exe",
+  "doctor_before": {
+    "endpoint": "JLCEDAPro6e0e3c6b",
+    "connected": true,
+    "bridgeVersion": "4.1.126.e878aa07",
+    "versionMatch": true,
+    "resultChannel": null
+  },
+  "mode_query": {
+    "mode": "HALF_OFFLINE"
+  },
+  "probe": {
+    "env": {
+      "editorVersion": "4.1.126",
+      "isClient": true,
+      "isHalfOfflineMode": true,
+      "systemLibraryUuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "results": {
+      "ina_ina333": {
+        "key": "ina_ina333",
+        "lcscId": "C19450",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "bf7dbe0ffb894c60aa7e28756a6a08dd",
+          "ordinal": 1,
+          "name": "INA333AIDGKR",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "INA333AIDGKR",
+            "uuid": "200591b4a640422fa44927453367c54e",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "MSOP-8_L3.0-W3.0-P0.65-LS5.0-BL",
+            "uuid": "3f79fa493b634c8cadbc4574f57b48a8",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "MSOP-8_L3.0-W3.0-P0.65-LS5.0-BL",
+            "uuid": "1de5a054e9244f539c6db8238d445f94",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221228/59CEF1477ADA479A0BE730D4BC3C05E2.jpg"
+          ],
+          "description": "放大器数:单路;共模抑制比(CMRR):100dB;输入偏置电流(Ib):200pA;输入失调电压(Vos):25uV;压摆率(SR):0.16V/us;轨到轨:轨到轨输出;",
+          "otherProperty": {
+            "LCSC Part Name": "微功耗(50µA)、零漂移、轨到轨输出仪表放大器",
+            "Supplier Part": "C19450",
+            "Manufacturer": "TI(德州仪器)",
+            "Manufacturer Part": "INA333AIDGKR",
+            "Supplier Footprint": "MSOP-8",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/ina333.pdf",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "200591b4a640422fa44927453367c54e",
+            "Designator": "U?",
+            "Footprint": "3f79fa493b634c8cadbc4574f57b48a8",
+            "3D Model": "1de5a054e9244f539c6db8238d445f94",
+            "3D Model Title": "MSOP-8_L3.0-W3.0-P0.65-LS5.0-BL",
+            "3D Model Transform": "118.11,196.85,0,0,0,0,0,0,0",
+            "Number of Channels": "单路",
+            "Common Mode Rejection Ratio(CMRR)": "100dB",
+            "Ib - Input Bias Current": "200pA",
+            "Vos - Input Offset Voltage": "25uV",
+            "Slew Rate": "0.16V/us",
+            "Rail to Rail": "轨到轨输出",
+            "Output Type": "-",
+            "Quiescent Current(Iq)": "50uA",
+            "Input Offset Voltage Drift(Vos TC)": "100nV/℃",
+            "Operating Temperature": "-40℃~+125℃",
+            "Input Voltage Noise Density": "50nV/√Hz@1kHz",
+            "Input Offset Current(Ios)": "200pA",
+            "Single Supply": "1.8V~5.5V",
+            "Features": "外部电阻增益；零漂移/自动稳零；EMI滤波/RF抑制",
+            "Voltage Gain": "1V/V~1000V/V",
+            "Gain Error": "0.5%",
+            "Name": "={Manufacturer Part}",
+            "Description": "放大器数:单路;共模抑制比(CMRR):100dB;输入偏置电流(Ib):200pA;输入失调电压(Vos):25uV;压摆率(SR):0.16V/us;轨到轨:轨到轨输出;"
+          }
+        },
+        "symbolMeta": {
+          "name": "INA333AIDGKR",
+          "libraryType": "2",
+          "uuid": "200591b4a640422fa44927453367c54e",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "运算放大器/比较器",
+            "仪表放大器"
+          ],
+          "type": 2,
+          "description": "",
+          "subPartNames": [
+            "INA333AIDGKR.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "200591b4a640422fa44927453367c54e",
+          "bodyBBox": {
+            "minX": -35,
+            "minY": -25,
+            "maxX": 35,
+            "maxY": 25
+          },
+          "fullBBox": {
+            "minX": -45,
+            "minY": -25,
+            "maxX": 45,
+            "maxY": 25
+          },
+          "pins": [
+            {
+              "pinId": "e5",
+              "pinNumber": "1",
+              "pinName": "RG",
+              "x": -45,
+              "y": 15,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e9",
+              "pinNumber": "2",
+              "pinName": "VIN-",
+              "x": -45,
+              "y": 5,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e13",
+              "pinNumber": "3",
+              "pinName": "VIN+",
+              "x": -45,
+              "y": -5,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e17",
+              "pinNumber": "4",
+              "pinName": "V-",
+              "x": -45,
+              "y": -15,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e21",
+              "pinNumber": "5",
+              "pinName": "REF",
+              "x": 45,
+              "y": -15,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e25",
+              "pinNumber": "6",
+              "pinName": "VOUT",
+              "x": 45,
+              "y": -5,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e29",
+              "pinNumber": "7",
+              "pinName": "V+",
+              "x": 45,
+              "y": 5,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e33",
+              "pinNumber": "8",
+              "pinName": "RG",
+              "x": 45,
+              "y": 15,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {
+          "INA333AIDGKR.1": {
+            "uuid": "200591b4a640422fa44927453367c54e",
+            "bodyBBox": {
+              "minX": -35,
+              "minY": -25,
+              "maxX": 35,
+              "maxY": 25
+            },
+            "fullBBox": {
+              "minX": -45,
+              "minY": -25,
+              "maxX": 45,
+              "maxY": 25
+            },
+            "pins": [
+              {
+                "pinId": "e5",
+                "pinNumber": "1",
+                "pinName": "RG",
+                "x": -45,
+                "y": 15,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e9",
+                "pinNumber": "2",
+                "pinName": "VIN-",
+                "x": -45,
+                "y": 5,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e13",
+                "pinNumber": "3",
+                "pinName": "VIN+",
+                "x": -45,
+                "y": -5,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e17",
+                "pinNumber": "4",
+                "pinName": "V-",
+                "x": -45,
+                "y": -15,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e21",
+                "pinNumber": "5",
+                "pinName": "REF",
+                "x": 45,
+                "y": -15,
+                "rotation": 0,
+                "side": "right",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e25",
+                "pinNumber": "6",
+                "pinName": "VOUT",
+                "x": 45,
+                "y": -5,
+                "rotation": 0,
+                "side": "right",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e29",
+                "pinNumber": "7",
+                "pinName": "V+",
+                "x": 45,
+                "y": 5,
+                "rotation": 0,
+                "side": "right",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e33",
+                "pinNumber": "8",
+                "pinName": "RG",
+                "x": 45,
+                "y": 15,
+                "rotation": 0,
+                "side": "right",
+                "length": 10,
+                "direction": "Undefined"
+              }
+            ],
+            "textAnchors": []
+          }
+        }
+      },
+      "resistor_0805_5pct": {
+        "key": "resistor_0805_5pct",
+        "lcscId": "C25612",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "71ece58cfd7c44a0905472a9daeaf679",
+          "ordinal": 1,
+          "name": "0805W8J0103T5E",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "0805W8J0103T5E",
+            "uuid": "2a9662e6aded4021bd113c295efdbc83",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "R0805",
+            "uuid": "6cfdf2d0c1ca4752bd1a0125f55b71e9",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "R0805_L2.0-W1.3-H0.6",
+            "uuid": "37a81e68749a4138bd2dfa6897b24b85",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20251111/54A3B61A4A2725DD091FACCAFF4AFF65.jpg"
+          ],
+          "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±5%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+          "otherProperty": {
+            "LCSC Part Name": "厚膜电阻 10kΩ ±5%",
+            "Supplier Part": "C25612",
+            "Manufacturer": "UNI-ROYAL(厚声)",
+            "Manufacturer Part": "0805W8J0103T5E",
+            "Supplier Footprint": "0805",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://item.szlcsc.com/datasheet/0805W8J0103T5E/26355.html",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "2a9662e6aded4021bd113c295efdbc83",
+            "Designator": "R?",
+            "Footprint": "6cfdf2d0c1ca4752bd1a0125f55b71e9",
+            "3D Model": "37a81e68749a4138bd2dfa6897b24b85",
+            "3D Model Title": "R0805_L2.0-W1.3-H0.6",
+            "3D Model Transform": "78.74,51.181,0,0,0,0,0,-0.0005,0",
+            "Type": "厚膜电阻",
+            "Value": "10kΩ",
+            "Tolerance": "±5%",
+            "Power(Watts)": "125mW",
+            "Voltage-Supply(Max)": "150V",
+            "Temperature Coefficient": "±100ppm/℃",
+            "Operating Temperature": "-55℃~+155℃",
+            "Name": "={Value}",
+            "Description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±5%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;"
+          }
+        },
+        "symbolMeta": {
+          "name": "0805W8J0103T5E",
+          "libraryType": "2",
+          "uuid": "2a9662e6aded4021bd113c295efdbc83",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "电阻",
+            "贴片电阻"
+          ],
+          "type": 2,
+          "description": "10KΩ (103) ±5%",
+          "subPartNames": [
+            "0805W8J0103T5E.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "2a9662e6aded4021bd113c295efdbc83",
+          "bodyBBox": {
+            "minX": -10,
+            "minY": -4,
+            "maxX": 10,
+            "maxY": 4
+          },
+          "fullBBox": {
+            "minX": -20,
+            "minY": -4,
+            "maxX": 20,
+            "maxY": 4
+          },
+          "pins": [
+            {
+              "pinId": "e3",
+              "pinNumber": "2",
+              "pinName": "2",
+              "x": 20,
+              "y": 0,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "IN"
+            },
+            {
+              "pinId": "e7",
+              "pinNumber": "1",
+              "pinName": "1",
+              "x": -20,
+              "y": 0,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "IN"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {
+          "0805W8J0103T5E.1": {
+            "uuid": "2a9662e6aded4021bd113c295efdbc83",
+            "bodyBBox": {
+              "minX": -10,
+              "minY": -4,
+              "maxX": 10,
+              "maxY": 4
+            },
+            "fullBBox": {
+              "minX": -20,
+              "minY": -4,
+              "maxX": 20,
+              "maxY": 4
+            },
+            "pins": [
+              {
+                "pinId": "e3",
+                "pinNumber": "2",
+                "pinName": "2",
+                "x": 20,
+                "y": 0,
+                "rotation": 0,
+                "side": "right",
+                "length": 10,
+                "direction": "IN"
+              },
+              {
+                "pinId": "e7",
+                "pinNumber": "1",
+                "pinName": "1",
+                "x": -20,
+                "y": 0,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "IN"
+              }
+            ],
+            "textAnchors": []
+          }
+        }
+      },
+      "vref_ref3025": {
+        "key": "vref_ref3025",
+        "lcscId": "C11334",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "c1515ed107424767bc02b28b8d8d0af3",
+          "ordinal": 1,
+          "name": "REF3025AIDBZR",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "REF3025AIDBZR",
+            "uuid": "cf4e42aa41474b458ec5e2bef12568d1",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+            "uuid": "078e43bc93394f49815211c4fd533d19",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "uuid": "89cb27a44ab2466697082bb9fd73a7d0",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221228/5A8770EB7D6F6B370DEE39A9755FCD03.jpg"
+          ],
+          "description": "输出类型:固定;工作电压:2.55V~5.5V;输出电压:2.5V;输出电流:25mA;精度:±0.2%;",
+          "otherProperty": {
+            "LCSC Part Name": "2.55V~5.5V 串联 50uA 75ppm/℃",
+            "Supplier Part": "C11334",
+            "Manufacturer": "TI(德州仪器)",
+            "Manufacturer Part": "REF3025AIDBZR",
+            "Supplier Footprint": "SOT-23",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://www.ti.com/lit/ds/symlink/ref30.pdf",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "cf4e42aa41474b458ec5e2bef12568d1",
+            "Designator": "U?",
+            "Footprint": "078e43bc93394f49815211c4fd533d19",
+            "3D Model": "89cb27a44ab2466697082bb9fd73a7d0",
+            "3D Model Title": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "3D Model Transform": "114.173,110.236,0,90,0,0,0,0,0",
+            "Output Type": "固定",
+            "Voltage - Supply": "2.55V~5.5V",
+            "Output Voltage": "2.5V",
+            "Output Current": "25mA",
+            "Tolerance": "±0.2%",
+            "Temperature Coefficient": "75ppm/℃",
+            "Reference Type": "串联",
+            "Quiescent Current": "50uA",
+            "Minimum Cathode Current for Regulation": "-",
+            "Noise - 1/10Hz to 10Hz": "28uVp-p",
+            "Noise - 10Hz to 10kHz": "80uVrms",
+            "Operating Temperature": "-40℃~+125℃",
+            "Features": "-",
+            "Name": "={Manufacturer Part}",
+            "Description": "输出类型:固定;工作电压:2.55V~5.5V;输出电压:2.5V;输出电流:25mA;精度:±0.2%;"
+          }
+        },
+        "symbolMeta": {
+          "name": "REF3025AIDBZR",
+          "libraryType": "2",
+          "uuid": "cf4e42aa41474b458ec5e2bef12568d1",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "电源管理",
+            "电压基准芯片"
+          ],
+          "type": 2,
+          "description": "2.5 V, 50 ppm  degC, 50 uA Series (Bandgap) Voltage Reference, -40 to 125 degC, 3-pin SOT-23 (DBZ), Green (RoHS  no SbBr)",
+          "subPartNames": [
+            "REF3025AIDBZR.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "cf4e42aa41474b458ec5e2bef12568d1",
+          "bodyBBox": {
+            "minX": -30,
+            "minY": -20,
+            "maxX": 30,
+            "maxY": 20
+          },
+          "fullBBox": {
+            "minX": -50,
+            "minY": -20,
+            "maxX": 50,
+            "maxY": 20
+          },
+          "pins": [
+            {
+              "pinId": "e4",
+              "pinNumber": "1",
+              "pinName": "IN",
+              "x": -50,
+              "y": 10,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Power"
+            },
+            {
+              "pinId": "e8",
+              "pinNumber": "2",
+              "pinName": "OUT",
+              "x": 50,
+              "y": 10,
+              "rotation": 0,
+              "side": "right",
+              "length": 20,
+              "direction": "Power"
+            },
+            {
+              "pinId": "e12",
+              "pinNumber": "3",
+              "pinName": "GND",
+              "x": 50,
+              "y": -10,
+              "rotation": 0,
+              "side": "right",
+              "length": 20,
+              "direction": "Power"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {
+          "REF3025AIDBZR.1": {
+            "uuid": "cf4e42aa41474b458ec5e2bef12568d1",
+            "bodyBBox": {
+              "minX": -30,
+              "minY": -20,
+              "maxX": 30,
+              "maxY": 20
+            },
+            "fullBBox": {
+              "minX": -50,
+              "minY": -20,
+              "maxX": 50,
+              "maxY": 20
+            },
+            "pins": [
+              {
+                "pinId": "e4",
+                "pinNumber": "1",
+                "pinName": "IN",
+                "x": -50,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Power"
+              },
+              {
+                "pinId": "e8",
+                "pinNumber": "2",
+                "pinName": "OUT",
+                "x": 50,
+                "y": 10,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "Power"
+              },
+              {
+                "pinId": "e12",
+                "pinNumber": "3",
+                "pinName": "GND",
+                "x": 50,
+                "y": -10,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "Power"
+              }
+            ],
+            "textAnchors": []
+          }
+        }
+      },
+      "vref_tl431": {
+        "key": "vref_tl431",
+        "lcscId": "C181103",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "ad194f1756d340bfbd3a7a50507a61b7",
+          "ordinal": 1,
+          "name": "TL431_C181103",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "TL431_C181103",
+            "uuid": "7457199e84d3495ab4db8b7c5e8d2291",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR",
+            "uuid": "fae38395b68f489a87a99c91828ad0fa",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "uuid": "89cb27a44ab2466697082bb9fd73a7d0",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20230108/2A576B48E7C049CC91B1B995049FDEFB.jpg"
+          ],
+          "description": "输出类型:可调;工作电压:-;输出电压:2.5V~36V;输出电流:150mA;精度:±1%;",
+          "otherProperty": {
+            "LCSC Part Name": "并联 50ppm/℃",
+            "Supplier Part": "C181103",
+            "Manufacturer": "HKT(合科泰)",
+            "Manufacturer Part": "TL431",
+            "Supplier Footprint": "SOT-23",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://item.szlcsc.com/datasheet/TL431/192500.html",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "7457199e84d3495ab4db8b7c5e8d2291",
+            "Designator": "U?",
+            "Footprint": "fae38395b68f489a87a99c91828ad0fa",
+            "3D Model": "89cb27a44ab2466697082bb9fd73a7d0",
+            "3D Model Title": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "3D Model Transform": "114.173,110.236,0,90,0,0,0,0,0",
+            "Output Type": "可调",
+            "Voltage - Supply": "-",
+            "Output Voltage": "2.5V~36V",
+            "Output Current": "150mA",
+            "Tolerance": "±1%",
+            "Temperature Coefficient": "50ppm/℃",
+            "Reference Type": "并联",
+            "Quiescent Current": "-",
+            "Minimum Cathode Current for Regulation": "1mA",
+            "Noise - 1/10Hz to 10Hz": "-",
+            "Noise - 10Hz to 10kHz": "-",
+            "Operating Temperature": "-20℃~+85℃",
+            "Features": "温度补偿控制",
+            "Name": "={Manufacturer Part}",
+            "Description": "输出类型:可调;工作电压:-;输出电压:2.5V~36V;输出电流:150mA;精度:±1%;"
+          }
+        },
+        "symbolMeta": {
+          "name": "TL431_C181103",
+          "libraryType": "2",
+          "uuid": "7457199e84d3495ab4db8b7c5e8d2291",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "电源管理",
+            "电压基准芯片"
+          ],
+          "type": 2,
+          "description": "",
+          "subPartNames": [
+            "TL431_C181103.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "7457199e84d3495ab4db8b7c5e8d2291",
+          "bodyBBox": {
+            "minX": -20,
+            "minY": -20,
+            "maxX": 10,
+            "maxY": 20
+          },
+          "fullBBox": {
+            "minX": -20,
+            "minY": -30,
+            "maxX": 10,
+            "maxY": 30
+          },
+          "pins": [
+            {
+              "pinId": "e2",
+              "pinNumber": "1",
+              "pinName": "REF",
+              "x": -10,
+              "y": -30,
+              "rotation": 270,
+              "side": "bottom",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e6",
+              "pinNumber": "2",
+              "pinName": "C",
+              "x": 0,
+              "y": -30,
+              "rotation": 270,
+              "side": "bottom",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e10",
+              "pinNumber": "3",
+              "pinName": "A",
+              "x": -10,
+              "y": 30,
+              "rotation": 90,
+              "side": "top",
+              "length": 10,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {
+          "TL431_C181103.1": {
+            "uuid": "7457199e84d3495ab4db8b7c5e8d2291",
+            "bodyBBox": {
+              "minX": -20,
+              "minY": -20,
+              "maxX": 10,
+              "maxY": 20
+            },
+            "fullBBox": {
+              "minX": -20,
+              "minY": -30,
+              "maxX": 10,
+              "maxY": 30
+            },
+            "pins": [
+              {
+                "pinId": "e2",
+                "pinNumber": "1",
+                "pinName": "REF",
+                "x": -10,
+                "y": -30,
+                "rotation": 270,
+                "side": "bottom",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e6",
+                "pinNumber": "2",
+                "pinName": "C",
+                "x": 0,
+                "y": -30,
+                "rotation": 270,
+                "side": "bottom",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e10",
+                "pinNumber": "3",
+                "pinName": "A",
+                "x": -10,
+                "y": 30,
+                "rotation": 90,
+                "side": "top",
+                "length": 10,
+                "direction": "Undefined"
+              }
+            ],
+            "textAnchors": []
+          }
+        }
+      },
+      "ldo_me6211": {
+        "key": "ldo_me6211",
+        "lcscId": "C82942",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "8cc8873679704d30867fa271a1ce3933",
+          "ordinal": 1,
+          "name": "ME6211C33M5G-N",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "ME6211C33M5G-N",
+            "uuid": "38bf8e5da42e471d898f49106cc1efc1",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+            "uuid": "f5340d43f35d4bbaafc643266e8eedc1",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "uuid": "0a2a1b8f50944f73965918ad6e5fe167",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221231/AABADD18C0F3035BE4EA87C09068C305.jpg"
+          ],
+          "description": "输出极性:正极;工作电压:6V;输出电压:3.3V;输出电压:3.3V;输出电流:500mA;电源纹波抑制比(PSRR):70dB@(1kHz);输出类型:固定;",
+          "otherProperty": {
+            "LCSC Part Name": "3.3V 500mA 6V",
+            "Supplier Part": "C82942",
+            "Manufacturer": "MICRONE(南京微盟)",
+            "Manufacturer Part": "ME6211C33M5G-N",
+            "Supplier Footprint": "SOT-23-5",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://item.szlcsc.com/datasheet/ME6211C33M5G-N/84106.html",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "38bf8e5da42e471d898f49106cc1efc1",
+            "Designator": "LDO?",
+            "Footprint": "f5340d43f35d4bbaafc643266e8eedc1",
+            "3D Model": "0a2a1b8f50944f73965918ad6e5fe167",
+            "3D Model Title": "SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "3D Model Transform": "118.60433,114.173,0,90,0,0,0.0005,0.0005,0",
+            "Output Configuration": "正极",
+            "Voltage - Supply": "6V",
+            "Output Voltage": "3.3V",
+            "Output Current": "500mA",
+            "Power Supply Rejection Ratio (PSRR)": "70dB@(1kHz)",
+            "Voltage Dropout": "120mV@(100mA)",
+            "standby current": "60uA",
+            "Noise": "50uVrms",
+            "Features": "使能控制；短路保护；过流保护",
+            "Operating Temperature": "-40℃~+150℃",
+            "Output Type": "固定",
+            "Number of Outputs": "1",
+            "Name": "={Manufacturer Part}",
+            "Description": "输出极性:正极;工作电压:6V;输出电压:3.3V;输出电压:3.3V;输出电流:500mA;电源纹波抑制比(PSRR):70dB@(1kHz);输出类型:固定;"
+          }
+        },
+        "symbolMeta": {
+          "name": "ME6211C33M5G-N",
+          "libraryType": "2",
+          "uuid": "38bf8e5da42e471d898f49106cc1efc1",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "电源管理",
+            "线性稳压器(LDO)"
+          ],
+          "type": 2,
+          "description": "ME6211C33M5G-N",
+          "subPartNames": [
+            "ME6211C33M5G-N.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "38bf8e5da42e471d898f49106cc1efc1",
+          "bodyBBox": {
+            "minX": -40,
+            "minY": -22,
+            "maxX": 40,
+            "maxY": 22
+          },
+          "fullBBox": {
+            "minX": -50,
+            "minY": -22,
+            "maxX": 50,
+            "maxY": 22
+          },
+          "pins": [
+            {
+              "pinId": "e6",
+              "pinNumber": "1",
+              "pinName": "VIN",
+              "x": -50,
+              "y": 10,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e10",
+              "pinNumber": "2",
+              "pinName": "VSS",
+              "x": -50,
+              "y": 0,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e14",
+              "pinNumber": "3",
+              "pinName": "CE",
+              "x": -50,
+              "y": -10,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e18",
+              "pinNumber": "4",
+              "pinName": "NC",
+              "x": 50,
+              "y": -10,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e22",
+              "pinNumber": "5",
+              "pinName": "VOUT",
+              "x": 50,
+              "y": 10,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {
+          "ME6211C33M5G-N.1": {
+            "uuid": "38bf8e5da42e471d898f49106cc1efc1",
+            "bodyBBox": {
+              "minX": -40,
+              "minY": -22,
+              "maxX": 40,
+              "maxY": 22
+            },
+            "fullBBox": {
+              "minX": -50,
+              "minY": -22,
+              "maxX": 50,
+              "maxY": 22
+            },
+            "pins": [
+              {
+                "pinId": "e6",
+                "pinNumber": "1",
+                "pinName": "VIN",
+                "x": -50,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e10",
+                "pinNumber": "2",
+                "pinName": "VSS",
+                "x": -50,
+                "y": 0,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e14",
+                "pinNumber": "3",
+                "pinName": "CE",
+                "x": -50,
+                "y": -10,
+                "rotation": 180,
+                "side": "left",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e18",
+                "pinNumber": "4",
+                "pinName": "NC",
+                "x": 50,
+                "y": -10,
+                "rotation": 0,
+                "side": "right",
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e22",
+                "pinNumber": "5",
+                "pinName": "VOUT",
+                "x": 50,
+                "y": 10,
+                "rotation": 0,
+                "side": "right",
+                "length": 10,
+                "direction": "Undefined"
+              }
+            ],
+            "textAnchors": []
+          }
+        }
+      },
+      "opamp_opa2333": {
+        "key": "opamp_opa2333",
+        "lcscId": "C38732",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "e68d53da374c43ee86e185ee73693449",
+          "ordinal": 1,
+          "name": "OPA2333AIDR",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "OPA2333AIDR",
+            "uuid": "df5a88f3eb1745b0aabb699d70a3d00d",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",
+            "uuid": "9a7a99f8efd1447bb8a97e5685d724e2",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1",
+            "uuid": "75c24a7891ee4dd6bdac16a7163ff87e",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221229/35CE3E3A469E3A3A7E4909172464F217.jpg"
+          ],
+          "description": "放大器数:双路;输入失调电压(Vos):10uV;增益带宽积(GBW):350kHz;轨到轨:轨到轨输入,轨到轨输出;压摆率(SR):0.16V/us;输入偏置电流(Ib):70pA;",
+          "otherProperty": {
+            "LCSC Part Name": "1.8V微功耗、零漂移CMOS运算放大器",
+            "Supplier Part": "C38732",
+            "Manufacturer": "TI(德州仪器)",
+            "Manufacturer Part": "OPA2333AIDR",
+            "Supplier Footprint": "SOP-8",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/opa2333.pdf",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "df5a88f3eb1745b0aabb699d70a3d00d",
+            "Designator": "U?",
+            "Footprint": "9a7a99f8efd1447bb8a97e5685d724e2",
+            "3D Model": "75c24a7891ee4dd6bdac16a7163ff87e",
+            "3D Model Title": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1",
+            "3D Model Transform": "192.913,236.22,0,0,0,0,-0.393,2.749,0",
+            "Number of Channels": "双路",
+            "Single Supply": "1.8V~5.5V",
+            "Dual Supply": "900mV~2.75V；-2.75V~-900mV",
+            "Vos - Input Offset Voltage": "10uV",
+            "Input Offset Voltage Drift(Vos TC)": "50nV/℃",
+            "Gain Bandwidth Product": "350kHz",
+            "Rail to Rail": "轨到轨输入,轨到轨输出",
+            "Slew Rate": "0.16V/us",
+            "Common Mode Rejection Ratio(CMRR)": "130dB",
+            "Input Voltage Noise Density": "-",
+            "Ib - Input Bias Current": "70pA",
+            "Quiescent Current(Iq)": "17uA",
+            "Output Current": "5mA",
+            "Input Offset Current(Ios)": "150pA",
+            "Operating Temperature": "-40℃~+125℃",
+            "Features": "内置补偿；零漂移/自动稳零；反相位输入保护；过压保护",
+            "Name": "={Manufacturer Part}",
+            "Description": "放大器数:双路;输入失调电压(Vos):10uV;增益带宽积(GBW):350kHz;轨到轨:轨到轨输入,轨到轨输出;压摆率(SR):0.16V/us;输入偏置电流(Ib):70pA;"
+          }
+        },
+        "symbolMeta": {
+          "name": "OPA2333AIDR",
+          "libraryType": "2",
+          "uuid": "df5a88f3eb1745b0aabb699d70a3d00d",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "运算放大器/比较器",
+            "精密运放"
+          ],
+          "type": 2,
+          "description": "17 uA, MicroPower, Precision, Zero Drift CMOS Operational Amplifier, 1.8 to 5.5 V, -40 to 125 degC, 8-pin SOIC (D8), Green (RoHS  no SbBr)",
+          "subPartNames": [
+            "OPA2333AIDR.1",
+            "OPA2333AIDR.2"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "df5a88f3eb1745b0aabb699d70a3d00d",
+          "bodyBBox": {
+            "minX": -20.5,
+            "minY": -20.5,
+            "maxX": 20.5,
+            "maxY": 20.5
+          },
+          "fullBBox": {
+            "minX": -40,
+            "minY": -40,
+            "maxX": 40,
+            "maxY": 40
+          },
+          "pins": [
+            {
+              "pinId": "e9",
+              "pinNumber": "1",
+              "pinName": "OUT A",
+              "x": 40,
+              "y": 0,
+              "rotation": 0,
+              "side": "right",
+              "length": 20,
+              "direction": "OUT"
+            },
+            {
+              "pinId": "e13",
+              "pinNumber": "3",
+              "pinName": "IN A+",
+              "x": -40,
+              "y": -10,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e17",
+              "pinNumber": "2",
+              "pinName": "IN A-",
+              "x": -40,
+              "y": 10,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e21",
+              "pinNumber": "4",
+              "pinName": "V-",
+              "x": 0,
+              "y": -40,
+              "rotation": 270,
+              "side": "bottom",
+              "length": 20,
+              "direction": "Power"
+            },
+            {
+              "pinId": "e25",
+              "pinNumber": "8",
+              "pinName": "V+",
+              "x": 0,
+              "y": 40,
+              "rotation": 90,
+              "side": "top",
+              "length": 20,
+              "direction": "Power"
+            }
+          ],
+          "textAnchors": [],
+          "subPartName": "OPA2333AIDR.1"
+        },
+        "subPartGeometries": {
+          "OPA2333AIDR.1": {
+            "uuid": "df5a88f3eb1745b0aabb699d70a3d00d",
+            "bodyBBox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "fullBBox": {
+              "minX": -40,
+              "minY": -40,
+              "maxX": 40,
+              "maxY": 40
+            },
+            "pins": [
+              {
+                "pinId": "e9",
+                "pinNumber": "1",
+                "pinName": "OUT A",
+                "x": 40,
+                "y": 0,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "OUT"
+              },
+              {
+                "pinId": "e13",
+                "pinNumber": "3",
+                "pinName": "IN A+",
+                "x": -40,
+                "y": -10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e17",
+                "pinNumber": "2",
+                "pinName": "IN A-",
+                "x": -40,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e21",
+                "pinNumber": "4",
+                "pinName": "V-",
+                "x": 0,
+                "y": -40,
+                "rotation": 270,
+                "side": "bottom",
+                "length": 20,
+                "direction": "Power"
+              },
+              {
+                "pinId": "e25",
+                "pinNumber": "8",
+                "pinName": "V+",
+                "x": 0,
+                "y": 40,
+                "rotation": 90,
+                "side": "top",
+                "length": 20,
+                "direction": "Power"
+              }
+            ],
+            "textAnchors": [],
+            "subPartName": "OPA2333AIDR.1"
+          },
+          "OPA2333AIDR.2": {
+            "uuid": "df5a88f3eb1745b0aabb699d70a3d00d",
+            "bodyBBox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "fullBBox": {
+              "minX": -40,
+              "minY": -20.5,
+              "maxX": 40,
+              "maxY": 20.5
+            },
+            "pins": [
+              {
+                "pinId": "e35",
+                "pinNumber": "7",
+                "pinName": "OUT B",
+                "x": 40,
+                "y": 0,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "OUT"
+              },
+              {
+                "pinId": "e39",
+                "pinNumber": "5",
+                "pinName": "IN B+",
+                "x": -40,
+                "y": -10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e43",
+                "pinNumber": "6",
+                "pinName": "IN B-",
+                "x": -40,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              }
+            ],
+            "textAnchors": [],
+            "subPartName": "OPA2333AIDR.2"
+          }
+        }
+      },
+      "opamp_opa2376": {
+        "key": "opamp_opa2376",
+        "lcscId": "C46316",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "cb465db4d6064755ac22676bbe4f0fee",
+          "ordinal": 1,
+          "name": "OPA2376AIDR",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "OPA2376AID",
+            "uuid": "51c044712a284249b35d8bff83823346",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+            "uuid": "2e6932429ae745aea190762fe65ff34b",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+            "uuid": "e81d2f7d937b4a6ab1dca543ff5d56a4",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221230/617EA973E9D8E8064B0F3B18A63BC8EF.jpg"
+          ],
+          "description": "放大器数:双路;输入失调电压(Vos):5uV;增益带宽积(GBW):5.5MHz;轨到轨:轨到轨输入,轨到轨输出;压摆率(SR):2V/us;输入偏置电流(Ib):0.2pA;",
+          "otherProperty": {
+            "LCSC Part Name": "低噪声、低静态电流、精密运算放大器",
+            "Supplier Part": "C46316",
+            "Manufacturer": "TI(德州仪器)",
+            "Manufacturer Part": "OPA2376AIDR",
+            "Supplier Footprint": "SOIC-8",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/opa376.pdf",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "51c044712a284249b35d8bff83823346",
+            "Designator": "U?",
+            "Footprint": "2e6932429ae745aea190762fe65ff34b",
+            "3D Model": "e81d2f7d937b4a6ab1dca543ff5d56a4",
+            "3D Model Title": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+            "3D Model Transform": "192.913,236.22,0,0,0,0,0,0,0",
+            "Number of Channels": "双路",
+            "Single Supply": "2.2V~5.5V",
+            "Dual Supply": "-2.75V~-1.1V；1.1V~2.75V",
+            "Vos - Input Offset Voltage": "5uV",
+            "Input Offset Voltage Drift(Vos TC)": "260nV/℃",
+            "Gain Bandwidth Product": "5.5MHz",
+            "Rail to Rail": "轨到轨输入,轨到轨输出",
+            "Slew Rate": "2V/us",
+            "Common Mode Rejection Ratio(CMRR)": "76dB",
+            "Input Voltage Noise Density": "7.5nV/√Hz@1kHz",
+            "Ib - Input Bias Current": "0.2pA",
+            "Quiescent Current(Iq)": "760uA",
+            "Output Current": "30mA",
+            "Input Offset Current(Ios)": "0.2pA",
+            "Operating Temperature": "-40℃~+125℃",
+            "Features": "ESD保护；反相位输入保护",
+            "Name": "={Manufacturer Part}",
+            "Description": "放大器数:双路;输入失调电压(Vos):5uV;增益带宽积(GBW):5.5MHz;轨到轨:轨到轨输入,轨到轨输出;压摆率(SR):2V/us;输入偏置电流(Ib):0.2pA;"
+          }
+        },
+        "symbolMeta": {
+          "name": "OPA2376AID",
+          "libraryType": "2",
+          "uuid": "51c044712a284249b35d8bff83823346",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "运算放大器/比较器",
+            "精密运放"
+          ],
+          "type": 2,
+          "description": "",
+          "subPartNames": [
+            "OPA2376AID.1",
+            "OPA2376AID.2"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "51c044712a284249b35d8bff83823346",
+          "bodyBBox": {
+            "minX": -20.5,
+            "minY": -20.5,
+            "maxX": 20.5,
+            "maxY": 20.5
+          },
+          "fullBBox": {
+            "minX": -40,
+            "minY": -40,
+            "maxX": 40,
+            "maxY": 40
+          },
+          "pins": [
+            {
+              "pinId": "e3",
+              "pinNumber": "8",
+              "pinName": "V+",
+              "x": 0,
+              "y": 40,
+              "rotation": 90,
+              "side": "top",
+              "length": 20,
+              "direction": "Power"
+            },
+            {
+              "pinId": "e7",
+              "pinNumber": "4",
+              "pinName": "V-",
+              "x": 0,
+              "y": -40,
+              "rotation": 270,
+              "side": "bottom",
+              "length": 20,
+              "direction": "Power"
+            },
+            {
+              "pinId": "e11",
+              "pinNumber": "2",
+              "pinName": "IN A-",
+              "x": -40,
+              "y": 10,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e15",
+              "pinNumber": "3",
+              "pinName": "IN A+",
+              "x": -40,
+              "y": -10,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e19",
+              "pinNumber": "1",
+              "pinName": "OUT A",
+              "x": 40,
+              "y": 0,
+              "rotation": 0,
+              "side": "right",
+              "length": 20,
+              "direction": "OUT"
+            }
+          ],
+          "textAnchors": [],
+          "subPartName": "OPA2376AID.1"
+        },
+        "subPartGeometries": {
+          "OPA2376AID.1": {
+            "uuid": "51c044712a284249b35d8bff83823346",
+            "bodyBBox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "fullBBox": {
+              "minX": -40,
+              "minY": -40,
+              "maxX": 40,
+              "maxY": 40
+            },
+            "pins": [
+              {
+                "pinId": "e3",
+                "pinNumber": "8",
+                "pinName": "V+",
+                "x": 0,
+                "y": 40,
+                "rotation": 90,
+                "side": "top",
+                "length": 20,
+                "direction": "Power"
+              },
+              {
+                "pinId": "e7",
+                "pinNumber": "4",
+                "pinName": "V-",
+                "x": 0,
+                "y": -40,
+                "rotation": 270,
+                "side": "bottom",
+                "length": 20,
+                "direction": "Power"
+              },
+              {
+                "pinId": "e11",
+                "pinNumber": "2",
+                "pinName": "IN A-",
+                "x": -40,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e15",
+                "pinNumber": "3",
+                "pinName": "IN A+",
+                "x": -40,
+                "y": -10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e19",
+                "pinNumber": "1",
+                "pinName": "OUT A",
+                "x": 40,
+                "y": 0,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "OUT"
+              }
+            ],
+            "textAnchors": [],
+            "subPartName": "OPA2376AID.1"
+          },
+          "OPA2376AID.2": {
+            "uuid": "51c044712a284249b35d8bff83823346",
+            "bodyBBox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "fullBBox": {
+              "minX": -40,
+              "minY": -20.5,
+              "maxX": 40,
+              "maxY": 20.5
+            },
+            "pins": [
+              {
+                "pinId": "e31",
+                "pinNumber": "6",
+                "pinName": "IN B-",
+                "x": -40,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e35",
+                "pinNumber": "5",
+                "pinName": "IN B+",
+                "x": -40,
+                "y": -10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e39",
+                "pinNumber": "7",
+                "pinName": "OUT B",
+                "x": 40,
+                "y": 0,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "OUT"
+              }
+            ],
+            "textAnchors": [],
+            "subPartName": "OPA2376AID.2"
+          }
+        }
+      },
+      "opamp_ne5532": {
+        "key": "opamp_ne5532",
+        "lcscId": "C7426",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "d54eeed0024e411cae277a08da511556",
+          "ordinal": 1,
+          "name": "NE5532DR",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "NE5532DR",
+            "uuid": "39ae5b3ae4b14082aed18226d5c35a8e",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+            "uuid": "2e6932429ae745aea190762fe65ff34b",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+            "uuid": "e81d2f7d937b4a6ab1dca543ff5d56a4",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221228/C6D08BF7C0E10E2AE96EFC1911C63F9F.jpg"
+          ],
+          "description": "放大器数:2;轨到轨:-;增益带宽积(GBW):10MHz;输入失调电压(Vos):500uV;压摆率(SR):9V/us;输入偏置电流(Ib):1uA;",
+          "otherProperty": {
+            "LCSC Part Name": "低噪声双运算放大器",
+            "Supplier Part": "C7426",
+            "Manufacturer": "TI(德州仪器)",
+            "Manufacturer Part": "NE5532DR",
+            "Supplier Footprint": "SOIC-8",
+            "JLCPCB Part Class": "Basic Part",
+            "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/ne5532.pdf",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "39ae5b3ae4b14082aed18226d5c35a8e",
+            "Designator": "U?",
+            "Footprint": "2e6932429ae745aea190762fe65ff34b",
+            "3D Model": "e81d2f7d937b4a6ab1dca543ff5d56a4",
+            "3D Model Title": "SOIC-8_L4.9-W3.9-H1.7-LS6.0-P1.27",
+            "3D Model Transform": "192.913,236.22,0,0,0,0,0,0,0",
+            "Number of Channels": "2",
+            "Rail to Rail": "-",
+            "Gain Bandwidth Product": "10MHz",
+            "Vos - Input Offset Voltage": "500uV",
+            "Input Offset Voltage Drift(Vos TC)": "5uV/℃",
+            "Slew Rate": "9V/us",
+            "Ib - Input Bias Current": "1uA",
+            "Input Offset Current(Ios)": "10nA",
+            "Input Voltage Noise Density": "5nV/√Hz@1kHz",
+            "Common Mode Rejection Ratio(CMRR)": "100dB",
+            "Quiescent Current": "16mA",
+            "Output Current": "38mA",
+            "Operating Temperature": "0℃~+70℃",
+            "Single supply": "-",
+            "Dual Supply": "-15V~15V",
+            "Features": "内置补偿",
+            "Name": "={Manufacturer Part}",
+            "Description": "放大器数:2;轨到轨:-;增益带宽积(GBW):10MHz;输入失调电压(Vos):500uV;压摆率(SR):9V/us;输入偏置电流(Ib):1uA;"
+          }
+        },
+        "symbolMeta": {
+          "name": "NE5532DR",
+          "libraryType": "2",
+          "uuid": "39ae5b3ae4b14082aed18226d5c35a8e",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "运算放大器/比较器",
+            "运算放大器"
+          ],
+          "type": 2,
+          "description": "Dual Low-Noise High-Speed Audio Operational Amplifier, 10 to 30 V, 0 to 70 degC, 8-pin SOIC (D8), Green (RoHS  no SbBr)",
+          "subPartNames": [
+            "NE5532DR.2",
+            "NE5532DR.3"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "39ae5b3ae4b14082aed18226d5c35a8e",
+          "bodyBBox": {
+            "minX": -20.5,
+            "minY": -20.5,
+            "maxX": 20.5,
+            "maxY": 20.5
+          },
+          "fullBBox": {
+            "minX": -40,
+            "minY": -30,
+            "maxX": 40,
+            "maxY": 30
+          },
+          "pins": [
+            {
+              "pinId": "e4",
+              "pinNumber": "1",
+              "pinName": "OUT1",
+              "x": 40,
+              "y": 0,
+              "rotation": 0,
+              "side": "right",
+              "length": 20,
+              "direction": "OUT"
+            },
+            {
+              "pinId": "e8",
+              "pinNumber": "2",
+              "pinName": "IN1-",
+              "x": -40,
+              "y": 10,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e12",
+              "pinNumber": "3",
+              "pinName": "IN1+",
+              "x": -40,
+              "y": -10,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e16",
+              "pinNumber": "8",
+              "pinName": "VCC+",
+              "x": 0,
+              "y": 30,
+              "rotation": 90,
+              "side": "top",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e20",
+              "pinNumber": "4",
+              "pinName": "VCC-/GND",
+              "x": 0,
+              "y": -30,
+              "rotation": 270,
+              "side": "bottom",
+              "length": 20,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": [],
+          "subPartName": "NE5532DR.2"
+        },
+        "subPartGeometries": {
+          "NE5532DR.2": {
+            "uuid": "39ae5b3ae4b14082aed18226d5c35a8e",
+            "bodyBBox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "fullBBox": {
+              "minX": -40,
+              "minY": -30,
+              "maxX": 40,
+              "maxY": 30
+            },
+            "pins": [
+              {
+                "pinId": "e4",
+                "pinNumber": "1",
+                "pinName": "OUT1",
+                "x": 40,
+                "y": 0,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "OUT"
+              },
+              {
+                "pinId": "e8",
+                "pinNumber": "2",
+                "pinName": "IN1-",
+                "x": -40,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e12",
+                "pinNumber": "3",
+                "pinName": "IN1+",
+                "x": -40,
+                "y": -10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e16",
+                "pinNumber": "8",
+                "pinName": "VCC+",
+                "x": 0,
+                "y": 30,
+                "rotation": 90,
+                "side": "top",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e20",
+                "pinNumber": "4",
+                "pinName": "VCC-/GND",
+                "x": 0,
+                "y": -30,
+                "rotation": 270,
+                "side": "bottom",
+                "length": 20,
+                "direction": "Undefined"
+              }
+            ],
+            "textAnchors": [],
+            "subPartName": "NE5532DR.2"
+          },
+          "NE5532DR.3": {
+            "uuid": "39ae5b3ae4b14082aed18226d5c35a8e",
+            "bodyBBox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "fullBBox": {
+              "minX": -40,
+              "minY": -20.5,
+              "maxX": 40,
+              "maxY": 20.5
+            },
+            "pins": [
+              {
+                "pinId": "e28",
+                "pinNumber": "5",
+                "pinName": "IN2+",
+                "x": -40,
+                "y": -10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e32",
+                "pinNumber": "6",
+                "pinName": "IN2-",
+                "x": -40,
+                "y": 10,
+                "rotation": 180,
+                "side": "left",
+                "length": 20,
+                "direction": "Undefined"
+              },
+              {
+                "pinId": "e36",
+                "pinNumber": "7",
+                "pinName": "OUT2",
+                "x": 40,
+                "y": 0,
+                "rotation": 0,
+                "side": "right",
+                "length": 20,
+                "direction": "OUT"
+              }
+            ],
+            "textAnchors": [],
+            "subPartName": "NE5532DR.3"
+          }
+        }
+      },
+      "diode_bat54s": {
+        "key": "diode_bat54s",
+        "lcscId": "C83935",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "c60eb69ada72435bbe6b26732814ea62",
+          "ordinal": 1,
+          "name": "BAT54S_C83935",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "BAT54S",
+            "uuid": "2374c284d3cf4d2d8585d96ce0d53fa6",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+            "uuid": "bdad16194d454cb292a50525f39c3ffd",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+            "uuid": "c62791f0466c4ae2a892c056b845b0ca",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221231/8C4C5E76723F78203E5F24F69851D45E.jpg"
+          ],
+          "description": "正向压降(Vf):800mV@100mA;直流反向耐压(Vr):30V;整流电流:200mA;",
+          "otherProperty": {
+            "LCSC Part Name": "电压:30V 电流:200mA",
+            "Supplier Part": "C83935",
+            "Manufacturer": "ST(先科)",
+            "Manufacturer Part": "BAT54S",
+            "Supplier Footprint": "SOT-23",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://item.szlcsc.com/datasheet/BAT54S/85103.html",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "2374c284d3cf4d2d8585d96ce0d53fa6",
+            "Designator": "D?",
+            "Footprint": "bdad16194d454cb292a50525f39c3ffd",
+            "3D Model": "c62791f0466c4ae2a892c056b845b0ca",
+            "3D Model Title": "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95",
+            "3D Model Transform": "98.425,114.173,0,180,0,0,0.0005,-0.0005,0",
+            "Voltage - Forward(Vf@If)": "800mV@100mA",
+            "Voltage - DC Reverse(Vr)": "30V",
+            "Current - Rectified": "200mA",
+            "Reverse Leakage Current (Ir)": "2uA@25V",
+            "Operating Junction Temperature Range": "-55℃~+150℃",
+            "Non-Repetitive Peak Forward Surge Current": "600mA",
+            "Name": "={Manufacturer Part}",
+            "Description": "正向压降(Vf):800mV@100mA;直流反向耐压(Vr):30V;整流电流:200mA;"
+          }
+        },
+        "symbolMeta": {
+          "name": "BAT54S",
+          "libraryType": "2",
+          "uuid": "2374c284d3cf4d2d8585d96ce0d53fa6",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "二极管",
+            "肖特基二极管"
+          ],
+          "type": 2,
+          "description": "BAT54S",
+          "subPartNames": [
+            "BAT54S.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "2374c284d3cf4d2d8585d96ce0d53fa6",
+          "bodyBBox": {
+            "minX": -13.5,
+            "minY": -18.5,
+            "maxX": 10.5,
+            "maxY": 18.5
+          },
+          "fullBBox": {
+            "minX": -25,
+            "minY": -18.5,
+            "maxX": 25,
+            "maxY": 18.5
+          },
+          "pins": [
+            {
+              "pinId": "e3",
+              "pinNumber": "1",
+              "pinName": "A1",
+              "x": -25,
+              "y": 10,
+              "rotation": 180,
+              "side": "left",
+              "length": 15,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e7",
+              "pinNumber": "3",
+              "pinName": "A",
+              "x": 25,
+              "y": 0,
+              "rotation": 0,
+              "side": "right",
+              "length": 15,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e13",
+              "pinNumber": "2",
+              "pinName": "K2",
+              "x": -25,
+              "y": -10,
+              "rotation": 180,
+              "side": "left",
+              "length": 15,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {}
+      },
+      "ldo_lp5907": {
+        "key": "ldo_lp5907",
+        "lcscId": "C80670",
+        "error": "'symbolMeta'"
+      },
+      "ldo_xc6206": {
+        "key": "ldo_xc6206",
+        "lcscId": "C5446",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "3c7529e264044fad8ab98f491bd5501d",
+          "ordinal": 1,
+          "name": "XC6206P332MR-G_C5446",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "XC6206P332MR",
+            "uuid": "c662762d61e64121bd8012795f4738d7",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
+            "uuid": "078e43bc93394f49815211c4fd533d19",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "uuid": "89cb27a44ab2466697082bb9fd73a7d0",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221228/12448202538CA5D4927EA3718B61A9EA.jpg"
+          ],
+          "description": "输出极性:正极;工作电压:6V;输出电压:3.3V;输出电流:200mA;电源纹波抑制比(PSRR):-;输出类型:固定;",
+          "otherProperty": {
+            "LCSC Part Name": "3.3V 200mA 6V",
+            "Supplier Part": "C5446",
+            "Manufacturer": "TOREX(特瑞仕)",
+            "Manufacturer Part": "XC6206P332MR-G",
+            "Supplier Footprint": "SOT-23-3L",
+            "JLCPCB Part Class": "Basic Part",
+            "Datasheet": "https://item.szlcsc.com/datasheet/XC6206P332MR-G/5896.html",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "c662762d61e64121bd8012795f4738d7",
+            "Designator": "U?",
+            "Footprint": "078e43bc93394f49815211c4fd533d19",
+            "3D Model": "89cb27a44ab2466697082bb9fd73a7d0",
+            "3D Model Title": "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95",
+            "3D Model Transform": "114.173,110.236,0,90,0,0,0,0,0",
+            "Output Configuration": "正极",
+            "Voltage - Supply": "6V",
+            "Output Voltage": "3.3V",
+            "Output Current": "200mA",
+            "Power Supply Rejection Ratio (PSRR)": "-",
+            "Voltage Dropout": "-",
+            "standby current": "1uA",
+            "Noise": "-",
+            "Features": "短路保护；过流保护",
+            "Operating Temperature": "-40℃~+85℃@(Ta)",
+            "Output Type": "固定",
+            "Number of Outputs": "1",
+            "Name": "={Manufacturer Part}",
+            "Description": "输出极性:正极;工作电压:6V;输出电压:3.3V;输出电流:200mA;电源纹波抑制比(PSRR):-;输出类型:固定;"
+          }
+        },
+        "symbolMeta": {
+          "name": "XC6206P332MR",
+          "libraryType": "2",
+          "uuid": "c662762d61e64121bd8012795f4738d7",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "电源管理",
+            "线性稳压器(LDO)"
+          ],
+          "type": 2,
+          "description": "",
+          "subPartNames": [
+            "XC6206P332MR.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "c662762d61e64121bd8012795f4738d7",
+          "bodyBBox": {
+            "minX": -20,
+            "minY": -30,
+            "maxX": 20,
+            "maxY": 30
+          },
+          "fullBBox": {
+            "minX": -40,
+            "minY": -30,
+            "maxX": 40,
+            "maxY": 30
+          },
+          "pins": [
+            {
+              "pinId": "e4",
+              "pinNumber": "1",
+              "pinName": "GND",
+              "x": 40,
+              "y": -20,
+              "rotation": 0,
+              "side": "right",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e8",
+              "pinNumber": "3",
+              "pinName": "Vin",
+              "x": -40,
+              "y": 0,
+              "rotation": 180,
+              "side": "left",
+              "length": 20,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e12",
+              "pinNumber": "2",
+              "pinName": "Vout",
+              "x": 40,
+              "y": 20,
+              "rotation": 0,
+              "side": "right",
+              "length": 20,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {}
+      },
+      "adc_ads1115": {
+        "key": "adc_ads1115",
+        "lcscId": "C37593",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "a22949b2acfa4098bd5b427b382a118c",
+          "ordinal": 1,
+          "name": "ADS1115IDGSR",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "ADS1115IDGSR",
+            "uuid": "68c489943b38428c81f03f8d04b2727d",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL",
+            "uuid": "0410a7744ab64f6b9a8107a9b83504ef",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "MSOP-10_L3.0-W3.0-H1.1-LS5.0-P0.50",
+            "uuid": "b42a31f9e1fa4643bc7ea573b9bba7ed",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20221229/5459F1D6CE51EE1D28F9655A23DBC449.jpg"
+          ],
+          "description": "分辨率(位):16;采样率:860Hz;工作电压:2V~5.5V;接口类型:I2C;",
+          "otherProperty": {
+            "LCSC Part Name": "具有内部基准、振荡器和可编程比较器且兼容 I2C 的ADS111x、超小型、低功耗 860SPS、16位ADC",
+            "Supplier Part": "C37593",
+            "Manufacturer": "TI(德州仪器)",
+            "Manufacturer Part": "ADS1115IDGSR",
+            "Supplier Footprint": "VSSOP-10",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://www.ti.com/cn/lit/ds/symlink/ads1115.pdf",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "68c489943b38428c81f03f8d04b2727d",
+            "Designator": "U?",
+            "Footprint": "0410a7744ab64f6b9a8107a9b83504ef",
+            "3D Model": "b42a31f9e1fa4643bc7ea573b9bba7ed",
+            "3D Model Title": "MSOP-10_L3.0-W3.0-H1.1-LS5.0-P0.50",
+            "3D Model Transform": "118.11,196.85,0,0,0,0,0,0,0",
+            "Resolution (Bits)": "16",
+            "Sampling Rate": "860Hz",
+            "number of channels": "4",
+            "Voltage - Supply": "2V~5.5V",
+            "Interface": "I2C",
+            "differential input": "是",
+            "Integral non - linearity": "1LSB",
+            "Operating Temperature": "-40℃~+125℃",
+            "Signal-to-Noise Ratio": "-",
+            "Clock/Oscillator": "内置",
+            "Clock Frequency": "-",
+            "Voltage Reference": "内置",
+            "Programmable Gain": "支持",
+            "ADC architecture": "Sigma-Delta",
+            "Quiescent Current (Iq)": "500nA",
+            "Features": "集成调制器；多路复用器；内置数字滤波器；上电复位",
+            "DNL (LSB)": "-",
+            "Name": "={Manufacturer Part}",
+            "Description": "分辨率(位):16;采样率:860Hz;工作电压:2V~5.5V;接口类型:I2C;"
+          }
+        },
+        "symbolMeta": {
+          "name": "ADS1115IDGSR",
+          "libraryType": "2",
+          "uuid": "68c489943b38428c81f03f8d04b2727d",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "ADC/DAC/数据转换",
+            "模数转换芯片ADC"
+          ],
+          "type": 2,
+          "description": "16-Bit ADC with Integrated Multiplexer, PGA, Comparator, Oscillator, and Reference, -40 to 125 degC, 10-pin SOP (DGS10), Green (RoHS  no SbBr)",
+          "subPartNames": [
+            "ADS1115IDGSR.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "68c489943b38428c81f03f8d04b2727d",
+          "bodyBBox": {
+            "minX": -50,
+            "minY": -30,
+            "maxX": 50,
+            "maxY": 30
+          },
+          "fullBBox": {
+            "minX": -60,
+            "minY": -30,
+            "maxX": 60,
+            "maxY": 30
+          },
+          "pins": [
+            {
+              "pinId": "e5",
+              "pinNumber": "1",
+              "pinName": "ADDR",
+              "x": -60,
+              "y": 20,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e9",
+              "pinNumber": "2",
+              "pinName": "ALERT/RDY",
+              "x": -60,
+              "y": 10,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e13",
+              "pinNumber": "3",
+              "pinName": "GND",
+              "x": -60,
+              "y": 0,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e17",
+              "pinNumber": "4",
+              "pinName": "AIN0",
+              "x": -60,
+              "y": -10,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e21",
+              "pinNumber": "5",
+              "pinName": "AIN1",
+              "x": -60,
+              "y": -20,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e25",
+              "pinNumber": "6",
+              "pinName": "AIN2",
+              "x": 60,
+              "y": -20,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e29",
+              "pinNumber": "7",
+              "pinName": "AIN3",
+              "x": 60,
+              "y": -10,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e33",
+              "pinNumber": "8",
+              "pinName": "VDD",
+              "x": 60,
+              "y": 0,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e37",
+              "pinNumber": "9",
+              "pinName": "SDA",
+              "x": 60,
+              "y": 10,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            },
+            {
+              "pinId": "e41",
+              "pinNumber": "10",
+              "pinName": "SCL",
+              "x": 60,
+              "y": 20,
+              "rotation": 0,
+              "side": "right",
+              "length": 10,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {}
+      },
+      "testpoint_smd": {
+        "key": "testpoint_smd",
+        "lcscId": "C2906768",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "searchItem": {
+          "uuid": "b6abc19c672e43b181f47ded730f7e38",
+          "ordinal": 1,
+          "name": "5015_C2906768",
+          "symbolName": "",
+          "symbolUuid": "",
+          "symbol": {
+            "name": "5015",
+            "uuid": "352dcb9e9c8d45a78e586263d13eb085",
+            "libraryUuid": ""
+          },
+          "footprintUuid": "",
+          "footprint": {
+            "name": "TEST-SMD_L2.7-W1.0",
+            "uuid": "41b2dcc818dc41b883d87fb553337825",
+            "libraryUuid": ""
+          },
+          "model3DUuid": "",
+          "model3D": {
+            "name": "TEST-SMD_L2.7-W1.0",
+            "uuid": "81281eb29232457a940d4ddaa05136d7",
+            "libraryUuid": ""
+          },
+          "imageUuid": [
+            "https://alimg.szlcsc.com/upload/public/product/middle/20230107/CE7B09D7C010610BB8A8950EAD8FEA5A.jpg"
+          ],
+          "description": "",
+          "otherProperty": {
+            "LCSC Part Name": "5015",
+            "Supplier Part": "C2906768",
+            "Manufacturer": "Keystone",
+            "Manufacturer Part": "5015",
+            "Supplier Footprint": "-",
+            "JLCPCB Part Class": "Extended Part",
+            "Datasheet": "https://item.szlcsc.com/datasheet/5015/3179846.html",
+            "Supplier": "LCSC",
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "Symbol": "352dcb9e9c8d45a78e586263d13eb085",
+            "Designator": "U?",
+            "Footprint": "41b2dcc818dc41b883d87fb553337825",
+            "3D Model": "81281eb29232457a940d4ddaa05136d7",
+            "3D Model Title": "TEST-SMD_L2.7-W1.0",
+            "3D Model Transform": "104.94,40,0,0,0,0,0,0,0",
+            "Connector Type": "铁环型(贴片)",
+            "Plastic Color": "无塑胶",
+            "Board Space (Diameter φ/ Length x Width)": "3.43mmx1.78mm",
+            "Name": "={Manufacturer Part}",
+            "Description": ""
+          }
+        },
+        "symbolMeta": {
+          "name": "5015",
+          "libraryType": "2",
+          "uuid": "352dcb9e9c8d45a78e586263d13eb085",
+          "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+          "classification": [
+            "连接器",
+            "测试点/测试环"
+          ],
+          "type": 2,
+          "description": "",
+          "subPartNames": [
+            "5015.1"
+          ],
+          "otherProperty": {
+            "Add into BOM": "yes",
+            "Convert to PCB": "yes",
+            "PCB Layer": "Default"
+          }
+        },
+        "symbolGeometryDefault": {
+          "uuid": "352dcb9e9c8d45a78e586263d13eb085",
+          "bodyBBox": {
+            "minX": 0,
+            "minY": -10,
+            "maxX": 20,
+            "maxY": 10
+          },
+          "fullBBox": {
+            "minX": -10,
+            "minY": -10,
+            "maxX": 20,
+            "maxY": 10
+          },
+          "pins": [
+            {
+              "pinId": "e3",
+              "pinNumber": "1",
+              "pinName": "1",
+              "x": -10,
+              "y": 0,
+              "rotation": 180,
+              "side": "left",
+              "length": 10,
+              "direction": "Undefined"
+            }
+          ],
+          "textAnchors": []
+        },
+        "subPartGeometries": {}
+      }
+    }
+  }
+}

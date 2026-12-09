@@ -9,6 +9,13 @@
 *   4: vee  (negative supply rail / GND)
 *   5: out  (output)
 *
+* Included Dual Op-Amp Tiers (v1.0 + v2.0):
+*   - LM358_AFE   : Economy bipolar (3..32V, non-R2R high Vcc-1.5V, 1 MHz, 40 nV/rtHz)
+*   - MCP6002_AFE : Mainstream CMOS R2R (1.8..6.0V, 25mV rails, 1 MHz, 28 nV/rtHz)
+*   - OPA2333_AFE : Zero-drift precision CMOS R2R (1.8..5.5V, 50mV rails, 350 kHz, 55 nV/rtHz)
+*   - OPA2376_AFE : Low-noise precision CMOS R2R (2.2..5.5V, 30mV rails, 5.5 MHz, 7.5 nV/rtHz)
+*   - NE5532_AFE  : Classic ultra-low-noise wideband bipolar (10..30V, +/-2V rails, 10 MHz, 5 nV/rtHz)
+*
 * Non-ideal physical behaviors modeled:
 *   1. Finite open-loop DC gain (Aol) and finite input resistance (Rin)
 *   2. Dominant pole setting exact GBW = Aol * fp1, plus secondary pole at 5*GBW
@@ -19,7 +26,8 @@
 *        V_high = V(vcc) - VOH_DROP
 *      (converges directly without gmin/source-stepping warnings, preserves
 *       exact linear .ac gain/phase, and yields realistic clipping recovery)
-*   5. Finite output impedance (Rout)
+*   5. Input-referred white voltage noise density (en via thermal Ren at 300.15K)
+*   6. Finite output impedance (Rout)
 * ============================================================================
 
 .model D_AFE_CLAMP D(Is=1e-12 N=0.1 Rs=10)
@@ -117,3 +125,144 @@ Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-
 * Stage 4: Output impedance
 Rout n_cl out 100
 .ends MCP6002_AFE
+
+* ----------------------------------------------------------------------------
+* OPA2333_AFE: Dual Zero-Drift Precision CMOS Rail-to-Rail I/O Op-Amp (TI C38732)
+*   Supply: 1.8V .. 5.5V
+*   VOH = Vcc - 0.050V, VOL = Vee + 0.050V
+*   Aol = 130 dB (3.1623e6 V/V), GBW = 350 kHz, SR = 0.16 V/us, Rin = 1T, Rout = 100
+*   Noise: en = 55 nV/sqrt(Hz) (flat chopper-stabilized, Ren = 182.5k at 300.15K)
+*   Dominant pole: Rp1 = 100k, gm = 31.622777 A/V, Cp1 = 14.37975uF (fp1 = 0.1107 Hz)
+*   Slew factor  : Vsr = 0.0727566 V -> Imax = 2.300765 A (SR = 0.16 V/us)
+*   Second pole  : Rp2 = 1k, Cp2 = 90.9457pF (fp2 = 1.75 MHz)
+* ----------------------------------------------------------------------------
+.subckt OPA2333_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+
+* Input-referred white voltage noise (en ~ 55 nV/sqrt(Hz) -> Ren = 182.5k at 300.15K)
+Ren n_en 0 182.5k
+Een inp_eff inp n_en 0 1.0
+
+* Internal rail midpoint & clamp references
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.050
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.050
+Rlo vlo 0 1G
+
+* Stage 1: Slew-limited transconductance + dominant pole + anti-windup clamp
+Bgm vmid n1 I = 31.622777 * 0.0727566 * tanh((v(inp_eff) - v(inn)) / 0.0727566)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 14.37975u
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+
+* Stage 2: Secondary pole at 1.75 MHz (5*GBW)
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 90.9457p
+
+* Stage 3: Smooth supply-rail output clamp (eps = 0.005V)
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+
+* Stage 4: Output impedance
+Rout n_cl out 100
+.ends OPA2333_AFE
+
+* ----------------------------------------------------------------------------
+* OPA2376_AFE: Dual Low-Noise Precision CMOS Rail-to-Rail Op-Amp (TI C46316)
+*   Supply: 2.2V .. 5.5V
+*   VOH = Vcc - 0.030V, VOL = Vee + 0.030V
+*   Aol = 134 dB (5.0119e6 V/V), GBW = 5.5 MHz, SR = 2.0 V/us, Rin = 1T, Rout = 50
+*   Noise: en = 7.5 nV/sqrt(Hz) (Ren = 3.393k at 300.15K)
+*   Dominant pole: Rp1 = 100k, gm = 50.118723 A/V, Cp1 = 1.450298uF (fp1 = 1.097 Hz)
+*   Slew factor  : Vsr = 0.0578745 V -> Imax = 2.900597 A (SR = 2.0 V/us)
+*   Second pole  : Rp2 = 1k, Cp2 = 5.78745pF (fp2 = 27.5 MHz)
+* ----------------------------------------------------------------------------
+.subckt OPA2376_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+
+* Input-referred white voltage noise (en ~ 7.5 nV/sqrt(Hz) -> Ren = 3.393k at 300.15K)
+Ren n_en 0 3.393k
+Een inp_eff inp n_en 0 1.0
+
+* Internal rail midpoint & clamp references
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.030
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.030
+Rlo vlo 0 1G
+
+* Stage 1: Slew-limited transconductance + dominant pole + anti-windup clamp
+Bgm vmid n1 I = 50.118723 * 0.0578745 * tanh((v(inp_eff) - v(inn)) / 0.0578745)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 1.450298u
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+
+* Stage 2: Secondary pole at 27.5 MHz (5*GBW)
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 5.78745p
+
+* Stage 3: Smooth supply-rail output clamp (eps = 0.005V)
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+
+* Stage 4: Output impedance
+Rout n_cl out 50
+.ends OPA2376_AFE
+
+* ----------------------------------------------------------------------------
+* NE5532_AFE: Dual Ultra-Low-Noise Wideband Bipolar Op-Amp (TI C7426)
+*   Supply: 10.0V .. 30.0V (dual +/-5V..+/-15V or single 10..30V)
+*   VOH = Vcc - 2.0V, VOL = Vee + 2.0V (non-R2R high and low!)
+*   Aol = 100 dB (1e5 V/V), GBW = 10.0 MHz, SR = 9.0 V/us, Rin = 300k, Rout = 30
+*   Noise: en = 5.0 nV/sqrt(Hz) (Ren = 1.508k at 300.15K)
+*   Dominant pole: Rp1 = 100k, gm = 1.0 A/V, Cp1 = 15.91549nF (fp1 = 100 Hz)
+*   Slew factor  : Vsr = 0.1432394 V -> Imax = 0.1432394 A (SR = 9.0 V/us)
+*   Second pole  : Rp2 = 1k, Cp2 = 3.18310pF (fp2 = 50 MHz)
+* ----------------------------------------------------------------------------
+.subckt NE5532_AFE inp inn vcc vee out
+Rin inp inn 300k
+Rcm1 inp vmid 1G
+Rcm2 inn vmid 1G
+
+* Input-referred white voltage noise (en ~ 5.0 nV/sqrt(Hz) -> Ren = 1.508k at 300.15K)
+Ren n_en 0 1.508k
+Een inp_eff inp n_en 0 1.0
+
+* Internal rail midpoint & clamp references
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 2.0
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 2.0
+Rlo vlo 0 1G
+
+* Stage 1: Slew-limited transconductance + dominant pole + anti-windup clamp
+Bgm vmid n1 I = 1.0 * 0.1432394 * tanh((v(inp_eff) - v(inn)) / 0.1432394)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 15.91549n
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+
+* Stage 2: Secondary pole at 50 MHz (5*GBW)
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 3.18310p
+
+* Stage 3: Smooth supply-rail output clamp (eps = 0.01V)
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 1e-4))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
+
+* Stage 4: Output impedance
+Rout n_cl out 30
+.ends NE5532_AFE

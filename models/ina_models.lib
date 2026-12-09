@@ -1,0 +1,111 @@
+* ============================================================================
+* Behavioral Single-Chip Instrumentation Amplifier Macro-Models (ngspice-47)
+*
+* Pin order (matches 8-pin physical INA333 / AD623 functional interface):
+*   1: inp  (non-inverting input IN+)
+*   2: inn  (inverting input IN-)
+*   3: rg1  (external gain resistor pin 1)
+*   4: rg2  (external gain resistor pin 2)
+*   5: vcc  (positive supply rail V+)
+*   6: vee  (negative supply rail V- / GND)
+*   7: ref  (output reference voltage pin REF)
+*   8: out  (single-ended output VOUT)
+*
+* Architecture:
+*   True 3-op-amp instrumentation amplifier macro-model with:
+*   1. Matched 50k feedback resistors Rf1, Rf2 -> exact G = 1 + 100k / R_G
+*      (open RG pins => G = 1.000; R_G = 10k => G = 11.000; R_G = 1k => G = 101.000)
+*   2. Finite gain-bandwidth product on input amplifiers A1 & A2 so closed-loop
+*      -3dB bandwidth naturally rolls off as GBW / G (matching TI INA333 datasheet:
+*      ~150 kHz @ G=1, ~35 kHz @ G=10, ~3.5 kHz @ G=100)
+*   3. Finite CMRR (~100 dB at G=1)
+*   4. Input-referred white noise density via thermal resistor Ren at 300.15K
+*   5. Slew-rate limiting (tanh stage) and smooth supply-rail output clamping:
+*        V_high = V(vcc) - VOH_DROP
+*        V_low  = V(vee) + VOL_OFFSET
+*   6. Vref level shifting & finite output impedance (Rout)
+* ============================================================================
+
+.model D_INA_CLAMP D(Is=1e-12 N=0.1 Rs=10)
+
+* ----------------------------------------------------------------------------
+* Internal helper op-amp cell for INA333 input amplifiers (A1, A2)
+*   GBW = 350 kHz, Aol = 120 dB (1e6), SR = 0.16 V/us, noisy=0 internal R
+*   Rp1 = 100k, gm = 10 A/V, Cp1 = 4.547284uF (fp1 = 0.35 Hz), Vsr = 0.0727566 V
+* ----------------------------------------------------------------------------
+.subckt INA333_IN_CELL inp inn vcc vee out
+Rin inp inn 100G noisy=0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G noisy=0
+Bhi vhi 0 V = v(vcc) - 0.050
+Rhi vhi 0 1G noisy=0
+Blo vlo 0 V = v(vee) + 0.050
+Rlo vlo 0 1G noisy=0
+
+Bgm vmid n1 I = 10.0 * 0.0727566 * tanh((v(inp) - v(inn)) / 0.0727566)
+Rp1 n1 vmid 100k noisy=0
+Cp1 n1 vmid 4.547284u
+Dhi n1 vhi D_INA_CLAMP
+Dlo vlo n1 D_INA_CLAMP
+
+Ebuf n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k noisy=0
+Cp2 n2 0 90.9457p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+Rout n_cl out 20 noisy=0
+.ends INA333_IN_CELL
+
+* ----------------------------------------------------------------------------
+* INA333_AFE: TI INA333 Zero-Drift Single-Supply R2R Instrumentation Amplifier (C19450)
+*   Supply: 1.8V .. 5.5V
+*   Gain  : G = 1 + 100k / R_G (R_G connected between rg1 and rg2)
+*   VOH   : Vcc - 0.050V, VOL : Vee + 0.050V
+*   GBW   : 350 kHz (150 kHz @ G=1, 35 kHz @ G=10, 3.5 kHz @ G=100)
+*   SR    : 0.16 V/us
+*   Noise : en = 50 nV/sqrt(Hz) RTI (Ren = 150.8k at 300.15K)
+*   CMRR  : ~100 dB (1e-5 V/V)
+* ----------------------------------------------------------------------------
+.subckt INA333_AFE inp inn rg1 rg2 vcc vee ref out
+* High input impedance & DC convergence bleeders
+Rin_diff inp inn 100G noisy=0
+Rcm_p inp vmid 100G noisy=0
+Rcm_n inn vmid 100G noisy=0
+Rrg_open rg1 rg2 100G noisy=0
+
+* Internal rail midpoint & clamp references
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G noisy=0
+Bhi vhi 0 V = v(vcc) - 0.050
+Rhi vhi 0 1G noisy=0
+Blo vlo 0 V = v(vee) + 0.050
+Rlo vlo 0 1G noisy=0
+
+* Input-referred white voltage noise (50 nV/sqrt(Hz) -> Ren = 150.8k at 300.15K)
+Ren n_en 0 150.8k
+Een inp_eff inp n_en 0 1.0
+
+* Stage 1: Matched dual input amplifiers with 50k + 50k = 100k feedback
+XA1 inp_eff rg1 vcc vee a1_out INA333_IN_CELL
+XA2 inn rg2 vcc vee a2_out INA333_IN_CELL
+Rf1 a1_out rg1 50k noisy=0
+Rf2 a2_out rg2 50k noisy=0
+
+* Stage 2: Unity-gain difference amplifier + Vref shift + finite CMRR (100 dB) + 180 kHz output pole
+Bdiff diff_drv 0 V = (v(a1_out) - v(a2_out)) + v(ref) + 1e-5 * (0.5 * (v(inp) + v(inn)) - v(vmid))
+Rdiff diff_drv diff_f 1k noisy=0
+Cdiff diff_f 0 884.194p
+
+* Stage 3: Output slew-rate limit (0.16 V/us) & smooth supply-rail output clamping
+* Unity-gain follower pole at 1.5 MHz with tanh slew cap:
+*   Cp_out = 100pF, Imax = SR * Cp_out = 16uA, gm_out = 2*pi*1.5M*100p = 9.425e-4 A/V, Vsr = 0.01698 V
+Bsr 0 n_sr I = 9.42478e-4 * 0.0169765 * tanh((v(diff_f) - v(n_sr)) / 0.0169765)
+Csr n_sr 0 100p
+Rsr_dc n_sr diff_f 100Meg noisy=0
+
+Bclamp_hi n_hi 0 V = 0.5 * (v(n_sr) + v(vhi) - sqrt((v(n_sr) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+
+* Output impedance
+Rout n_cl out 50 noisy=0
+.ends INA333_AFE
