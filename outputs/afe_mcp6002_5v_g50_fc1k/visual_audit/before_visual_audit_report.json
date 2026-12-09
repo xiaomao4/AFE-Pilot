@@ -1,0 +1,1056 @@
+{
+  "status": "FAIL",
+  "score": 0,
+  "issue_count": 14,
+  "generated_at_utc": "2026-12-09T11:02:06.468927+00:00",
+  "board": {
+    "width_mm": 50,
+    "height_mm": 40,
+    "width_mil": 1968.504,
+    "height_mil": 1574.803,
+    "layers": 2,
+    "bottom_gnd_pour": true
+  },
+  "drc_summary": {
+    "state": "passed",
+    "total_count": 0,
+    "failed_items": 0,
+    "unrouted_ratlines": 0,
+    "groups": [
+      {
+        "name": "Clearance Error",
+        "count": 0
+      },
+      {
+        "name": "Clearance Error in the same footprint",
+        "count": 0
+      },
+      {
+        "name": "Physical Error",
+        "count": 0
+      },
+      {
+        "name": "Differential Pair Error",
+        "count": 0
+      },
+      {
+        "name": "Connection Error",
+        "count": 0
+      },
+      {
+        "name": "Netlist Error",
+        "count": 0
+      },
+      {
+        "name": "Panel Interference",
+        "count": 0
+      },
+      {
+        "name": "Creepage Error",
+        "count": 0
+      }
+    ]
+  },
+  "config": {
+    "max_decap_distance_mm": 5.0,
+    "target_decap_distance_mm": 3.5,
+    "pad_silk_clearance_mm": 0.15,
+    "via_silk_clearance_mm": 0.1,
+    "silk_overlap_clearance_mm": 0.15,
+    "silk_board_margin_mm": 0.5,
+    "comp_board_margin_mm": 1.0,
+    "port_skew_tolerance_deg": 0.5,
+    "port_label_search_radius_mm": 6.5,
+    "solver_pad_margin_mm": 0.25,
+    "solver_via_margin_mm": 0.22,
+    "solver_silk_margin_mm": 0.25,
+    "solver_board_margin_mm": 0.8
+  },
+  "checklist_summary": {
+    "silkscreen": {
+      "passed": false,
+      "issue_count": 6,
+      "silk_on_pad_count": 6,
+      "silk_overlap_count": 0,
+      "silk_out_of_board_count": 0
+    },
+    "analog_layout": {
+      "passed": false,
+      "issue_count": 1,
+      "decap_too_far_count": 1,
+      "comp_out_of_board_count": 0,
+      "decap_metrics": {
+        "decap_designator": "C_DEC",
+        "opamp_designator": "U1",
+        "opamp_vcc_pin": "8",
+        "opamp_vcc_mm": [
+          25.095,
+          23.599
+        ],
+        "decap_center_mm": [
+          42.5,
+          33.5
+        ],
+        "center_to_vcc_pin_mm": 20.024,
+        "vcc_pad_to_vcc_pin_mm": 20.899,
+        "center_to_gnd_pin_mm": 20.318,
+        "threshold_mm": 5.0
+      }
+    },
+    "port_readability": {
+      "passed": false,
+      "issue_count": 7,
+      "port_skewed_count": 1,
+      "port_label_missing_count": 6
+    }
+  },
+  "image_visual_analysis": {
+    "available": true,
+    "image_path": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\afe_mcp6002_5v_g50_fc1k\\visual_audit\\before_pcb_top_2d.png",
+    "image_size_px": [
+      1611,
+      1406
+    ],
+    "board_outline_detected": true,
+    "board_outline_px": [
+      38,
+      57,
+      1607,
+      1313
+    ],
+    "px_per_mm_x": 31.38,
+    "px_per_mm_y": 31.4,
+    "total_silk_pixels": 49677,
+    "total_silk_pad_via_contact_pixels": 1478,
+    "visual_overlap_flagged_count": 3,
+    "silk_over_masked_trace_pixels": 1336,
+    "silk_item_visual_checks": [
+      {
+        "primitive_id": "235ca14d9f36dc7ee20",
+        "text": "C_BIAS",
+        "kind": "designator",
+        "pixel_bbox": [
+          366,
+          608,
+          517,
+          650
+        ],
+        "yellow_pixels": 1281,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "c3e0e9eaf87bb7f7e20",
+        "text": "C_DEC",
+        "kind": "designator",
+        "pixel_bbox": [
+          1308,
+          240,
+          1435,
+          282
+        ],
+        "yellow_pixels": 1440,
+        "pad_via_contact_pixels": 806,
+        "pad_via_contact_ratio": 0.5597,
+        "visual_overlap_flagged": true
+      },
+      {
+        "primitive_id": "d2779ccdc4c52b7be20",
+        "text": "C_G",
+        "kind": "designator",
+        "pixel_bbox": [
+          821,
+          985,
+          899,
+          1027
+        ],
+        "yellow_pixels": 620,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "ddd868613807a6f1e20",
+        "text": "C_IN",
+        "kind": "designator",
+        "pixel_bbox": [
+          366,
+          859,
+          469,
+          901
+        ],
+        "yellow_pixels": 735,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "c974f88c4e10fcbbe20",
+        "text": "C_SK1",
+        "kind": "designator",
+        "pixel_bbox": [
+          1057,
+          357,
+          1183,
+          399
+        ],
+        "yellow_pixels": 967,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "8897a6bcb90c0dc2e20",
+        "text": "C_SK2",
+        "kind": "designator",
+        "pixel_bbox": [
+          1057,
+          168,
+          1183,
+          211
+        ],
+        "yellow_pixels": 1070,
+        "pad_via_contact_pixels": 8,
+        "pad_via_contact_ratio": 0.0075,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "44add45d4e922fbde13",
+        "text": "J_IN",
+        "kind": "designator",
+        "pixel_bbox": [
+          92,
+          845,
+          202,
+          912
+        ],
+        "yellow_pixels": 1157,
+        "pad_via_contact_pixels": 171,
+        "pad_via_contact_ratio": 0.1478,
+        "visual_overlap_flagged": true
+      },
+      {
+        "primitive_id": "f633631493e1ce80e13",
+        "text": "J_OUT",
+        "kind": "designator",
+        "pixel_bbox": [
+          1383,
+          595,
+          1510,
+          638
+        ],
+        "yellow_pixels": 934,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "12df287b1c9185e0e13",
+        "text": "J_PWR",
+        "kind": "designator",
+        "pixel_bbox": [
+          112,
+          250,
+          239,
+          293
+        ],
+        "yellow_pixels": 1177,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "097e40b28763927ee2",
+        "text": "R_BIAS1",
+        "kind": "designator",
+        "pixel_bbox": [
+          373,
+          231,
+          548,
+          273
+        ],
+        "yellow_pixels": 1472,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "1c2afe3f7edb8c48e2",
+        "text": "R_BIAS2",
+        "kind": "designator",
+        "pixel_bbox": [
+          373,
+          419,
+          548,
+          461
+        ],
+        "yellow_pixels": 1596,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "91b6018cfc9092aee2",
+        "text": "R_F",
+        "kind": "designator",
+        "pixel_bbox": [
+          846,
+          868,
+          924,
+          910
+        ],
+        "yellow_pixels": 578,
+        "pad_via_contact_pixels": 493,
+        "pad_via_contact_ratio": 0.8529,
+        "visual_overlap_flagged": true
+      },
+      {
+        "primitive_id": "cac766fc62e7c782e2",
+        "text": "R_G",
+        "kind": "designator",
+        "pixel_bbox": [
+          624,
+          953,
+          702,
+          995
+        ],
+        "yellow_pixels": 691,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "beece10327841059e2",
+        "text": "R_IN_BIAS",
+        "kind": "designator",
+        "pixel_bbox": [
+          525,
+          644,
+          568,
+          868
+        ],
+        "yellow_pixels": 1867,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "f22e866c85507d51e2",
+        "text": "R_LOAD",
+        "kind": "designator",
+        "pixel_bbox": [
+          1247,
+          591,
+          1289,
+          743
+        ],
+        "yellow_pixels": 1390,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "a7ef95328dc587c9e2",
+        "text": "R_SK1",
+        "kind": "designator",
+        "pixel_bbox": [
+          1063,
+          733,
+          1190,
+          775
+        ],
+        "yellow_pixels": 1049,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "9ff5ed7c8341dccae2",
+        "text": "R_SK2",
+        "kind": "designator",
+        "pixel_bbox": [
+          1063,
+          545,
+          1190,
+          587
+        ],
+        "yellow_pixels": 1164,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "c75b56ef5488cf55e2",
+        "text": "U1",
+        "kind": "designator",
+        "pixel_bbox": [
+          804,
+          497,
+          857,
+          540
+        ],
+        "yellow_pixels": 400,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      }
+    ]
+  },
+  "issues": [
+    {
+      "id": "VA-001",
+      "category": "silkscreen",
+      "rule_id": "SILK_ON_PAD",
+      "severity": "HIGH",
+      "target": "C_DEC",
+      "measured": {
+        "overlapping_pads": [
+          "C_DEC.2(VCC)",
+          "C_DEC.1(GND)"
+        ],
+        "overlapping_vias": [
+          "VIA_0(GND)"
+        ],
+        "silk_center_mm": [
+          42.5,
+          33.5
+        ]
+      },
+      "threshold": {
+        "min_pad_clearance_mm": 0.15,
+        "min_via_clearance_mm": 0.1
+      },
+      "message": "丝印 'C_DEC' 压在焊盘/过孔上（冲突对象：C_DEC.2(VCC), C_DEC.1(GND), VIA_0(GND)），可能导致焊接露铜或丝印残缺。",
+      "bbox_mm": [
+        40.481,
+        32.824,
+        44.519,
+        34.176
+      ],
+      "visual_evidence": {
+        "pad_via_contact_pixels": 806,
+        "pad_via_contact_ratio": 0.5597,
+        "visual_overlap_flagged": true
+      },
+      "cli_fix_action": {
+        "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+        "primitive_id": "c3e0e9eaf87bb7f7e20",
+        "target_text": "C_DEC",
+        "designator": "C_DEC",
+        "x_mm": 42.5,
+        "y_mm": 35.3,
+        "x_mil": 1673.228,
+        "y_mil": 1389.764,
+        "rotation": 0,
+        "font_size_mil": 40.0,
+        "line_width_mil": 6.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-002",
+      "category": "silkscreen",
+      "rule_id": "SILK_ON_PAD",
+      "severity": "HIGH",
+      "target": "C_SK2",
+      "measured": {
+        "overlapping_pads": [],
+        "overlapping_vias": [
+          "VIA_10(S2_INP)"
+        ],
+        "silk_center_mm": [
+          34.479,
+          35.783
+        ]
+      },
+      "threshold": {
+        "min_pad_clearance_mm": 0.15,
+        "min_via_clearance_mm": 0.1
+      },
+      "message": "丝印 'C_SK2' 压在焊盘/过孔上（冲突对象：VIA_10(S2_INP)），可能导致焊接露铜或丝印残缺。",
+      "bbox_mm": [
+        32.46,
+        35.107,
+        36.499,
+        36.46
+      ],
+      "visual_evidence": {
+        "pad_via_contact_pixels": 8,
+        "pad_via_contact_ratio": 0.0075,
+        "visual_overlap_flagged": false
+      },
+      "cli_fix_action": {
+        "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+        "primitive_id": "8897a6bcb90c0dc2e20",
+        "target_text": "C_SK2",
+        "designator": "C_SK2",
+        "x_mm": 34.5,
+        "y_mm": 32.2,
+        "x_mil": 1358.268,
+        "y_mil": 1267.717,
+        "rotation": 0,
+        "font_size_mil": 40.0,
+        "line_width_mil": 6.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-003",
+      "category": "silkscreen",
+      "rule_id": "SILK_ON_PAD",
+      "severity": "HIGH",
+      "target": "J_IN",
+      "measured": {
+        "overlapping_pads": [
+          "J_IN.1(VIN)",
+          "J_IN.2(GND)"
+        ],
+        "overlapping_vias": [],
+        "silk_center_mm": [
+          3.461,
+          13.839
+        ]
+      },
+      "threshold": {
+        "min_pad_clearance_mm": 0.15,
+        "min_via_clearance_mm": 0.1
+      },
+      "message": "丝印 'J_IN' 压在焊盘/过孔上（冲突对象：J_IN.1(VIN), J_IN.2(GND)），可能导致焊接露铜或丝印残缺。",
+      "bbox_mm": [
+        1.711,
+        12.764,
+        5.211,
+        14.915
+      ],
+      "visual_evidence": {
+        "pad_via_contact_pixels": 171,
+        "pad_via_contact_ratio": 0.1478,
+        "visual_overlap_flagged": true
+      },
+      "cli_fix_action": {
+        "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+        "primitive_id": "44add45d4e922fbde13",
+        "target_text": "J_IN",
+        "designator": "J_IN",
+        "x_mm": 5.0,
+        "y_mm": 14.6,
+        "x_mil": 196.85,
+        "y_mil": 574.803,
+        "rotation": 0,
+        "font_size_mil": 40.0,
+        "line_width_mil": 6.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-004",
+      "category": "silkscreen",
+      "rule_id": "SILK_ON_PAD",
+      "severity": "HIGH",
+      "target": "R_F",
+      "measured": {
+        "overlapping_pads": [
+          "R_F.2(S1_OUT)",
+          "R_F.1(S1_INN)"
+        ],
+        "overlapping_vias": [
+          "VIA_3(S1_INN)"
+        ],
+        "silk_center_mm": [
+          27.0,
+          13.5
+        ]
+      },
+      "threshold": {
+        "min_pad_clearance_mm": 0.15,
+        "min_via_clearance_mm": 0.1
+      },
+      "message": "丝印 'R_F' 压在焊盘/过孔上（冲突对象：R_F.2(S1_OUT), R_F.1(S1_INN), VIA_3(S1_INN)），可能导致焊接露铜或丝印残缺。",
+      "bbox_mm": [
+        25.758,
+        12.824,
+        28.242,
+        14.176
+      ],
+      "visual_evidence": {
+        "pad_via_contact_pixels": 493,
+        "pad_via_contact_ratio": 0.8529,
+        "visual_overlap_flagged": true
+      },
+      "cli_fix_action": {
+        "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+        "primitive_id": "91b6018cfc9092aee2",
+        "target_text": "R_F",
+        "designator": "R_F",
+        "x_mm": 27.0,
+        "y_mm": 11.7,
+        "x_mil": 1062.992,
+        "y_mil": 460.63,
+        "rotation": 0,
+        "font_size_mil": 40.0,
+        "line_width_mil": 6.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-005",
+      "category": "silkscreen",
+      "rule_id": "SILK_ON_PAD",
+      "severity": "HIGH",
+      "target": "R_SK2",
+      "measured": {
+        "overlapping_pads": [],
+        "overlapping_vias": [
+          "VIA_15(SK_MID)"
+        ],
+        "silk_center_mm": [
+          34.682,
+          23.796
+        ]
+      },
+      "threshold": {
+        "min_pad_clearance_mm": 0.15,
+        "min_via_clearance_mm": 0.1
+      },
+      "message": "丝印 'R_SK2' 压在焊盘/过孔上（冲突对象：VIA_15(SK_MID)），可能导致焊接露铜或丝印残缺。",
+      "bbox_mm": [
+        32.663,
+        23.12,
+        36.702,
+        24.473
+      ],
+      "visual_evidence": {
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      "cli_fix_action": {
+        "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+        "primitive_id": "9ff5ed7c8341dccae2",
+        "target_text": "R_SK2",
+        "designator": "R_SK2",
+        "x_mm": 35.26,
+        "y_mm": 23.63,
+        "x_mil": 1388.189,
+        "y_mil": 930.315,
+        "rotation": 0,
+        "font_size_mil": 40.0,
+        "line_width_mil": 6.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-006",
+      "category": "silkscreen",
+      "rule_id": "SILK_ON_PAD",
+      "severity": "HIGH",
+      "target": "U1",
+      "measured": {
+        "overlapping_pads": [
+          "U1.7(VOUT)",
+          "U1.8(VCC)"
+        ],
+        "overlapping_vias": [],
+        "silk_center_mm": [
+          25.252,
+          25.303
+        ]
+      },
+      "threshold": {
+        "min_pad_clearance_mm": 0.15,
+        "min_via_clearance_mm": 0.1
+      },
+      "message": "丝印 'U1' 压在焊盘/过孔上（冲突对象：U1.7(VOUT), U1.8(VCC)），可能导致焊接露铜或丝印残缺。",
+      "bbox_mm": [
+        24.399,
+        24.627,
+        26.106,
+        25.98
+      ],
+      "visual_evidence": {
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      "cli_fix_action": {
+        "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+        "primitive_id": "c75b56ef5488cf55e2",
+        "target_text": "U1",
+        "designator": "U1",
+        "x_mm": 25.6,
+        "y_mm": 21.0,
+        "x_mil": 1007.874,
+        "y_mil": 826.772,
+        "rotation": 0,
+        "font_size_mil": 40.0,
+        "line_width_mil": 6.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-007",
+      "category": "analog_layout",
+      "rule_id": "DECAP_TOO_FAR",
+      "severity": "CRITICAL",
+      "target": "C_DEC",
+      "measured": {
+        "decap_designator": "C_DEC",
+        "opamp_designator": "U1",
+        "opamp_vcc_pin": "8",
+        "opamp_vcc_mm": [
+          25.095,
+          23.599
+        ],
+        "decap_center_mm": [
+          42.5,
+          33.5
+        ],
+        "center_to_vcc_pin_mm": 20.024,
+        "vcc_pad_to_vcc_pin_mm": 20.899,
+        "center_to_gnd_pin_mm": 20.318,
+        "threshold_mm": 5.0
+      },
+      "threshold": {
+        "max_decap_distance_mm": 5.0
+      },
+      "message": "去耦电容 C_DEC (100nF) 距离运放 U1 电源引脚 Pin 8 (VCC) 中心 20.02 mm（VCC 焊盘间距 20.90 mm），超过阈值 5.0 mm，高频退耦寄生电感偏大。",
+      "bbox_mm": [
+        40.546,
+        32.575,
+        44.455,
+        34.425
+      ],
+      "visual_evidence": {
+        "from_mm": [
+          25.095,
+          23.599
+        ],
+        "to_mm": [
+          42.5,
+          33.5
+        ],
+        "distance_mm": 20.024
+      },
+      "cli_fix_action": {
+        "action": "MOVE_COMPONENT_AND_REROUTE",
+        "primitive_id": "c3e0e9eaf87bb7f7",
+        "designator": "C_DEC",
+        "x_mm": 24.59,
+        "y_mm": 27.1,
+        "x_mil": 968.11,
+        "y_mil": 1066.929,
+        "rotation": 0,
+        "expected_distance_mm": 3.537
+      }
+    },
+    {
+      "id": "VA-008",
+      "category": "port_readability",
+      "rule_id": "PORT_SKEWED",
+      "severity": "HIGH",
+      "target": "J_IN",
+      "measured": {
+        "rotation_deg": 15.0,
+        "skew_deg": 15.0
+      },
+      "threshold": {
+        "max_skew_deg": 0.5
+      },
+      "message": "接口排针 J_IN 摆放歪斜（当前角度 15.0°，偏离正交 15.0°），影响插拔与美观。",
+      "bbox_mm": [
+        2.2,
+        10.097,
+        7.8,
+        13.903
+      ],
+      "visual_evidence": {
+        "center_mm": [
+          5,
+          12
+        ],
+        "rotation_deg": 15.0
+      },
+      "cli_fix_action": {
+        "action": "ROTATE_COMPONENT_AND_REROUTE",
+        "primitive_id": "44add45d4e922fbd",
+        "designator": "J_IN",
+        "x_mm": 5.0,
+        "y_mm": 12.0,
+        "x_mil": 196.85,
+        "y_mil": 472.441,
+        "rotation": 0
+      }
+    },
+    {
+      "id": "VA-009",
+      "category": "port_readability",
+      "rule_id": "PORT_LABEL_MISSING",
+      "severity": "MEDIUM",
+      "target": "J_IN.Pin1(VIN)",
+      "measured": {
+        "found_label": null,
+        "header": "J_IN",
+        "pin": "1",
+        "net": "VIN"
+      },
+      "threshold": {
+        "expected_label": "VIN",
+        "search_radius_mm": 6.5
+      },
+      "message": "接口排针 J_IN Pin 1 (VIN) 缺少板面功能/极性丝印标识（建议标注 'VIN'），调试易接反。",
+      "bbox_mm": [
+        2.2,
+        10.097,
+        7.8,
+        13.903
+      ],
+      "visual_evidence": {
+        "pin_mm": [
+          3.774,
+          11.671
+        ]
+      },
+      "cli_fix_action": {
+        "action": "ADD_PORT_SILKSCREEN_LABEL",
+        "header_designator": "J_IN",
+        "pin_number": "1",
+        "net": "VIN",
+        "text": "VIN",
+        "x_mm": 3.77,
+        "y_mm": 9.47,
+        "x_mil": 148.425,
+        "y_mil": 372.835,
+        "rotation": 0,
+        "font_size_mil": 34.0,
+        "line_width_mil": 5.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-010",
+      "category": "port_readability",
+      "rule_id": "PORT_LABEL_MISSING",
+      "severity": "MEDIUM",
+      "target": "J_IN.Pin2(GND)",
+      "measured": {
+        "found_label": null,
+        "header": "J_IN",
+        "pin": "2",
+        "net": "GND"
+      },
+      "threshold": {
+        "expected_label": "GND",
+        "search_radius_mm": 6.5
+      },
+      "message": "接口排针 J_IN Pin 2 (GND) 缺少板面功能/极性丝印标识（建议标注 'GND'），调试易接反。",
+      "bbox_mm": [
+        2.2,
+        10.097,
+        7.8,
+        13.903
+      ],
+      "visual_evidence": {
+        "pin_mm": [
+          6.226,
+          12.329
+        ]
+      },
+      "cli_fix_action": {
+        "action": "ADD_PORT_SILKSCREEN_LABEL",
+        "header_designator": "J_IN",
+        "pin_number": "2",
+        "net": "GND",
+        "text": "GND",
+        "x_mm": 6.23,
+        "y_mm": 10.13,
+        "x_mil": 245.276,
+        "y_mil": 398.819,
+        "rotation": 0,
+        "font_size_mil": 34.0,
+        "line_width_mil": 5.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-011",
+      "category": "port_readability",
+      "rule_id": "PORT_LABEL_MISSING",
+      "severity": "MEDIUM",
+      "target": "J_OUT.Pin1(VOUT)",
+      "measured": {
+        "found_label": null,
+        "header": "J_OUT",
+        "pin": "1",
+        "net": "VOUT"
+      },
+      "threshold": {
+        "expected_label": "VOUT",
+        "search_radius_mm": 6.5
+      },
+      "message": "接口排针 J_OUT Pin 1 (VOUT) 缺少板面功能/极性丝印标识（建议标注 'VOUT'），调试易接反。",
+      "bbox_mm": [
+        42.88,
+        18.65,
+        48.118,
+        21.35
+      ],
+      "visual_evidence": {
+        "pin_mm": [
+          44.229,
+          20.0
+        ]
+      },
+      "cli_fix_action": {
+        "action": "ADD_PORT_SILKSCREEN_LABEL",
+        "header_designator": "J_OUT",
+        "pin_number": "1",
+        "net": "VOUT",
+        "text": "VOUT",
+        "x_mm": 44.23,
+        "y_mm": 18.2,
+        "x_mil": 1741.339,
+        "y_mil": 716.535,
+        "rotation": 0,
+        "font_size_mil": 34.0,
+        "line_width_mil": 5.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-012",
+      "category": "port_readability",
+      "rule_id": "PORT_LABEL_MISSING",
+      "severity": "MEDIUM",
+      "target": "J_OUT.Pin2(GND)",
+      "measured": {
+        "found_label": null,
+        "header": "J_OUT",
+        "pin": "2",
+        "net": "GND"
+      },
+      "threshold": {
+        "expected_label": "GND",
+        "search_radius_mm": 6.5
+      },
+      "message": "接口排针 J_OUT Pin 2 (GND) 缺少板面功能/极性丝印标识（建议标注 'GND'），调试易接反。",
+      "bbox_mm": [
+        42.88,
+        18.65,
+        48.118,
+        21.35
+      ],
+      "visual_evidence": {
+        "pin_mm": [
+          46.769,
+          20.0
+        ]
+      },
+      "cli_fix_action": {
+        "action": "ADD_PORT_SILKSCREEN_LABEL",
+        "header_designator": "J_OUT",
+        "pin_number": "2",
+        "net": "GND",
+        "text": "GND",
+        "x_mm": 46.77,
+        "y_mm": 18.2,
+        "x_mil": 1841.339,
+        "y_mil": 716.535,
+        "rotation": 0,
+        "font_size_mil": 34.0,
+        "line_width_mil": 5.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-013",
+      "category": "port_readability",
+      "rule_id": "PORT_LABEL_MISSING",
+      "severity": "MEDIUM",
+      "target": "J_PWR.Pin1(VCC)",
+      "measured": {
+        "found_label": null,
+        "header": "J_PWR",
+        "pin": "1",
+        "net": "VCC"
+      },
+      "threshold": {
+        "expected_label": "+5V",
+        "search_radius_mm": 6.5
+      },
+      "message": "接口排针 J_PWR Pin 1 (VCC) 缺少板面功能/极性丝印标识（建议标注 '+5V'），调试易接反。",
+      "bbox_mm": [
+        2.381,
+        29.651,
+        7.62,
+        32.351
+      ],
+      "visual_evidence": {
+        "pin_mm": [
+          3.731,
+          31.001
+        ]
+      },
+      "cli_fix_action": {
+        "action": "ADD_PORT_SILKSCREEN_LABEL",
+        "header_designator": "J_PWR",
+        "pin_number": "1",
+        "net": "VCC",
+        "text": "+5V",
+        "x_mm": 3.73,
+        "y_mm": 29.2,
+        "x_mil": 146.85,
+        "y_mil": 1149.606,
+        "rotation": 0,
+        "font_size_mil": 34.0,
+        "line_width_mil": 5.0,
+        "align_mode": 5
+      }
+    },
+    {
+      "id": "VA-014",
+      "category": "port_readability",
+      "rule_id": "PORT_LABEL_MISSING",
+      "severity": "MEDIUM",
+      "target": "J_PWR.Pin2(GND)",
+      "measured": {
+        "found_label": null,
+        "header": "J_PWR",
+        "pin": "2",
+        "net": "GND"
+      },
+      "threshold": {
+        "expected_label": "GND",
+        "search_radius_mm": 6.5
+      },
+      "message": "接口排针 J_PWR Pin 2 (GND) 缺少板面功能/极性丝印标识（建议标注 'GND'），调试易接反。",
+      "bbox_mm": [
+        2.381,
+        29.651,
+        7.62,
+        32.351
+      ],
+      "visual_evidence": {
+        "pin_mm": [
+          6.271,
+          31.001
+        ]
+      },
+      "cli_fix_action": {
+        "action": "ADD_PORT_SILKSCREEN_LABEL",
+        "header_designator": "J_PWR",
+        "pin_number": "2",
+        "net": "GND",
+        "text": "GND",
+        "x_mm": 6.27,
+        "y_mm": 29.2,
+        "x_mil": 246.85,
+        "y_mil": 1149.606,
+        "rotation": 0,
+        "font_size_mil": 34.0,
+        "line_width_mil": 5.0,
+        "align_mode": 5
+      }
+    }
+  ]
+}

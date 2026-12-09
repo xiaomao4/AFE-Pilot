@@ -1,0 +1,259 @@
+{
+  "started_at_utc": "2026-12-09T11:03:13.442381+00:00",
+  "finished_at_utc": "2026-12-09T11:07:57.121777+00:00",
+  "total_elapsed_s": 283.68,
+  "skip_eda": false,
+  "all_passed": true,
+  "case_count": 3,
+  "passed_count": 3,
+  "results": [
+    {
+      "case_id": "case_a_baseline_5v_g20_fc1k",
+      "title": "Case A (常规基准): 5V 单电源 / 20x / 1kHz 巴特沃斯低通",
+      "category": "baseline",
+      "spec": {
+        "vin_pp_v": 0.05,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "f_test_hz": 100.0,
+        "target_gain_vv": 20.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "status": "PASS",
+      "elapsed_s": {
+        "sim": 0.75,
+        "eda": 106.56,
+        "total": 107.31
+      },
+      "sim": {
+        "status": "PASS",
+        "iterations": 1,
+        "initial_opamp": "MCP6002",
+        "final_opamp": "MCP6002",
+        "nominal_parts": {
+          "opamp": "MCP6002",
+          "R_f": "82kΩ",
+          "R_g": "4.3kΩ",
+          "C_in": "470nF",
+          "R_sk1": "30kΩ",
+          "R_sk2": "18kΩ",
+          "C_sk1": "10nF",
+          "C_sk2": "4.7nF"
+        },
+        "gain_measured_vv": 20.043,
+        "gain_error_pct": 0.213,
+        "fc_measured_hz": 998.38,
+        "fc_error_pct": -0.162,
+        "v_out_dc_v": 2.5,
+        "vout_pp_v": 1.0094,
+        "thd_pct": 0.1229,
+        "passband_noise_uv_rms": 17.243,
+        "total_noise_uv_rms": 21.55,
+        "snr_passband_db": 86.318,
+        "outputs_dir": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/sim",
+        "sim_report_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/sim/sim_report.json",
+        "circuit_params_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/sim/circuit_params.json",
+        "bode_plot": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/sim/bode_plot.png",
+        "transient_plot": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/sim/transient_plot.png",
+        "iter01_fail_transient_plot": null
+      },
+      "monte_carlo": null,
+      "eda": {
+        "status": "PASS",
+        "project_eprj3_path": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-reg-caseA-mcp6002-20261209_190315/afe-reg-caseA-mcp6002-20261209_190315.eprj3",
+        "erc_error_count": 0,
+        "netlist_mismatch_count": 0,
+        "pcb_drc_total_count": 0,
+        "unrouted_ratlines": 0,
+        "placed_pcb_components": 18,
+        "deliverables": {
+          "gerber_zip": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/eda/manufacturing/gerber.zip",
+          "gerber_bytes": 41711,
+          "bom_csv": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/eda/manufacturing/bom_utf8.csv",
+          "bom_bytes": 1178,
+          "cpl_csv": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/eda/manufacturing/cpl_utf8.csv",
+          "cpl_bytes": 3737,
+          "schematic_preview_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/eda/visual/schematic_preview.png",
+          "pcb_top_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/eda/visual/pcb_top_2d.png",
+          "pcb_bottom_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/eda/visual/pcb_bottom_2d.png"
+        },
+        "report_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_a_baseline_5v_g20_fc1k/eda/eda_bridge_report.json"
+      }
+    },
+    {
+      "case_id": "case_b_selfheal_5v_g50_fc1k",
+      "title": "Case B (物理自愈高光): 5V 单电源 / 50x / 1kHz / 大摆幅 LM358->MCP6002",
+      "category": "self_heal",
+      "spec": {
+        "vin_pp_v": 0.084,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "f_test_hz": 100.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "opamp": "LM358",
+        "r_load_ohm": 100000.0
+      },
+      "status": "PASS",
+      "elapsed_s": {
+        "sim": 1.31,
+        "eda": 84.2,
+        "total": 85.51
+      },
+      "sim": {
+        "status": "PASS",
+        "iterations": 2,
+        "initial_opamp": "LM358",
+        "final_opamp": "MCP6002",
+        "nominal_parts": {
+          "opamp": "MCP6002",
+          "R_f": "330kΩ",
+          "R_g": "6.8kΩ",
+          "C_in": "470nF",
+          "R_sk1": "30kΩ",
+          "R_sk2": "18kΩ",
+          "C_sk1": "10nF",
+          "C_sk2": "4.7nF"
+        },
+        "gain_measured_vv": 49.44,
+        "gain_error_pct": -1.121,
+        "fc_measured_hz": 997.67,
+        "fc_error_pct": -0.233,
+        "v_out_dc_v": 2.5,
+        "vout_pp_v": 4.1833,
+        "thd_pct": 0.1293,
+        "passband_noise_uv_rms": 43.359,
+        "total_noise_uv_rms": 49.911,
+        "snr_passband_db": 90.658,
+        "outputs_dir": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/sim",
+        "sim_report_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/sim/sim_report.json",
+        "circuit_params_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/sim/circuit_params.json",
+        "bode_plot": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/sim/bode_plot.png",
+        "transient_plot": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/sim/transient_plot.png",
+        "iter01_fail_transient_plot": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/sim/iter01_fail_transient_plot.png"
+      },
+      "monte_carlo": null,
+      "eda": {
+        "status": "PASS",
+        "project_eprj3_path": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-reg-caseB-mcp6002-20261209_190503/afe-reg-caseB-mcp6002-20261209_190503.eprj3",
+        "erc_error_count": 0,
+        "netlist_mismatch_count": 0,
+        "pcb_drc_total_count": 0,
+        "unrouted_ratlines": 0,
+        "placed_pcb_components": 18,
+        "deliverables": {
+          "gerber_zip": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/eda/manufacturing/gerber.zip",
+          "gerber_bytes": 41709,
+          "bom_csv": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/eda/manufacturing/bom_utf8.csv",
+          "bom_bytes": 1225,
+          "cpl_csv": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/eda/manufacturing/cpl_utf8.csv",
+          "cpl_bytes": 3741,
+          "schematic_preview_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/eda/visual/schematic_preview.png",
+          "pcb_top_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/eda/visual/pcb_top_2d.png",
+          "pcb_bottom_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/eda/visual/pcb_bottom_2d.png"
+        },
+        "report_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_b_selfheal_5v_g50_fc1k/eda/eda_bridge_report.json"
+      }
+    },
+    {
+      "case_id": "case_c_massprod_3v3_g50_fc5k",
+      "title": "Case C (量产优化): 3.3V 单电源 / 50x / 5kHz + 100次蒙特卡洛 & 噪声优化",
+      "category": "mass_production",
+      "spec": {
+        "vin_pp_v": 0.04,
+        "f_sig_min_hz": 200.0,
+        "f_sig_max_hz": 200.0,
+        "f_test_hz": 200.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 5000.0,
+        "vcc_v": 3.3,
+        "target_vbias_v": 1.65,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "status": "PASS",
+      "elapsed_s": {
+        "sim": 4.3,
+        "eda": 86.55,
+        "total": 90.85
+      },
+      "sim": {
+        "status": "PASS",
+        "iterations": 1,
+        "initial_opamp": "MCP6002",
+        "final_opamp": "MCP6002",
+        "nominal_parts": {
+          "opamp": "MCP6002",
+          "R_f": "330kΩ",
+          "R_g": "6.8kΩ",
+          "C_in": "220nF",
+          "R_sk1": "13kΩ",
+          "R_sk2": "7.5kΩ",
+          "C_sk1": "4.7nF",
+          "C_sk2": "2.2nF"
+        },
+        "gain_measured_vv": 49.483,
+        "gain_error_pct": -1.033,
+        "fc_measured_hz": 4856.5,
+        "fc_error_pct": -2.87,
+        "v_out_dc_v": 1.65,
+        "vout_pp_v": 1.993,
+        "thd_pct": 0.1139,
+        "passband_noise_uv_rms": 95.557,
+        "total_noise_uv_rms": 109.77,
+        "snr_passband_db": 77.354,
+        "outputs_dir": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim",
+        "sim_report_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/sim_report.json",
+        "circuit_params_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/circuit_params.json",
+        "bode_plot": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/bode_plot.png",
+        "transient_plot": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/transient_plot.png",
+        "iter01_fail_transient_plot": null
+      },
+      "monte_carlo": {
+        "status": "PASS",
+        "n_runs": 100,
+        "baseline_yield_pct": 60.0,
+        "optimized_yield_pct": 98.0,
+        "upgraded_parts": [
+          "C_sk2",
+          "R_sk1",
+          "R_f",
+          "R_sk2"
+        ],
+        "baseline_passive_cny": 0.104,
+        "optimized_passive_cny": 0.224,
+        "all_1pct_passive_cny": 0.676,
+        "savings_vs_all_1pct_pct": 66.86,
+        "mc_yield_hist_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/mc_yield_hist.png",
+        "report_json": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/mc_cost_yield_report.json"
+      },
+      "eda": {
+        "status": "PASS",
+        "project_eprj3_path": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-reg-caseC-mcp6002-20261209_190632/afe-reg-caseC-mcp6002-20261209_190632.eprj3",
+        "erc_error_count": 0,
+        "netlist_mismatch_count": 0,
+        "pcb_drc_total_count": 0,
+        "unrouted_ratlines": 0,
+        "placed_pcb_components": 18,
+        "deliverables": {
+          "gerber_zip": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/eda/manufacturing/gerber.zip",
+          "gerber_bytes": 41733,
+          "bom_csv": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/eda/manufacturing/bom_utf8.csv",
+          "bom_bytes": 1206,
+          "cpl_csv": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/eda/manufacturing/cpl_utf8.csv",
+          "cpl_bytes": 3747,
+          "schematic_preview_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/eda/visual/schematic_preview.png",
+          "pcb_top_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/eda/visual/pcb_top_2d.png",
+          "pcb_bottom_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/eda/visual/pcb_bottom_2d.png"
+        },
+        "report_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/eda/eda_bridge_report.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1204 @@
+{
+  "board": {
+    "width_mm": 50,
+    "height_mm": 40,
+    "width_mil": 1968.504,
+    "height_mil": 1574.803,
+    "layers": 2,
+    "bottom_gnd_pour": true
+  },
+  "components": [
+    {
+      "primitive_id": "69718751f3cf13e9",
+      "designator": "C_BIAS",
+      "name": "={Value}",
+      "value": "10uF",
+      "footprint": "C0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 492.126,
+      "y_mil": 787.402,
+      "x_mm": 12.5,
+      "y_mm": 20,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "VBIAS",
+          "layer": 1,
+          "x_mil": 531.5,
+          "y_mil": 787.4,
+          "x_mm": 13.5,
+          "y_mm": 20
+        },
+        {
+          "pad_number": "1",
+          "net": "GND",
+          "layer": 1,
+          "x_mil": 452.8,
+          "y_mil": 787.4,
+          "x_mm": 11.501,
+          "y_mm": 20
+        }
+      ]
+    },
+    {
+      "primitive_id": "ae417a6e56b2ebbe",
+      "designator": "C_DEC",
+      "name": "={Value}",
+      "value": "100nF",
+      "footprint": "C0805",
+      "supplier_part": "C49678",
+      "layer": 1,
+      "x_mil": 1062.992,
+      "y_mil": 1102.362,
+      "x_mm": 27,
+      "y_mm": 28,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "VCC",
+          "layer": 1,
+          "x_mil": 1102.4,
+          "y_mil": 1102.4,
+          "x_mm": 28.001,
+          "y_mm": 28.001
+        },
+        {
+          "pad_number": "1",
+          "net": "GND",
+          "layer": 1,
+          "x_mil": 1023.6,
+          "y_mil": 1102.4,
+          "x_mm": 25.999,
+          "y_mm": 28.001
+        }
+      ]
+    },
+    {
+      "primitive_id": "f3c692154ecc4fad",
+      "designator": "C_G",
+      "name": "={Value}",
+      "value": "4.7uF",
+      "footprint": "C0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 1062.992,
+      "y_mil": 314.961,
+      "x_mm": 27,
+      "y_mm": 8,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "S1_CG",
+          "layer": 1,
+          "x_mil": 1102.4,
+          "y_mil": 315,
+          "x_mm": 28.001,
+          "y_mm": 8.001
+        },
+        {
+          "pad_number": "1",
+          "net": "GND",
+          "layer": 1,
+          "x_mil": 1023.6,
+          "y_mil": 315,
+          "x_mm": 25.999,
+          "y_mm": 8.001
+        }
+      ]
+    },
+    {
+      "primitive_id": "e2f8f356abdf95e4",
+      "designator": "C_IN",
+      "name": "={Value}",
+      "value": "470nF",
+      "footprint": "C0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 492.126,
+      "y_mil": 472.441,
+      "x_mm": 12.5,
+      "y_mm": 12,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "S1_INP",
+          "layer": 1,
+          "x_mil": 531.5,
+          "y_mil": 472.4,
+          "x_mm": 13.5,
+          "y_mm": 11.999
+        },
+        {
+          "pad_number": "1",
+          "net": "VIN",
+          "layer": 1,
+          "x_mil": 452.8,
+          "y_mil": 472.4,
+          "x_mm": 11.501,
+          "y_mm": 11.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "343a73cf8a7b4d03",
+      "designator": "C_SK1",
+      "name": "={Value}",
+      "value": "10nF",
+      "footprint": "C0805",
+      "supplier_part": "C49326666",
+      "layer": 1,
+      "x_mil": 1358.268,
+      "y_mil": 1102.362,
+      "x_mm": 34.5,
+      "y_mm": 28,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "VOUT",
+          "layer": 1,
+          "x_mil": 1397.6,
+          "y_mil": 1102.4,
+          "x_mm": 35.499,
+          "y_mm": 28.001
+        },
+        {
+          "pad_number": "1",
+          "net": "SK_MID",
+          "layer": 1,
+          "x_mil": 1318.9,
+          "y_mil": 1102.4,
+          "x_mm": 33.5,
+          "y_mm": 28.001
+        }
+      ]
+    },
+    {
+      "primitive_id": "e451c4d788e0e4d6",
+      "designator": "C_SK2",
+      "name": "={Value}",
+      "value": "4.7nF",
+      "footprint": "C0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 1358.268,
+      "y_mil": 1338.583,
+      "x_mm": 34.5,
+      "y_mm": 34,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "S2_INP",
+          "layer": 1,
+          "x_mil": 1397.6,
+          "y_mil": 1338.6,
+          "x_mm": 35.499,
+          "y_mm": 34
+        },
+        {
+          "pad_number": "1",
+          "net": "GND",
+          "layer": 1,
+          "x_mil": 1318.9,
+          "y_mil": 1338.6,
+          "x_mm": 33.5,
+          "y_mm": 34
+        }
+      ]
+    },
+    {
+      "primitive_id": "c504d9f7120f0cea",
+      "designator": "J_IN",
+      "name": "={Manufacturer Part}",
+      "value": "VIN_PORT",
+      "footprint": "HDR-TH_2P-P2.54-V-M",
+      "supplier_part": "C3202445",
+      "layer": 1,
+      "x_mil": 196.85,
+      "y_mil": 472.441,
+      "x_mm": 5,
+      "y_mm": 12,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "1",
+          "net": "VIN",
+          "layer": 12,
+          "x_mil": 146.9,
+          "y_mil": 472.4,
+          "x_mm": 3.731,
+          "y_mm": 11.999
+        },
+        {
+          "pad_number": "2",
+          "net": "GND",
+          "layer": 12,
+          "x_mil": 246.9,
+          "y_mil": 472.4,
+          "x_mm": 6.271,
+          "y_mm": 11.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "52120b08efca7319",
+      "designator": "J_OUT",
+      "name": "={Manufacturer Part}",
+      "value": "VOUT_PORT",
+      "footprint": "HDR-TH_2P-P2.54-V-M",
+      "supplier_part": "C3202445",
+      "layer": 1,
+      "x_mil": 1791.339,
+      "y_mil": 787.402,
+      "x_mm": 45.5,
+      "y_mm": 20,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "1",
+          "net": "VOUT",
+          "layer": 12,
+          "x_mil": 1741.3,
+          "y_mil": 787.4,
+          "x_mm": 44.229,
+          "y_mm": 20
+        },
+        {
+          "pad_number": "2",
+          "net": "GND",
+          "layer": 12,
+          "x_mil": 1841.3,
+          "y_mil": 787.4,
+          "x_mm": 46.769,
+          "y_mm": 20
+        }
+      ]
+    },
+    {
+      "primitive_id": "0c5f344f9ebb780d",
+      "designator": "J_PWR",
+      "name": "={Manufacturer Part}",
+      "value": "PWR_5V",
+      "footprint": "HDR-TH_2P-P2.54-V-M",
+      "supplier_part": "C3202445",
+      "layer": 1,
+      "x_mil": 196.85,
+      "y_mil": 1220.472,
+      "x_mm": 5,
+      "y_mm": 31,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "1",
+          "net": "VCC",
+          "layer": 12,
+          "x_mil": 146.9,
+          "y_mil": 1220.5,
+          "x_mm": 3.731,
+          "y_mm": 31.001
+        },
+        {
+          "pad_number": "2",
+          "net": "GND",
+          "layer": 12,
+          "x_mil": 246.9,
+          "y_mil": 1220.5,
+          "x_mm": 6.271,
+          "y_mm": 31.001
+        }
+      ]
+    },
+    {
+      "primitive_id": "925649de1c17e773",
+      "designator": "R_BIAS1",
+      "name": "={Value}",
+      "value": "10kΩ",
+      "footprint": "R0805",
+      "supplier_part": "C17414",
+      "layer": 1,
+      "x_mil": 492.126,
+      "y_mil": 1259.843,
+      "x_mm": 12.5,
+      "y_mm": 32,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "VCC",
+          "layer": 1,
+          "x_mil": 531.5,
+          "y_mil": 1259.8,
+          "x_mm": 13.5,
+          "y_mm": 31.999
+        },
+        {
+          "pad_number": "1",
+          "net": "VBIAS",
+          "layer": 1,
+          "x_mil": 452.8,
+          "y_mil": 1259.8,
+          "x_mm": 11.501,
+          "y_mm": 31.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "a748b604fe50f7c9",
+      "designator": "R_BIAS2",
+      "name": "={Value}",
+      "value": "10kΩ",
+      "footprint": "R0805",
+      "supplier_part": "C17414",
+      "layer": 1,
+      "x_mil": 492.126,
+      "y_mil": 1023.622,
+      "x_mm": 12.5,
+      "y_mm": 26,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "VBIAS",
+          "layer": 1,
+          "x_mil": 531.5,
+          "y_mil": 1023.6,
+          "x_mm": 13.5,
+          "y_mm": 25.999
+        },
+        {
+          "pad_number": "1",
+          "net": "GND",
+          "layer": 1,
+          "x_mil": 452.8,
+          "y_mil": 1023.6,
+          "x_mm": 11.501,
+          "y_mm": 25.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "1cc5c1db89bbd0f2",
+      "designator": "R_F",
+      "name": "={Value}",
+      "value": "330kΩ",
+      "footprint": "R0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 1062.992,
+      "y_mil": 531.496,
+      "x_mm": 27,
+      "y_mm": 13.5,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "S1_OUT",
+          "layer": 1,
+          "x_mil": 1102.4,
+          "y_mil": 531.5,
+          "x_mm": 28.001,
+          "y_mm": 13.5
+        },
+        {
+          "pad_number": "1",
+          "net": "S1_INN",
+          "layer": 1,
+          "x_mil": 1023.6,
+          "y_mil": 531.5,
+          "x_mm": 25.999,
+          "y_mm": 13.5
+        }
+      ]
+    },
+    {
+      "primitive_id": "aeb8df25f2485572",
+      "designator": "R_G",
+      "name": "={Value}",
+      "value": "6.8kΩ",
+      "footprint": "R0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 807.087,
+      "y_mil": 354.331,
+      "x_mm": 20.5,
+      "y_mm": 9,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "S1_INN",
+          "layer": 1,
+          "x_mil": 846.5,
+          "y_mil": 354.3,
+          "x_mm": 21.501,
+          "y_mm": 8.999
+        },
+        {
+          "pad_number": "1",
+          "net": "S1_CG",
+          "layer": 1,
+          "x_mil": 767.7,
+          "y_mil": 354.3,
+          "x_mm": 19.5,
+          "y_mm": 8.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "dc48bec0a7188954",
+      "designator": "R_IN_BIAS",
+      "name": "={Value}",
+      "value": "100kΩ",
+      "footprint": "R0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 708.661,
+      "y_mil": 629.921,
+      "x_mm": 18,
+      "y_mm": 16,
+      "rotation": 90,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "S1_INP",
+          "layer": 1,
+          "x_mil": 708.7,
+          "y_mil": 669.3,
+          "x_mm": 18.001,
+          "y_mm": 17
+        },
+        {
+          "pad_number": "1",
+          "net": "VBIAS",
+          "layer": 1,
+          "x_mil": 708.7,
+          "y_mil": 590.6,
+          "x_mm": 18.001,
+          "y_mm": 15.001
+        }
+      ]
+    },
+    {
+      "primitive_id": "9fded6103f1e7d49",
+      "designator": "R_LOAD",
+      "name": "={Value}",
+      "value": "100kΩ",
+      "footprint": "R0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 1614.173,
+      "y_mil": 787.402,
+      "x_mm": 41,
+      "y_mm": 20,
+      "rotation": 90,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "VOUT",
+          "layer": 1,
+          "x_mil": 1614.2,
+          "y_mil": 826.8,
+          "x_mm": 41.001,
+          "y_mm": 21.001
+        },
+        {
+          "pad_number": "1",
+          "net": "GND",
+          "layer": 1,
+          "x_mil": 1614.2,
+          "y_mil": 748,
+          "x_mm": 41.001,
+          "y_mm": 18.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "f8ef6114a57c7c7c",
+      "designator": "R_SK1",
+      "name": "={Value}",
+      "value": "30kΩ",
+      "footprint": "R0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 1358.268,
+      "y_mil": 629.921,
+      "x_mm": 34.5,
+      "y_mm": 16,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "SK_MID",
+          "layer": 1,
+          "x_mil": 1397.6,
+          "y_mil": 629.9,
+          "x_mm": 35.499,
+          "y_mm": 15.999
+        },
+        {
+          "pad_number": "1",
+          "net": "S1_OUT",
+          "layer": 1,
+          "x_mil": 1318.9,
+          "y_mil": 629.9,
+          "x_mm": 33.5,
+          "y_mm": 15.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "5ed4e9ac25a64b8f",
+      "designator": "R_SK2",
+      "name": "={Value}",
+      "value": "18kΩ",
+      "footprint": "R0805",
+      "supplier_part": "",
+      "layer": 1,
+      "x_mil": 1358.268,
+      "y_mil": 866.142,
+      "x_mm": 34.5,
+      "y_mm": 22,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "2",
+          "net": "S2_INP",
+          "layer": 1,
+          "x_mil": 1397.6,
+          "y_mil": 866.1,
+          "x_mm": 35.499,
+          "y_mm": 21.999
+        },
+        {
+          "pad_number": "1",
+          "net": "SK_MID",
+          "layer": 1,
+          "x_mil": 1318.9,
+          "y_mil": 866.1,
+          "x_mm": 33.5,
+          "y_mm": 21.999
+        }
+      ]
+    },
+    {
+      "primitive_id": "80253cfa1e906c0b",
+      "designator": "U1",
+      "name": "={Manufacturer Part}",
+      "value": "={Manufacturer Part}",
+      "footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+      "supplier_part": "C116706",
+      "layer": 1,
+      "x_mil": 1062.992,
+      "y_mil": 826.772,
+      "x_mm": 27,
+      "y_mm": 21,
+      "rotation": 0,
+      "pads": [
+        {
+          "pad_number": "5",
+          "net": "S2_INP",
+          "layer": 1,
+          "x_mil": 1138,
+          "y_mil": 929.1,
+          "x_mm": 28.905,
+          "y_mm": 23.599
+        },
+        {
+          "pad_number": "6",
+          "net": "VOUT",
+          "layer": 1,
+          "x_mil": 1088,
+          "y_mil": 929.1,
+          "x_mm": 27.635,
+          "y_mm": 23.599
+        },
+        {
+          "pad_number": "7",
+          "net": "VOUT",
+          "layer": 1,
+          "x_mil": 1038,
+          "y_mil": 929.1,
+          "x_mm": 26.365,
+          "y_mm": 23.599
+        },
+        {
+          "pad_number": "8",
+          "net": "VCC",
+          "layer": 1,
+          "x_mil": 988,
+          "y_mil": 929.1,
+          "x_mm": 25.095,
+          "y_mm": 23.599
+        },
+        {
+          "pad_number": "4",
+          "net": "GND",
+          "layer": 1,
+          "x_mil": 1138,
+          "y_mil": 724.4,
+          "x_mm": 28.905,
+          "y_mm": 18.4
+        },
+        {
+          "pad_number": "3",
+          "net": "S1_INP",
+          "layer": 1,
+          "x_mil": 1088,
+          "y_mil": 724.4,
+          "x_mm": 27.635,
+          "y_mm": 18.4
+        },
+        {
+          "pad_number": "2",
+          "net": "S1_INN",
+          "layer": 1,
+          "x_mil": 1038,
+          "y_mil": 724.4,
+          "x_mm": 26.365,
+          "y_mm": 18.4
+        },
+        {
+          "pad_number": "1",
+          "net": "S1_OUT",
+          "layer": 1,
+          "x_mil": 988,
+          "y_mil": 724.4,
+          "x_mm": 25.095,
+          "y_mm": 18.4
+        }
+      ]
+    }
+  ],
+  "designator_silkscreens": [
+    {
+      "primitive_id": "69718751f3cf13e9e20",
+      "parent_primitive_id": "69718751f3cf13e9",
+      "designator": "C_BIAS",
+      "key": "Designator",
+      "text": "C_BIAS",
+      "layer": 3,
+      "x_mil": 411.819,
+      "y_mil": 830.977,
+      "x_mm": 10.46,
+      "y_mm": 21.107,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "ae417a6e56b2ebbee20",
+      "parent_primitive_id": "ae417a6e56b2ebbe",
+      "designator": "C_DEC",
+      "key": "Designator",
+      "text": "C_DEC",
+      "layer": 3,
+      "x_mil": 982.685,
+      "y_mil": 1145.937,
+      "x_mm": 24.96,
+      "y_mm": 29.107,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "f3c692154ecc4fade20",
+      "parent_primitive_id": "f3c692154ecc4fad",
+      "designator": "C_G",
+      "key": "Designator",
+      "text": "C_G",
+      "layer": 3,
+      "x_mil": 982.685,
+      "y_mil": 358.536,
+      "x_mm": 24.96,
+      "y_mm": 9.107,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "e2f8f356abdf95e4e20",
+      "parent_primitive_id": "e2f8f356abdf95e4",
+      "designator": "C_IN",
+      "key": "Designator",
+      "text": "C_IN",
+      "layer": 3,
+      "x_mil": 411.819,
+      "y_mil": 516.016,
+      "x_mm": 10.46,
+      "y_mm": 13.107,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "343a73cf8a7b4d03e20",
+      "parent_primitive_id": "343a73cf8a7b4d03",
+      "designator": "C_SK1",
+      "key": "Designator",
+      "text": "C_SK1",
+      "layer": 3,
+      "x_mil": 1277.961,
+      "y_mil": 1145.937,
+      "x_mm": 32.46,
+      "y_mm": 29.107,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "e451c4d788e0e4d6e20",
+      "parent_primitive_id": "e451c4d788e0e4d6",
+      "designator": "C_SK2",
+      "key": "Designator",
+      "text": "C_SK2",
+      "layer": 3,
+      "x_mil": 1277.961,
+      "y_mil": 1382.158,
+      "x_mm": 32.46,
+      "y_mm": 35.107,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "c504d9f7120f0ceae13",
+      "parent_primitive_id": "c504d9f7120f0cea",
+      "designator": "J_IN",
+      "key": "Designator",
+      "text": "J_IN",
+      "layer": 3,
+      "x_mil": 92.85,
+      "y_mil": 531.441,
+      "x_mm": 2.358,
+      "y_mm": 13.499,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "52120b08efca7319e13",
+      "parent_primitive_id": "52120b08efca7319",
+      "designator": "J_OUT",
+      "key": "Designator",
+      "text": "J_OUT",
+      "layer": 3,
+      "x_mil": 1687.339,
+      "y_mil": 846.402,
+      "x_mm": 42.858,
+      "y_mm": 21.499,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "0c5f344f9ebb780de13",
+      "parent_primitive_id": "0c5f344f9ebb780d",
+      "designator": "J_PWR",
+      "key": "Designator",
+      "text": "J_PWR",
+      "layer": 3,
+      "x_mil": 92.85,
+      "y_mil": 1279.472,
+      "x_mm": 2.358,
+      "y_mm": 32.499,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "925649de1c17e773e2",
+      "parent_primitive_id": "925649de1c17e773",
+      "designator": "R_BIAS1",
+      "key": "Designator",
+      "text": "R_BIAS1",
+      "layer": 3,
+      "x_mil": 419.79,
+      "y_mil": 1303.949,
+      "x_mm": 10.663,
+      "y_mm": 33.12,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "a748b604fe50f7c9e2",
+      "parent_primitive_id": "a748b604fe50f7c9",
+      "designator": "R_BIAS2",
+      "key": "Designator",
+      "text": "R_BIAS2",
+      "layer": 3,
+      "x_mil": 419.79,
+      "y_mil": 1067.728,
+      "x_mm": 10.663,
+      "y_mm": 27.12,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "1cc5c1db89bbd0f2e2",
+      "parent_primitive_id": "1cc5c1db89bbd0f2",
+      "designator": "R_F",
+      "key": "Designator",
+      "text": "R_F",
+      "layer": 3,
+      "x_mil": 990.656,
+      "y_mil": 575.602,
+      "x_mm": 25.163,
+      "y_mm": 14.62,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "aeb8df25f2485572e2",
+      "parent_primitive_id": "aeb8df25f2485572",
+      "designator": "R_G",
+      "key": "Designator",
+      "text": "R_G",
+      "layer": 3,
+      "x_mil": 734.751,
+      "y_mil": 398.437,
+      "x_mm": 18.663,
+      "y_mm": 10.12,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "dc48bec0a7188954e2",
+      "parent_primitive_id": "dc48bec0a7188954",
+      "designator": "R_IN_BIAS",
+      "key": "Designator",
+      "text": "R_IN_BIAS",
+      "layer": 3,
+      "x_mil": 664.555,
+      "y_mil": 557.585,
+      "x_mm": 16.88,
+      "y_mm": 14.163,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 90
+    },
+    {
+      "primitive_id": "9fded6103f1e7d49e2",
+      "parent_primitive_id": "9fded6103f1e7d49",
+      "designator": "R_LOAD",
+      "key": "Designator",
+      "text": "R_LOAD",
+      "layer": 3,
+      "x_mil": 1570.067,
+      "y_mil": 715.066,
+      "x_mm": 39.88,
+      "y_mm": 18.163,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 90
+    },
+    {
+      "primitive_id": "f8ef6114a57c7c7ce2",
+      "parent_primitive_id": "f8ef6114a57c7c7c",
+      "designator": "R_SK1",
+      "key": "Designator",
+      "text": "R_SK1",
+      "layer": 3,
+      "x_mil": 1285.932,
+      "y_mil": 674.027,
+      "x_mm": 32.663,
+      "y_mm": 17.12,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "5ed4e9ac25a64b8fe2",
+      "parent_primitive_id": "5ed4e9ac25a64b8f",
+      "designator": "R_SK2",
+      "key": "Designator",
+      "text": "R_SK2",
+      "layer": 3,
+      "x_mil": 1285.932,
+      "y_mil": 910.248,
+      "x_mm": 32.663,
+      "y_mm": 23.12,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    },
+    {
+      "primitive_id": "80253cfa1e906c0be2",
+      "parent_primitive_id": "80253cfa1e906c0b",
+      "designator": "U1",
+      "key": "Designator",
+      "text": "U1",
+      "layer": 3,
+      "x_mil": 960.582,
+      "y_mil": 969.565,
+      "x_mm": 24.399,
+      "y_mm": 24.627,
+      "font_size_mil": 45,
+      "line_width_mil": 6,
+      "align_mode": 3,
+      "rotation": 0
+    }
+  ],
+  "silkscreen_texts": [],
+  "vias": [
+    {
+      "primitive_id": "b5dfe469b2c0382e",
+      "net": "GND",
+      "x_mil": 1066.932,
+      "y_mil": 1145.66,
+      "x_mm": 27.1,
+      "y_mm": 29.1,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "0387b7265ce4cdde",
+      "net": "GND",
+      "x_mil": 1137.798,
+      "y_mil": 602.354,
+      "x_mm": 28.9,
+      "y_mm": 15.3,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "050e6da40e6e8409",
+      "net": "GND",
+      "x_mil": 935.043,
+      "y_mil": 1064.951,
+      "x_mm": 23.75,
+      "y_mm": 27.05,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "294fcb13b5488bd1",
+      "net": "GND",
+      "x_mil": 972.444,
+      "y_mil": 1102.353,
+      "x_mm": 24.7,
+      "y_mm": 28,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "ce9b9fd6f2f6cc64",
+      "net": "S1_INN",
+      "x_mil": 1037.405,
+      "y_mil": 602.354,
+      "x_mm": 26.35,
+      "y_mm": 15.3,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "c35e6e7ccecbfa8e",
+      "net": "S1_INN",
+      "x_mil": 1061.027,
+      "y_mil": 539.362,
+      "x_mm": 26.95,
+      "y_mm": 13.7,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "4378316cf302d390",
+      "net": "S1_INP",
+      "x_mil": 1070.869,
+      "y_mil": 602.354,
+      "x_mm": 27.2,
+      "y_mm": 15.3,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "07775d8069737118",
+      "net": "S1_INP",
+      "x_mil": 909.452,
+      "y_mil": 641.724,
+      "x_mm": 23.1,
+      "y_mm": 16.3,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "4629b0d447bf6270",
+      "net": "S1_OUT",
+      "x_mil": 1165.357,
+      "y_mil": 574.795,
+      "x_mm": 29.6,
+      "y_mm": 14.6,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "5ae14cc18a0cecc7",
+      "net": "S1_OUT",
+      "x_mil": 1110.239,
+      "y_mil": 574.795,
+      "x_mm": 28.2,
+      "y_mm": 14.6,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "9a8b95c7e683e700",
+      "net": "S2_INP",
+      "x_mil": 1397.64,
+      "y_mil": 1295.266,
+      "x_mm": 35.5,
+      "y_mm": 32.9,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "393e9e6537e3634f",
+      "net": "S2_INP",
+      "x_mil": 1397.64,
+      "y_mil": 909.44,
+      "x_mm": 35.5,
+      "y_mm": 23.1,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "fa630a359cf800e8",
+      "net": "SK_MID",
+      "x_mil": 1360.239,
+      "y_mil": 629.913,
+      "x_mm": 34.55,
+      "y_mm": 16,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "b63a639cb500d4dc",
+      "net": "SK_MID",
+      "x_mil": 1360.239,
+      "y_mil": 824.794,
+      "x_mm": 34.55,
+      "y_mm": 20.95,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "5cb2b9837bfeb168",
+      "net": "VBIAS",
+      "x_mil": 488.193,
+      "y_mil": 1224.4,
+      "x_mm": 12.4,
+      "y_mm": 31.1,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "2c90afdb2d8aee77",
+      "net": "VBIAS",
+      "x_mil": 494.099,
+      "y_mil": 1027.55,
+      "x_mm": 12.55,
+      "y_mm": 26.1,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "3804d0ffc8ddb98d",
+      "net": "VBIAS",
+      "x_mil": 700.791,
+      "y_mil": 627.944,
+      "x_mm": 17.8,
+      "y_mm": 15.95,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "17ea0926949c7794",
+      "net": "VBIAS",
+      "x_mil": 574.807,
+      "y_mil": 753.928,
+      "x_mm": 14.6,
+      "y_mm": 19.15,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    },
+    {
+      "primitive_id": "f9cf14ca2ee8d97d",
+      "net": "VBIAS",
+      "x_mil": 494.099,
+      "y_mil": 826.763,
+      "x_mm": 12.55,
+      "y_mm": 21,
+      "outer_diameter_mm": 0.61,
+      "hole_diameter_mm": 0.305
+    }
+  ],
+  "case_name": "case_b_selfheal_5v_g50_fc1k",
+  "opamp": "MCP6002",
+  "generated_at_utc": "2026-12-09T11:06:23.738286+00:00",
+  "drc_summary": {
+    "state": "passed",
+    "total_count": 0,
+    "failed_items": 0,
+    "unrouted_ratlines": 0,
+    "groups": [
+      {
+        "name": "Clearance Error",
+        "count": 0
+      },
+      {
+        "name": "Clearance Error in the same footprint",
+        "count": 0
+      },
+      {
+        "name": "Physical Error",
+        "count": 0
+      },
+      {
+        "name": "Differential Pair Error",
+        "count": 0
+      },
+      {
+        "name": "Connection Error",
+        "count": 0
+      },
+      {
+        "name": "Netlist Error",
+        "count": 0
+      },
+      {
+        "name": "Panel Interference",
+        "count": 0
+      },
+      {
+        "name": "Creepage Error",
+        "count": 0
+      }
+    ]
+  }
+}

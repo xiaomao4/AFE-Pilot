@@ -1,0 +1,81 @@
+{
+  "version": "1.0.0",
+  "description": "Differentiated end-to-end AFE regression test cases (SPICE simulation + JLCEDA Pro CLI Schematic/PCB/DRC delivery)",
+  "cases": [
+    {
+      "case_id": "case_a_baseline_5v_g20_fc1k",
+      "short_id": "caseA",
+      "title": "Case A (常规基准): 5V 单电源 / 20x / 1kHz 巴特沃斯低通",
+      "category": "baseline",
+      "spec": {
+        "vin_pp_v": 0.05,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "f_test_hz": 100.0,
+        "target_gain_vv": 20.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "production_opt": false,
+      "mc_runs": 100,
+      "mc_target_yield_pct": 95.0,
+      "expectations": {
+        "final_opamp": "MCP6002",
+        "self_heal_triggered": false
+      }
+    },
+    {
+      "case_id": "case_b_selfheal_5v_g50_fc1k",
+      "short_id": "caseB",
+      "title": "Case B (物理自愈高光): 5V 单电源 / 50x / 1kHz / 大摆幅 LM358->MCP6002",
+      "category": "self_heal",
+      "spec": {
+        "vin_pp_v": 0.084,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "f_test_hz": 100.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "opamp": "LM358",
+        "r_load_ohm": 100000.0
+      },
+      "production_opt": false,
+      "mc_runs": 100,
+      "mc_target_yield_pct": 95.0,
+      "expectations": {
+        "final_opamp": "MCP6002",
+        "self_heal_triggered": true
+      }
+    },
+    {
+      "case_id": "case_c_massprod_3v3_g50_fc5k",
+      "short_id": "caseC",
+      "title": "Case C (量产优化): 3.3V 单电源 / 50x / 5kHz + 100次蒙特卡洛 & 噪声优化",
+      "category": "mass_production",
+      "spec": {
+        "vin_pp_v": 0.04,
+        "f_sig_min_hz": 200.0,
+        "f_sig_max_hz": 200.0,
+        "f_test_hz": 200.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 5000.0,
+        "vcc_v": 3.3,
+        "target_vbias_v": 1.65,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "production_opt": true,
+      "mc_runs": 100,
+      "mc_target_yield_pct": 95.0,
+      "expectations": {
+        "final_opamp": "MCP6002",
+        "min_mc_yield_pct": 95.0
+      }
+    }
+  ]
+}

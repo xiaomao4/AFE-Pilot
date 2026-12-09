@@ -1,0 +1,31 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local environment files
+.env
+.env.*
+*.env.local
+*.pem
+*.key
+
+# Transient SPICE / CLI scratch workspace files (keep outputs/ deliverables!)
+workspace/_cli_tmp/
+workspace/demo_self_heal/
+workspace/regression/
+*.raw
+*.dat
+*.log
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

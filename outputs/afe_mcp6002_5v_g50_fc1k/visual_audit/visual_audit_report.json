@@ -1,0 +1,491 @@
+{
+  "status": "PASS",
+  "score": 100,
+  "issue_count": 0,
+  "generated_at_utc": "2026-12-09T11:02:34.750670+00:00",
+  "board": {
+    "width_mm": 50,
+    "height_mm": 40,
+    "width_mil": 1968.504,
+    "height_mil": 1574.803,
+    "layers": 2,
+    "bottom_gnd_pour": true
+  },
+  "drc_summary": {
+    "state": "passed",
+    "total_count": 0,
+    "failed_items": 0,
+    "unrouted_ratlines": 0,
+    "groups": [
+      {
+        "name": "Clearance Error",
+        "count": 0
+      },
+      {
+        "name": "Clearance Error in the same footprint",
+        "count": 0
+      },
+      {
+        "name": "Physical Error",
+        "count": 0
+      },
+      {
+        "name": "Differential Pair Error",
+        "count": 0
+      },
+      {
+        "name": "Connection Error",
+        "count": 0
+      },
+      {
+        "name": "Netlist Error",
+        "count": 0
+      },
+      {
+        "name": "Panel Interference",
+        "count": 0
+      },
+      {
+        "name": "Creepage Error",
+        "count": 0
+      }
+    ]
+  },
+  "config": {
+    "max_decap_distance_mm": 5.0,
+    "target_decap_distance_mm": 3.5,
+    "pad_silk_clearance_mm": 0.15,
+    "via_silk_clearance_mm": 0.1,
+    "silk_overlap_clearance_mm": 0.15,
+    "silk_board_margin_mm": 0.5,
+    "comp_board_margin_mm": 1.0,
+    "port_skew_tolerance_deg": 0.5,
+    "port_label_search_radius_mm": 6.5,
+    "solver_pad_margin_mm": 0.25,
+    "solver_via_margin_mm": 0.22,
+    "solver_silk_margin_mm": 0.25,
+    "solver_board_margin_mm": 0.8
+  },
+  "checklist_summary": {
+    "silkscreen": {
+      "passed": true,
+      "issue_count": 0,
+      "silk_on_pad_count": 0,
+      "silk_overlap_count": 0,
+      "silk_out_of_board_count": 0
+    },
+    "analog_layout": {
+      "passed": true,
+      "issue_count": 0,
+      "decap_too_far_count": 0,
+      "comp_out_of_board_count": 0,
+      "decap_metrics": {
+        "decap_designator": "C_DEC",
+        "opamp_designator": "U1",
+        "opamp_vcc_pin": "8",
+        "opamp_vcc_mm": [
+          25.095,
+          23.599
+        ],
+        "decap_center_mm": [
+          24.59,
+          27.1
+        ],
+        "center_to_vcc_pin_mm": 3.537,
+        "vcc_pad_to_vcc_pin_mm": 3.535,
+        "center_to_gnd_pin_mm": 9.711,
+        "threshold_mm": 5.0
+      }
+    },
+    "port_readability": {
+      "passed": true,
+      "issue_count": 0,
+      "port_skewed_count": 0,
+      "port_label_missing_count": 0
+    }
+  },
+  "image_visual_analysis": {
+    "available": true,
+    "image_path": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\afe_mcp6002_5v_g50_fc1k\\visual_audit\\iter1_pcb_top_2d.png",
+    "image_size_px": [
+      1611,
+      1406
+    ],
+    "board_outline_detected": true,
+    "board_outline_px": [
+      38,
+      57,
+      1607,
+      1313
+    ],
+    "px_per_mm_x": 31.38,
+    "px_per_mm_y": 31.4,
+    "total_silk_pixels": 52254,
+    "total_silk_pad_via_contact_pixels": 0,
+    "visual_overlap_flagged_count": 0,
+    "silk_over_masked_trace_pixels": 1384,
+    "silk_item_visual_checks": [
+      {
+        "primitive_id": "235ca14d9f36dc7ee20",
+        "text": "C_BIAS",
+        "kind": "designator",
+        "pixel_bbox": [
+          339,
+          717,
+          474,
+          755
+        ],
+        "yellow_pixels": 1137,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "c3e0e9eaf87bb7f7e20",
+        "text": "C_DEC",
+        "kind": "designator",
+        "pixel_bbox": [
+          802,
+          394,
+          915,
+          432
+        ],
+        "yellow_pixels": 991,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "d2779ccdc4c52b7be20",
+        "text": "C_G",
+        "kind": "designator",
+        "pixel_bbox": [
+          821,
+          985,
+          899,
+          1027
+        ],
+        "yellow_pixels": 620,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "ddd868613807a6f1e20",
+        "text": "C_IN",
+        "kind": "designator",
+        "pixel_bbox": [
+          366,
+          859,
+          469,
+          901
+        ],
+        "yellow_pixels": 735,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "c974f88c4e10fcbbe20",
+        "text": "C_SK1",
+        "kind": "designator",
+        "pixel_bbox": [
+          1057,
+          357,
+          1183,
+          399
+        ],
+        "yellow_pixels": 967,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "8897a6bcb90c0dc2e20",
+        "text": "C_SK2",
+        "kind": "designator",
+        "pixel_bbox": [
+          1057,
+          168,
+          1183,
+          211
+        ],
+        "yellow_pixels": 1070,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "44add45d4e922fbde13",
+        "text": "J_IN",
+        "kind": "designator",
+        "pixel_bbox": [
+          112,
+          847,
+          214,
+          889
+        ],
+        "yellow_pixels": 671,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "f633631493e1ce80e13",
+        "text": "J_OUT",
+        "kind": "designator",
+        "pixel_bbox": [
+          1383,
+          595,
+          1510,
+          638
+        ],
+        "yellow_pixels": 934,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "12df287b1c9185e0e13",
+        "text": "J_PWR",
+        "kind": "designator",
+        "pixel_bbox": [
+          112,
+          250,
+          239,
+          293
+        ],
+        "yellow_pixels": 1177,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "097e40b28763927ee2",
+        "text": "R_BIAS1",
+        "kind": "designator",
+        "pixel_bbox": [
+          373,
+          231,
+          548,
+          273
+        ],
+        "yellow_pixels": 1472,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "1c2afe3f7edb8c48e2",
+        "text": "R_BIAS2",
+        "kind": "designator",
+        "pixel_bbox": [
+          373,
+          419,
+          548,
+          461
+        ],
+        "yellow_pixels": 1596,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "91b6018cfc9092aee2",
+        "text": "R_F",
+        "kind": "designator",
+        "pixel_bbox": [
+          850,
+          926,
+          920,
+          965
+        ],
+        "yellow_pixels": 543,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "cac766fc62e7c782e2",
+        "text": "R_G",
+        "kind": "designator",
+        "pixel_bbox": [
+          624,
+          953,
+          702,
+          995
+        ],
+        "yellow_pixels": 691,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "beece10327841059e2",
+        "text": "R_IN_BIAS",
+        "kind": "designator",
+        "pixel_bbox": [
+          525,
+          644,
+          568,
+          868
+        ],
+        "yellow_pixels": 1867,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "f22e866c85507d51e2",
+        "text": "R_LOAD",
+        "kind": "designator",
+        "pixel_bbox": [
+          1247,
+          591,
+          1289,
+          743
+        ],
+        "yellow_pixels": 1389,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "a7ef95328dc587c9e2",
+        "text": "R_SK1",
+        "kind": "designator",
+        "pixel_bbox": [
+          1063,
+          733,
+          1190,
+          775
+        ],
+        "yellow_pixels": 1049,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "9ff5ed7c8341dccae2",
+        "text": "R_SK2",
+        "kind": "designator",
+        "pixel_bbox": [
+          1064,
+          672,
+          1177,
+          710
+        ],
+        "yellow_pixels": 1045,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "c75b56ef5488cf55e2",
+        "text": "U1",
+        "kind": "designator",
+        "pixel_bbox": [
+          817,
+          634,
+          865,
+          673
+        ],
+        "yellow_pixels": 413,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "dad7ec3110a3896a",
+        "text": "VIN",
+        "kind": "string",
+        "pixel_bbox": [
+          125,
+          976,
+          185,
+          1009
+        ],
+        "yellow_pixels": 514,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "eb03e79f154c42b1",
+        "text": "GND",
+        "kind": "string",
+        "pixel_bbox": [
+          205,
+          976,
+          264,
+          1009
+        ],
+        "yellow_pixels": 664,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "5da1da90a4b86323",
+        "text": "VOUT",
+        "kind": "string",
+        "pixel_bbox": [
+          1387,
+          725,
+          1465,
+          758
+        ],
+        "yellow_pixels": 799,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "e1140031fceaaddc",
+        "text": "GND",
+        "kind": "string",
+        "pixel_bbox": [
+          1476,
+          725,
+          1535,
+          758
+        ],
+        "yellow_pixels": 701,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "6c0be8431f8f02bc",
+        "text": "+5V",
+        "kind": "string",
+        "pixel_bbox": [
+          125,
+          380,
+          185,
+          412
+        ],
+        "yellow_pixels": 720,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      },
+      {
+        "primitive_id": "7bed5b1093f1f526",
+        "text": "GND",
+        "kind": "string",
+        "pixel_bbox": [
+          205,
+          380,
+          264,
+          412
+        ],
+        "yellow_pixels": 846,
+        "pad_via_contact_pixels": 0,
+        "pad_via_contact_ratio": 0.0,
+        "visual_overlap_flagged": false
+      }
+    ]
+  },
+  "issues": []
+}

@@ -1,0 +1,424 @@
+{
+  "started_at_utc": "2026-12-09T11:01:23.396870+00:00",
+  "cli_doctor": {
+    "endpoint": "JLCEDAPro6e0e3c6b",
+    "connected": false,
+    "bridgeVersion": null,
+    "versionMatch": null,
+    "resultChannel": null
+  },
+  "cli_mode": {
+    "mode": "HALF_OFFLINE"
+  },
+  "source_project": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-auto-mcp6002-20261209_171152/afe-auto-mcp6002-20261209_171152.eprj3",
+  "isolated_clone_project": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-visual-audit-demo-20261209_190123/afe-visual-audit-demo-20261209_190123.eprj3",
+  "inject_demo_defects": true,
+  "injected_defects": [
+    {
+      "defect": "DECAP_TOO_FAR",
+      "target": "C_DEC",
+      "x_mil": 1673.228,
+      "y_mil": 1318.898
+    },
+    {
+      "defect": "PORT_SKEWED",
+      "target": "J_IN",
+      "rotation": 15
+    },
+    {
+      "defect": "SILK_ON_PAD",
+      "target": "C_DEC",
+      "x_mil": 1673.228,
+      "y_mil": 1318.8979999999997
+    },
+    {
+      "defect": "SILK_ON_PAD",
+      "target": "R_F",
+      "x_mil": 1062.992,
+      "y_mil": 531.496
+    }
+  ],
+  "iterations": [
+    {
+      "iteration": 1,
+      "issues_before": 14,
+      "score_before": 0,
+      "component_fixes": {
+        "appliedCount": 2,
+        "needsReroute": true,
+        "applied": [
+          {
+            "action": "MOVE_COMPONENT_AND_REROUTE",
+            "designator": "C_DEC",
+            "x_mm": 24.59,
+            "y_mm": 27.1,
+            "rotation": 0
+          },
+          {
+            "action": "ROTATE_COMPONENT_AND_REROUTE",
+            "designator": "J_IN",
+            "x_mm": 5,
+            "y_mm": 12,
+            "rotation": 0
+          }
+        ]
+      },
+      "reroute_after_comp_fix": {
+        "optimization": 2,
+        "route_job": {
+          "jobId": "fe-auto-mxg0qnfv-x7fpzp",
+          "state": "completed",
+          "progress": 100,
+          "partial": false
+        },
+        "drc_summary": {
+          "state": "passed",
+          "total_count": 0,
+          "failed_items": 0,
+          "unrouted_ratlines": 0,
+          "groups": [
+            {
+              "name": "Clearance Error",
+              "count": 0
+            },
+            {
+              "name": "Clearance Error in the same footprint",
+              "count": 0
+            },
+            {
+              "name": "Physical Error",
+              "count": 0
+            },
+            {
+              "name": "Differential Pair Error",
+              "count": 0
+            },
+            {
+              "name": "Connection Error",
+              "count": 0
+            },
+            {
+              "name": "Netlist Error",
+              "count": 0
+            },
+            {
+              "name": "Panel Interference",
+              "count": 0
+            },
+            {
+              "name": "Creepage Error",
+              "count": 0
+            }
+          ]
+        }
+      },
+      "silkscreen_fixes": {
+        "appliedCount": 11,
+        "needsReroute": false,
+        "applied": [
+          {
+            "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+            "target": "C_BIAS",
+            "x_mm": 11.74,
+            "y_mm": 18.37,
+            "rotation": 0
+          },
+          {
+            "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+            "target": "C_DEC",
+            "x_mm": 26.15,
+            "y_mm": 28.66,
+            "rotation": 0
+          },
+          {
+            "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+            "target": "R_F",
+            "x_mm": 27,
+            "y_mm": 11.7,
+            "rotation": 0
+          },
+          {
+            "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+            "target": "R_SK2",
+            "x_mm": 34.5,
+            "y_mm": 19.8,
+            "rotation": 0
+          },
+          {
+            "action": "MOVE_ATTRIBUTE_SILKSCREEN",
+            "target": "U1",
+            "x_mm": 25.6,
+            "y_mm": 21,
+            "rotation": 0
+          },
+          {
+            "action": "ADD_PORT_SILKSCREEN_LABEL",
+            "header": "J_IN",
+            "text": "VIN",
+            "primitiveId": "dad7ec3110a3896a",
+            "x_mm": 3.73,
+            "y_mm": 10.2
+          },
+          {
+            "action": "ADD_PORT_SILKSCREEN_LABEL",
+            "header": "J_IN",
+            "text": "GND",
+            "primitiveId": "eb03e79f154c42b1",
+            "x_mm": 6.27,
+            "y_mm": 10.2
+          },
+          {
+            "action": "ADD_PORT_SILKSCREEN_LABEL",
+            "header": "J_OUT",
+            "text": "VOUT",
+            "primitiveId": "5da1da90a4b86323",
+            "x_mm": 44.23,
+            "y_mm": 18.2
+          },
+          {
+            "action": "ADD_PORT_SILKSCREEN_LABEL",
+            "header": "J_OUT",
+            "text": "GND",
+            "primitiveId": "e1140031fceaaddc",
+            "x_mm": 46.77,
+            "y_mm": 18.2
+          },
+          {
+            "action": "ADD_PORT_SILKSCREEN_LABEL",
+            "header": "J_PWR",
+            "text": "+5V",
+            "primitiveId": "6c0be8431f8f02bc",
+            "x_mm": 3.73,
+            "y_mm": 29.2
+          },
+          {
+            "action": "ADD_PORT_SILKSCREEN_LABEL",
+            "header": "J_PWR",
+            "text": "GND",
+            "primitiveId": "7bed5b1093f1f526",
+            "x_mm": 6.27,
+            "y_mm": 29.2
+          }
+        ]
+      },
+      "issues_after": 0,
+      "score_after": 100,
+      "status_after": "PASS",
+      "drc_after": {
+        "state": "passed",
+        "total_count": 0,
+        "failed_items": 0,
+        "unrouted_ratlines": 0,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ]
+      }
+    }
+  ],
+  "opened_board": {
+    "projectUuid": "5e2fcb4c3f8d74cbf135f8c759cfc0ce2435f84375ed26a4b04794d378adc7d9",
+    "projectName": "afe-visual-audit-demo-20261209_190123",
+    "pcbUuid": "cb272ab98990b96a",
+    "pcbTabId": "cb272ab98990b96a@5e2fcb4c3f8d74cbf135f8c759cfc0ce2435f84375ed26a4b04794d378adc7d9"
+  },
+  "defect_state_reroute": {
+    "optimization": 2,
+    "route_job": {
+      "jobId": "fe-auto-mxg0q3vg-ulg8j5",
+      "state": "completed",
+      "progress": 100,
+      "partial": false
+    },
+    "drc_summary": {
+      "state": "passed",
+      "total_count": 0,
+      "failed_items": 0,
+      "unrouted_ratlines": 0,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ]
+    }
+  },
+  "session_closed_with_destroy": true,
+  "format_validate": [
+    {
+      "file": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-visual-audit-demo-20261209_190123/pcb/PCB1.epcb2",
+      "ok": true,
+      "lenient": true,
+      "summary": {
+        "error": 0,
+        "warning": 7,
+        "info": 1,
+        "byCode": {
+          "SCHEMA_REQUIRED": 5,
+          "REF_DANGLING": 2,
+          "REF_UNVERIFIABLE": 1
+        }
+      },
+      "problem_count": 8
+    }
+  ],
+  "finished_at_utc": "2026-12-09T11:02:37.294611+00:00",
+  "before_summary": {
+    "status": "FAIL",
+    "score": 0,
+    "issue_count": 14,
+    "drc": {
+      "state": "passed",
+      "total_count": 0,
+      "failed_items": 0,
+      "unrouted_ratlines": 0,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ]
+    }
+  },
+  "after_summary": {
+    "status": "PASS",
+    "score": 100,
+    "issue_count": 0,
+    "drc": {
+      "state": "passed",
+      "total_count": 0,
+      "failed_items": 0,
+      "unrouted_ratlines": 0,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ]
+    }
+  },
+  "deliverables": {
+    "before_pcb_top_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/before_pcb_top_2d.png",
+    "after_pcb_top_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/after_pcb_top_2d.png",
+    "after_pcb_bottom_2d": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/after_pcb_bottom_2d.png",
+    "before_visual_audit_report": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/before_visual_audit_report.json",
+    "after_visual_audit_report": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/after_visual_audit_report.json",
+    "visual_audit_report": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/visual_audit_report.json",
+    "before_after_comparison": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/before_after_comparison.png",
+    "loop_log": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/visual_audit_loop_log.json"
+  }
+}

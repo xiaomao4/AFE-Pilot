@@ -1,0 +1,557 @@
+{
+  "generated_at_utc": "2026-12-09T09:12:45.779649+00:00",
+  "cli_executable": "D:/vscode/jialichuang/lceda-pro/lceda-pro.exe",
+  "editor_version": "4.1.126",
+  "mode": "HALF_OFFLINE",
+  "case_name": "afe_mcp6002_5v_g50_fc1k",
+  "input_params_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/circuit_params.json",
+  "input_parts_path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/configs/jlc_basic_parts.json",
+  "opamp": "MCP6002",
+  "project_name": "afe-auto-mcp6002-20261209_171152",
+  "project_eprj3_path": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-auto-mcp6002-20261209_171152/afe-auto-mcp6002-20261209_171152.eprj3",
+  "schematic_identity": {
+    "projectId": "c1a5273d397d6de86402a97bd73e5728726d3ce1e5e01992a41396e1000f1280",
+    "schematicName": "Schematic1",
+    "pageName": "P1"
+  },
+  "placed_component_count": 19,
+  "wire_count": 43,
+  "iterations": [
+    {
+      "iteration": 1,
+      "erc_error_count": 0,
+      "erc_warning_count": 1,
+      "drc_bool_passed": false,
+      "netlist_match": true,
+      "netlist_mismatch_count": 0,
+      "erc_errors": [],
+      "erc_warnings": [
+        {
+          "type": "warn",
+          "rule": "INCONPARTATTR",
+          "primitives": [
+            {
+              "primitiveId": "7d4b0915d7b570e3",
+              "sheet": "8c7d73ec55d43c09",
+              "name": "U1"
+            },
+            {
+              "primitiveId": "2683209006aea615",
+              "sheet": "8c7d73ec55d43c09",
+              "name": "U1"
+            }
+          ]
+        }
+      ],
+      "netlist_mismatches": [],
+      "repairs_applied": []
+    }
+  ],
+  "final_erc": {
+    "error_count": 0,
+    "warning_count": 1,
+    "bool_passed": false,
+    "errors": [],
+    "warnings": [
+      {
+        "type": "warn",
+        "rule": "INCONPARTATTR",
+        "primitives": [
+          {
+            "primitiveId": "7d4b0915d7b570e3",
+            "sheet": "8c7d73ec55d43c09",
+            "name": "U1"
+          },
+          {
+            "primitiveId": "2683209006aea615",
+            "sheet": "8c7d73ec55d43c09",
+            "name": "U1"
+          }
+        ]
+      }
+    ]
+  },
+  "final_netlist_comparison": {
+    "match": true,
+    "mismatch_count": 0,
+    "missing_components": [],
+    "mismatches": [],
+    "checked_entries": 28,
+    "node_checks": [
+      {
+        "designator": "U1",
+        "pin_number": "1",
+        "mode": "directional",
+        "expected_net": "S1_OUT",
+        "actual_net": "S1_OUT",
+        "pass": true
+      },
+      {
+        "designator": "U1",
+        "pin_number": "2",
+        "mode": "directional",
+        "expected_net": "S1_INN",
+        "actual_net": "S1_INN",
+        "pass": true
+      },
+      {
+        "designator": "U1",
+        "pin_number": "3",
+        "mode": "directional",
+        "expected_net": "S1_INP",
+        "actual_net": "S1_INP",
+        "pass": true
+      },
+      {
+        "designator": "U1",
+        "pin_number": "4",
+        "mode": "directional",
+        "expected_net": "GND",
+        "actual_net": "GND",
+        "pass": true
+      },
+      {
+        "designator": "U1",
+        "pin_number": "5",
+        "mode": "directional",
+        "expected_net": "S2_INP",
+        "actual_net": "S2_INP",
+        "pass": true
+      },
+      {
+        "designator": "U1",
+        "pin_number": "6",
+        "mode": "directional",
+        "expected_net": "VOUT",
+        "actual_net": "VOUT",
+        "pass": true
+      },
+      {
+        "designator": "U1",
+        "pin_number": "7",
+        "mode": "directional",
+        "expected_net": "VOUT",
+        "actual_net": "VOUT",
+        "pass": true
+      },
+      {
+        "designator": "U1",
+        "pin_number": "8",
+        "mode": "directional",
+        "expected_net": "VCC",
+        "actual_net": "VCC",
+        "pass": true
+      },
+      {
+        "designator": "J_PWR",
+        "pin_number": "1",
+        "mode": "directional",
+        "expected_net": "VCC",
+        "actual_net": "VCC",
+        "pass": true
+      },
+      {
+        "designator": "J_PWR",
+        "pin_number": "2",
+        "mode": "directional",
+        "expected_net": "GND",
+        "actual_net": "GND",
+        "pass": true
+      },
+      {
+        "designator": "J_IN",
+        "pin_number": "1",
+        "mode": "directional",
+        "expected_net": "VIN",
+        "actual_net": "VIN",
+        "pass": true
+      },
+      {
+        "designator": "J_IN",
+        "pin_number": "2",
+        "mode": "directional",
+        "expected_net": "GND",
+        "actual_net": "GND",
+        "pass": true
+      },
+      {
+        "designator": "J_OUT",
+        "pin_number": "1",
+        "mode": "directional",
+        "expected_net": "VOUT",
+        "actual_net": "VOUT",
+        "pass": true
+      },
+      {
+        "designator": "J_OUT",
+        "pin_number": "2",
+        "mode": "directional",
+        "expected_net": "GND",
+        "actual_net": "GND",
+        "pass": true
+      },
+      {
+        "designator": "C_DEC",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{VCC, GND}",
+        "actual_net": "{GND, VCC}",
+        "pass": true
+      },
+      {
+        "designator": "R_BIAS1",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{VCC, VBIAS}",
+        "actual_net": "{VBIAS, VCC}",
+        "pass": true
+      },
+      {
+        "designator": "R_BIAS2",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{VBIAS, GND}",
+        "actual_net": "{GND, VBIAS}",
+        "pass": true
+      },
+      {
+        "designator": "C_BIAS",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{VBIAS, GND}",
+        "actual_net": "{GND, VBIAS}",
+        "pass": true
+      },
+      {
+        "designator": "C_IN",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{VIN, S1_INP}",
+        "actual_net": "{VIN, S1_INP}",
+        "pass": true
+      },
+      {
+        "designator": "R_IN_BIAS",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{S1_INP, VBIAS}",
+        "actual_net": "{VBIAS, S1_INP}",
+        "pass": true
+      },
+      {
+        "designator": "R_F",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{S1_INN, S1_OUT}",
+        "actual_net": "{S1_INN, S1_OUT}",
+        "pass": true
+      },
+      {
+        "designator": "R_SK1",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{S1_OUT, SK_MID}",
+        "actual_net": "{S1_OUT, SK_MID}",
+        "pass": true
+      },
+      {
+        "designator": "R_SK2",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{SK_MID, S2_INP}",
+        "actual_net": "{SK_MID, S2_INP}",
+        "pass": true
+      },
+      {
+        "designator": "C_SK1",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{SK_MID, VOUT}",
+        "actual_net": "{SK_MID, VOUT}",
+        "pass": true
+      },
+      {
+        "designator": "C_SK2",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{S2_INP, GND}",
+        "actual_net": "{GND, S2_INP}",
+        "pass": true
+      },
+      {
+        "designator": "R_LOAD",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{VOUT, GND}",
+        "actual_net": "{GND, VOUT}",
+        "pass": true
+      },
+      {
+        "designator": "R_G",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{S1_INN, S1_CG}",
+        "actual_net": "{S1_CG, S1_INN}",
+        "pass": true
+      },
+      {
+        "designator": "C_G",
+        "pin_number": "1,2",
+        "mode": "symmetric_2pin",
+        "expected_net": "{S1_CG, GND}",
+        "actual_net": "{GND, S1_CG}",
+        "pass": true
+      }
+    ]
+  },
+  "exported_netlist_components": {
+    "J_PWR": {
+      "1": "VCC",
+      "2": "GND"
+    },
+    "C_DEC": {
+      "1": "GND",
+      "2": "VCC"
+    },
+    "J_IN": {
+      "1": "VIN",
+      "2": "GND"
+    },
+    "R_BIAS1": {
+      "1": "VBIAS",
+      "2": "VCC"
+    },
+    "R_BIAS2": {
+      "1": "GND",
+      "2": "VBIAS"
+    },
+    "C_BIAS": {
+      "1": "GND",
+      "2": "VBIAS"
+    },
+    "C_IN": {
+      "1": "VIN",
+      "2": "S1_INP"
+    },
+    "R_IN_BIAS": {
+      "1": "VBIAS",
+      "2": "S1_INP"
+    },
+    "R_F": {
+      "1": "S1_INN",
+      "2": "S1_OUT"
+    },
+    "R_G": {
+      "1": "S1_CG",
+      "2": "S1_INN"
+    },
+    "C_G": {
+      "1": "GND",
+      "2": "S1_CG"
+    },
+    "R_SK1": {
+      "1": "S1_OUT",
+      "2": "SK_MID"
+    },
+    "R_SK2": {
+      "1": "SK_MID",
+      "2": "S2_INP"
+    },
+    "C_SK1": {
+      "1": "SK_MID",
+      "2": "VOUT"
+    },
+    "C_SK2": {
+      "1": "GND",
+      "2": "S2_INP"
+    },
+    "U1": {
+      "1": "S1_OUT",
+      "2": "S1_INN",
+      "3": "S1_INP",
+      "4": "GND",
+      "5": "S2_INP",
+      "6": "VOUT",
+      "7": "VOUT",
+      "8": "VCC"
+    },
+    "R_LOAD": {
+      "1": "GND",
+      "2": "VOUT"
+    },
+    "J_OUT": {
+      "1": "VOUT",
+      "2": "GND"
+    }
+  },
+  "format_validate": {
+    "file": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-auto-mcp6002-20261209_171152/sch/Schematic1/P1.esch2",
+    "ok": true,
+    "summary": {
+      "error": 0,
+      "warning": 1,
+      "info": 1,
+      "byCode": {
+        "COMPANION_MISSING": 1,
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "preview_png": {
+    "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_schematic_preview.png",
+    "bytes": 250965,
+    "source_file_name": "afe_schematic.png"
+  },
+  "pcb": {
+    "case_dir": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k",
+    "pcb_uuid": "cb272ab98990b96a",
+    "board_mm": [
+      50.0,
+      40.0
+    ],
+    "placed_component_count": 18,
+    "imported_component_count": 18,
+    "iterations": [
+      {
+        "iteration": 1,
+        "optimization": 2,
+        "signal_width_mil": 10,
+        "power_width_mil": 16,
+        "route_job_status": {
+          "jobId": "fe-auto-mxfwtkua-x2uo0e",
+          "state": "completed",
+          "progress": 100,
+          "partial": false
+        },
+        "pour_info": {
+          "primitiveId": "d3e30291e14926a9",
+          "net": "GND",
+          "layer": 2
+        },
+        "drc_state": "passed",
+        "drc_total_count": 0,
+        "drc_failed_items": 0,
+        "drc_groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ],
+        "ratline_count": 0,
+        "repair_step": null
+      }
+    ],
+    "final_drc": {
+      "state": "passed",
+      "total_count": 0,
+      "failed_items": 0,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ],
+      "violations": []
+    },
+    "unrouted_ratlines_count": 0,
+    "deliverables": {
+      "schematic_preview_png": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual/schematic_preview.png",
+        "bytes": 250965
+      },
+      "gerber_zip": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/manufacturing/gerber.zip",
+        "bytes": 41706
+      },
+      "bom_xlsx": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/manufacturing/bom.xlsx",
+        "bytes": 7699
+      },
+      "cpl_xlsx": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/manufacturing/cpl_pick_and_place.xlsx",
+        "bytes": 8364
+      },
+      "bom_csv": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/manufacturing/bom_utf8.csv",
+        "bytes": 1225
+      },
+      "cpl_csv": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/manufacturing/cpl_utf8.csv",
+        "bytes": 3741
+      },
+      "pcb_top_2d": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual/pcb_top_2d.png",
+        "bytes": 365335
+      },
+      "pcb_bottom_2d": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual/pcb_bottom_2d.png",
+        "bytes": 276628
+      },
+      "pcb_layout_meta_json": {
+        "path": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/afe_mcp6002_5v_g50_fc1k/visual/pcb_layout_meta.json",
+        "bytes": 16429,
+        "component_count": 18,
+        "silkscreen_count": 0
+      }
+    },
+    "status": "PASS"
+  },
+  "active_sessions_after_close": [],
+  "status": "PASS"
+}

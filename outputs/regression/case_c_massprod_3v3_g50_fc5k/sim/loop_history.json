@@ -1,0 +1,321 @@
+{
+  "final_status": "PASS",
+  "total_iterations": 1,
+  "max_iterations": 5,
+  "initial_spec": {
+    "vin_pp_v": 0.04,
+    "f_sig_min_hz": 200.0,
+    "f_sig_max_hz": 200.0,
+    "target_gain_vv": 50.0,
+    "target_fc_hz": 5000.0,
+    "vcc_v": 3.3,
+    "target_vbias_v": 1.65,
+    "f_test_hz": 200.0,
+    "opamp": "MCP6002",
+    "r_load_ohm": 100000.0
+  },
+  "final_opamp": "MCP6002",
+  "published_outputs": {
+    "bode_plot.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_c_massprod_3v3_g50_fc5k\\sim\\bode_plot.png",
+    "transient_plot.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_c_massprod_3v3_g50_fc5k\\sim\\transient_plot.png",
+    "sim_report.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_c_massprod_3v3_g50_fc5k\\sim\\sim_report.json",
+    "circuit_params.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_c_massprod_3v3_g50_fc5k\\sim\\circuit_params.json",
+    "mc_yield_hist.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_c_massprod_3v3_g50_fc5k\\sim\\mc_yield_hist.png",
+    "mc_cost_yield_report.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_c_massprod_3v3_g50_fc5k\\sim\\mc_cost_yield_report.json"
+  },
+  "production_opt": {
+    "status": "PASS",
+    "opamp": "MCP6002",
+    "n_runs": 100,
+    "seed": 42,
+    "target_yield_pct": 95.0,
+    "comparison_table": {
+      "baseline_low_cost": {
+        "description": "All 5% R + All 10% X7R C",
+        "joint_yield_pct": 60.0,
+        "gain_yield_pct": 92.0,
+        "fc_yield_pct": 66.0,
+        "gain_cpk": 0.455,
+        "fc_cpk": 0.173,
+        "passive_bom_cny": 0.104,
+        "total_board_cny": 1.994
+      },
+      "optimized_selective_1pct": {
+        "description": "Only 4 critical part(s) upgraded to 1%: ['C_sk2', 'R_sk1', 'R_f', 'R_sk2']",
+        "upgraded_parts": [
+          "C_sk2",
+          "R_sk1",
+          "R_f",
+          "R_sk2"
+        ],
+        "joint_yield_pct": 98.0,
+        "gain_yield_pct": 98.0,
+        "fc_yield_pct": 100.0,
+        "gain_cpk": 0.63,
+        "fc_cpk": 1.316,
+        "passive_bom_cny": 0.224,
+        "total_board_cny": 2.114,
+        "passive_savings_vs_all_1pct_cny": 0.452,
+        "passive_savings_vs_all_1pct_pct": 66.86
+      },
+      "brute_force_all_1pct_ref": {
+        "description": "All passives blindly upgraded to 1% precision",
+        "passive_bom_cny": 0.676,
+        "total_board_cny": 2.566
+      }
+    },
+    "baseline_sensitivity_top6": [
+      {
+        "ref": "C_sk2",
+        "kind": "C",
+        "tol_pct": 10.0,
+        "r2_gain": 0.0089,
+        "r2_fc": 0.8682,
+        "weighted_score": 0.2959
+      },
+      {
+        "ref": "R_sk1",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.0075,
+        "r2_fc": 0.1476,
+        "weighted_score": 0.0508
+      },
+      {
+        "ref": "R_f",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.452,
+        "r2_fc": 0.003,
+        "weighted_score": 0.0372
+      },
+      {
+        "ref": "R_g",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.3555,
+        "r2_fc": 0.0009,
+        "weighted_score": 0.0288
+      },
+      {
+        "ref": "R_sk2",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.0079,
+        "r2_fc": 0.0288,
+        "weighted_score": 0.0104
+      },
+      {
+        "ref": "C_sk1",
+        "kind": "C",
+        "tol_pct": 10.0,
+        "r2_gain": 0.0,
+        "r2_fc": 0.0136,
+        "weighted_score": 0.0046
+      }
+    ],
+    "optimization_steps": [
+      {
+        "step": 0,
+        "label": "Baseline Low-Cost (All 5% R / 10% C)",
+        "upgraded_this_step": [],
+        "upgraded_total": [],
+        "yield": {
+          "joint_yield_pct": 60.0,
+          "gain_yield_pct": 92.0,
+          "fc_yield_pct": 66.0,
+          "pass_count": 60,
+          "fail_count": 40
+        },
+        "stats": {
+          "gain_mean_vv": 49.346,
+          "gain_std_vv": 1.352,
+          "gain_min_vv": 45.4357,
+          "gain_max_vv": 52.5512,
+          "gain_cpk": 0.455,
+          "fc_mean_hz": 4868.32,
+          "fc_std_hz": 228.37,
+          "fc_min_hz": 4342.32,
+          "fc_max_hz": 5354.45,
+          "fc_cpk": 0.173
+        },
+        "bom_cost": {
+          "passive_bom_cny": 0.104,
+          "total_board_cny": 1.994
+        }
+      },
+      {
+        "step": 1,
+        "label": "Selective Upgrade +C_sk2,R_sk1 -> 1%",
+        "upgraded_this_step": [
+          "C_sk2",
+          "R_sk1"
+        ],
+        "upgraded_total": [
+          "C_sk2",
+          "R_sk1"
+        ],
+        "yield": {
+          "joint_yield_pct": 92.0,
+          "gain_yield_pct": 92.0,
+          "fc_yield_pct": 100.0,
+          "pass_count": 92,
+          "fail_count": 8
+        },
+        "stats": {
+          "gain_mean_vv": 49.3461,
+          "gain_std_vv": 1.3517,
+          "gain_min_vv": 45.4347,
+          "gain_max_vv": 52.5511,
+          "gain_cpk": 0.455,
+          "fc_mean_hz": 4858.19,
+          "fc_std_hz": 45.22,
+          "fc_min_hz": 4766.89,
+          "fc_max_hz": 4964.94,
+          "fc_cpk": 0.797
+        },
+        "bom_cost": {
+          "passive_bom_cny": 0.216,
+          "total_board_cny": 2.106
+        }
+      },
+      {
+        "step": 2,
+        "label": "Selective Upgrade +R_f,R_sk2 -> 1%",
+        "upgraded_this_step": [
+          "R_f",
+          "R_sk2"
+        ],
+        "upgraded_total": [
+          "C_sk2",
+          "R_sk1",
+          "R_f",
+          "R_sk2"
+        ],
+        "yield": {
+          "joint_yield_pct": 98.0,
+          "gain_yield_pct": 98.0,
+          "fc_yield_pct": 100.0,
+          "pass_count": 98,
+          "fail_count": 2
+        },
+        "stats": {
+          "gain_mean_vv": 49.3976,
+          "gain_std_vv": 1.0045,
+          "gain_min_vv": 47.0897,
+          "gain_max_vv": 51.9012,
+          "gain_cpk": 0.63,
+          "fc_mean_hz": 4857.13,
+          "fc_std_hz": 27.12,
+          "fc_min_hz": 4795.18,
+          "fc_max_hz": 4915.21,
+          "fc_cpk": 1.316
+        },
+        "bom_cost": {
+          "passive_bom_cny": 0.224,
+          "total_board_cny": 2.114
+        }
+      }
+    ],
+    "final_tolerances_pct": {
+      "R_bias1": 5.0,
+      "R_bias2": 5.0,
+      "C_bias": 10.0,
+      "C_in": 10.0,
+      "R_in_bias": 5.0,
+      "R_f": 1.0,
+      "R_g": 5.0,
+      "C_g": 10.0,
+      "R_sk1": 1.0,
+      "R_sk2": 1.0,
+      "C_sk1": 10.0,
+      "C_sk2": 1.0,
+      "R_load": 5.0
+    },
+    "artifacts": {
+      "mc_yield_hist_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/mc_yield_hist.png",
+      "report_json": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/regression/case_c_massprod_3v3_g50_fc5k/sim/mc_cost_yield_report.json"
+    }
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "status": "PASS",
+      "opamp": "MCP6002",
+      "design_spec": {
+        "vin_pp_v": 0.04,
+        "f_sig_min_hz": 200.0,
+        "f_sig_max_hz": 200.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 5000.0,
+        "vcc_v": 3.3,
+        "target_vbias_v": 1.65,
+        "f_test_hz": 200.0,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "eval_target": {
+        "vin_pp_v": 0.04,
+        "f_sig_min_hz": 200.0,
+        "f_sig_max_hz": 200.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 5000.0,
+        "vcc_v": 3.3,
+        "target_vbias_v": 1.65,
+        "f_test_hz": 200.0,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "metrics": {
+        "vcc_v": 3.3,
+        "v_vbias_dc_v": 1.65,
+        "v_out_dc_v": 1.65,
+        "gain_out_pb_db": 33.8892,
+        "gain_out_pb_vv": 49.483453,
+        "gain_error_pct": -1.0331,
+        "fc_measured_hz": 4856.5,
+        "fc_error_pct": -2.87,
+        "peaking_db": 0.0051,
+        "stage1_f3db_hz": 20168.29,
+        "vin_pp_v": 0.039998,
+        "vout_pp_v": 1.99296,
+        "expected_vout_pp_v": 1.981068,
+        "vout_pp_error_pct": 0.6003,
+        "vout_max_v": 2.63488,
+        "vout_min_v": 0.641921,
+        "vout_avg_v": 1.63895,
+        "opamp_voh_v": 3.275,
+        "opamp_vol_v": 0.025,
+        "margin_to_voh_v": 0.6401,
+        "margin_to_vol_v": 0.6169,
+        "margin_to_vcc_v": 0.6651,
+        "margin_to_gnd_v": 0.6419,
+        "thd_pct": 0.1139,
+        "v_noise_out_total_rms_uv": 109.77,
+        "passband_noise_out_rms_uv": 95.5566,
+        "snr_total_db": 76.149,
+        "snr_passband_db": 77.354
+      },
+      "checks": {
+        "dc_bias_ok": true,
+        "gain_ok": true,
+        "fc_ok": true,
+        "high_rail_ok": true,
+        "low_rail_ok": true,
+        "vout_pp_ok": true,
+        "thd_ok": true,
+        "headroom_clipping_ok": true
+      },
+      "failure_codes": [],
+      "failure_reasons": [],
+      "next_action": null,
+      "artifacts": {
+        "params": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_c_massprod_3v3_g50_fc5k\\iter_01\\circuit_params.json",
+        "cir": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_c_massprod_3v3_g50_fc5k\\iter_01\\afe.cir",
+        "report": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_c_massprod_3v3_g50_fc5k\\iter_01\\sim_report.json",
+        "bode_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_c_massprod_3v3_g50_fc5k\\iter_01\\bode_plot.png",
+        "transient_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_c_massprod_3v3_g50_fc5k\\iter_01\\transient_plot.png"
+      }
+    }
+  ]
+}

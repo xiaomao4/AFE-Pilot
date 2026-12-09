@@ -1,0 +1,409 @@
+{
+  "final_status": "PASS",
+  "total_iterations": 2,
+  "max_iterations": 5,
+  "initial_spec": {
+    "vin_pp_v": 0.084,
+    "f_sig_min_hz": 100.0,
+    "f_sig_max_hz": 100.0,
+    "target_gain_vv": 50.0,
+    "target_fc_hz": 1000.0,
+    "vcc_v": 5.0,
+    "target_vbias_v": 2.5,
+    "f_test_hz": 100.0,
+    "opamp": "LM358",
+    "r_load_ohm": 100000.0
+  },
+  "final_opamp": "MCP6002",
+  "published_outputs": {
+    "bode_plot.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\bode_plot.png",
+    "transient_plot.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\transient_plot.png",
+    "sim_report.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\sim_report.json",
+    "circuit_params.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\circuit_params.json",
+    "iter01_fail_transient_plot.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\iter01_fail_transient_plot.png",
+    "mc_yield_hist.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\mc_yield_hist.png",
+    "mc_cost_yield_report.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\mc_cost_yield_report.json"
+  },
+  "production_opt": {
+    "status": "PASS",
+    "opamp": "MCP6002",
+    "n_runs": 100,
+    "seed": 42,
+    "target_yield_pct": 95.0,
+    "comparison_table": {
+      "baseline_low_cost": {
+        "description": "All 5% R + All 10% X7R C",
+        "joint_yield_pct": 65.0,
+        "gain_yield_pct": 93.0,
+        "fc_yield_pct": 71.0,
+        "gain_cpk": 0.444,
+        "fc_cpk": 0.342,
+        "passive_bom_cny": 0.104,
+        "total_board_cny": 1.994
+      },
+      "optimized_selective_1pct": {
+        "description": "Only 4 critical part(s) upgraded to 1%: ['C_sk2', 'R_sk1', 'R_sk2', 'R_f']",
+        "upgraded_parts": [
+          "C_sk2",
+          "R_sk1",
+          "R_sk2",
+          "R_f"
+        ],
+        "joint_yield_pct": 98.0,
+        "gain_yield_pct": 98.0,
+        "fc_yield_pct": 100.0,
+        "gain_cpk": 0.616,
+        "fc_cpk": 2.707,
+        "passive_bom_cny": 0.224,
+        "total_board_cny": 2.114,
+        "passive_savings_vs_all_1pct_cny": 0.452,
+        "passive_savings_vs_all_1pct_pct": 66.86
+      },
+      "brute_force_all_1pct_ref": {
+        "description": "All passives blindly upgraded to 1% precision",
+        "passive_bom_cny": 0.676,
+        "total_board_cny": 2.566
+      }
+    },
+    "baseline_sensitivity_top6": [
+      {
+        "ref": "C_sk2",
+        "kind": "C",
+        "tol_pct": 10.0,
+        "r2_gain": 0.0115,
+        "r2_fc": 0.8653,
+        "weighted_score": 0.2517
+      },
+      {
+        "ref": "R_sk1",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.0077,
+        "r2_fc": 0.1499,
+        "weighted_score": 0.044
+      },
+      {
+        "ref": "R_f",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.4527,
+        "r2_fc": 0.0056,
+        "weighted_score": 0.0333
+      },
+      {
+        "ref": "R_g",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.3544,
+        "r2_fc": 0.002,
+        "weighted_score": 0.0254
+      },
+      {
+        "ref": "R_sk2",
+        "kind": "R",
+        "tol_pct": 5.0,
+        "r2_gain": 0.0081,
+        "r2_fc": 0.0315,
+        "weighted_score": 0.0097
+      },
+      {
+        "ref": "C_sk1",
+        "kind": "C",
+        "tol_pct": 10.0,
+        "r2_gain": 0.0001,
+        "r2_fc": 0.0217,
+        "weighted_score": 0.0063
+      }
+    ],
+    "optimization_steps": [
+      {
+        "step": 0,
+        "label": "Baseline Low-Cost (All 5% R / 10% C)",
+        "upgraded_this_step": [],
+        "upgraded_total": [],
+        "yield": {
+          "joint_yield_pct": 65.0,
+          "gain_yield_pct": 93.0,
+          "fc_yield_pct": 71.0,
+          "pass_count": 65,
+          "fail_count": 35
+        },
+        "stats": {
+          "gain_mean_vv": 49.3007,
+          "gain_std_vv": 1.3524,
+          "gain_min_vv": 45.401,
+          "gain_max_vv": 52.4952,
+          "gain_cpk": 0.444,
+          "fc_mean_hz": 1000.5,
+          "fc_std_hz": 48.17,
+          "fc_min_hz": 890.48,
+          "fc_max_hz": 1102.63,
+          "fc_cpk": 0.342
+        },
+        "bom_cost": {
+          "passive_bom_cny": 0.104,
+          "total_board_cny": 1.994
+        }
+      },
+      {
+        "step": 1,
+        "label": "Selective Upgrade +C_sk2,R_sk1 -> 1%",
+        "upgraded_this_step": [
+          "C_sk2",
+          "R_sk1"
+        ],
+        "upgraded_total": [
+          "C_sk2",
+          "R_sk1"
+        ],
+        "yield": {
+          "joint_yield_pct": 93.0,
+          "gain_yield_pct": 93.0,
+          "fc_yield_pct": 100.0,
+          "pass_count": 93,
+          "fail_count": 7
+        },
+        "stats": {
+          "gain_mean_vv": 49.3016,
+          "gain_std_vv": 1.3503,
+          "gain_min_vv": 45.3948,
+          "gain_max_vv": 52.4942,
+          "gain_cpk": 0.445,
+          "fc_mean_hz": 998.23,
+          "fc_std_hz": 9.95,
+          "fc_min_hz": 978.22,
+          "fc_max_hz": 1019.36,
+          "fc_cpk": 1.617
+        },
+        "bom_cost": {
+          "passive_bom_cny": 0.216,
+          "total_board_cny": 2.106
+        }
+      },
+      {
+        "step": 2,
+        "label": "Selective Upgrade +R_sk2,R_f -> 1%",
+        "upgraded_this_step": [
+          "R_sk2",
+          "R_f"
+        ],
+        "upgraded_total": [
+          "C_sk2",
+          "R_sk1",
+          "R_sk2",
+          "R_f"
+        ],
+        "yield": {
+          "joint_yield_pct": 98.0,
+          "gain_yield_pct": 98.0,
+          "fc_yield_pct": 100.0,
+          "pass_count": 98,
+          "fail_count": 2
+        },
+        "stats": {
+          "gain_mean_vv": 49.3531,
+          "gain_std_vv": 1.0032,
+          "gain_min_vv": 47.0637,
+          "gain_max_vv": 51.8256,
+          "gain_cpk": 0.616,
+          "fc_mean_hz": 998.09,
+          "fc_std_hz": 5.92,
+          "fc_min_hz": 984.09,
+          "fc_max_hz": 1011.34,
+          "fc_cpk": 2.707
+        },
+        "bom_cost": {
+          "passive_bom_cny": 0.224,
+          "total_board_cny": 2.114
+        }
+      }
+    ],
+    "final_tolerances_pct": {
+      "R_bias1": 5.0,
+      "R_bias2": 5.0,
+      "C_bias": 10.0,
+      "C_in": 10.0,
+      "R_in_bias": 5.0,
+      "R_f": 1.0,
+      "R_g": 5.0,
+      "C_g": 10.0,
+      "R_sk1": 1.0,
+      "R_sk2": 1.0,
+      "C_sk1": 10.0,
+      "C_sk2": 1.0,
+      "R_load": 5.0
+    },
+    "artifacts": {
+      "mc_yield_hist_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/mc_yield_hist.png",
+      "report_json": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/mc_cost_yield_report.json"
+    }
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "status": "FAIL",
+      "opamp": "LM358",
+      "design_spec": {
+        "vin_pp_v": 0.084,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "f_test_hz": 100.0,
+        "opamp": "LM358",
+        "r_load_ohm": 100000.0
+      },
+      "eval_target": {
+        "vin_pp_v": 0.084,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "f_test_hz": 100.0,
+        "opamp": "LM358",
+        "r_load_ohm": 100000.0
+      },
+      "metrics": {
+        "vcc_v": 5.0,
+        "v_vbias_dc_v": 2.5,
+        "v_out_dc_v": 2.5,
+        "gain_out_pb_db": 33.8777,
+        "gain_out_pb_vv": 49.417981,
+        "gain_error_pct": -1.164,
+        "fc_measured_hz": 997.612,
+        "fc_error_pct": -0.2388,
+        "peaking_db": 0.0072,
+        "stage1_f3db_hz": 20247.43,
+        "vin_pp_v": 0.083998,
+        "vout_pp_v": 2.93592,
+        "expected_vout_pp_v": 4.160367,
+        "vout_pp_error_pct": -29.4312,
+        "vout_max_v": 3.4981,
+        "vout_min_v": 0.562176,
+        "vout_avg_v": 2.39216,
+        "opamp_voh_v": 3.5,
+        "opamp_vol_v": 0.02,
+        "margin_to_voh_v": 0.0019,
+        "margin_to_vol_v": 0.5422,
+        "margin_to_vcc_v": 1.5019,
+        "margin_to_gnd_v": 0.5622,
+        "thd_pct": 23.9612,
+        "v_noise_out_total_rms_uv": 69.2385,
+        "passband_noise_out_rms_uv": 60.0868,
+        "snr_total_db": 83.517,
+        "snr_passband_db": 84.748
+      },
+      "checks": {
+        "dc_bias_ok": true,
+        "gain_ok": true,
+        "fc_ok": true,
+        "high_rail_ok": false,
+        "low_rail_ok": true,
+        "vout_pp_ok": false,
+        "thd_ok": false,
+        "headroom_clipping_ok": false
+      },
+      "failure_codes": [
+        "CLIPPING_HIGH_RAIL",
+        "VOUT_PP_COMPRESSED",
+        "THD_EXCESSIVE"
+      ],
+      "failure_reasons": [
+        "正半周逼近/顶到运放上限发生削波：vout_max=3.4981V，LM358 VOH=3.500V（距 VOH 余量 +0.0019V，距 Vcc 余量 +1.5019V）。",
+        "瞬态输出峰峰值异常压缩：实测 2.9359 Vpp，理论线性应为 4.1604 Vpp（误差 -29.43%）。",
+        "瞬态波形谐波失真超标：实测 THD=23.96%（门槛 <= 2.0%），存在明显非线性削波。"
+      ],
+      "next_action": "检测到 LM358 非轨到轨削波（VOH=3.50V），且 Vcc=5.0V 兼容 MCP6002（1.8–6.0V），自动切换为轨到轨运放 MCP6002。",
+      "artifacts": {
+        "params": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_01\\circuit_params.json",
+        "cir": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_01\\afe.cir",
+        "report": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_01\\sim_report.json",
+        "bode_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_01\\bode_plot.png",
+        "transient_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_01\\transient_plot.png"
+      }
+    },
+    {
+      "iteration": 2,
+      "status": "PASS",
+      "opamp": "MCP6002",
+      "design_spec": {
+        "vin_pp_v": 0.084,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "f_test_hz": 100.0,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "eval_target": {
+        "vin_pp_v": 0.084,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "f_test_hz": 100.0,
+        "opamp": "LM358",
+        "r_load_ohm": 100000.0
+      },
+      "metrics": {
+        "vcc_v": 5.0,
+        "v_vbias_dc_v": 2.5,
+        "v_out_dc_v": 2.5,
+        "gain_out_pb_db": 33.8815,
+        "gain_out_pb_vv": 49.439606,
+        "gain_error_pct": -1.1208,
+        "fc_measured_hz": 997.674,
+        "fc_error_pct": -0.2326,
+        "peaking_db": 0.0072,
+        "stage1_f3db_hz": 20272.19,
+        "vin_pp_v": 0.083998,
+        "vout_pp_v": 4.18328,
+        "expected_vout_pp_v": 4.160357,
+        "vout_pp_error_pct": 0.551,
+        "vout_max_v": 4.57442,
+        "vout_min_v": 0.391135,
+        "vout_avg_v": 2.48462,
+        "opamp_voh_v": 4.975,
+        "opamp_vol_v": 0.025,
+        "margin_to_voh_v": 0.4006,
+        "margin_to_vol_v": 0.3661,
+        "margin_to_vcc_v": 0.4256,
+        "margin_to_gnd_v": 0.3911,
+        "thd_pct": 0.1293,
+        "v_noise_out_total_rms_uv": 49.9109,
+        "passband_noise_out_rms_uv": 43.3591,
+        "snr_total_db": 89.436,
+        "snr_passband_db": 90.658
+      },
+      "checks": {
+        "dc_bias_ok": true,
+        "gain_ok": true,
+        "fc_ok": true,
+        "high_rail_ok": true,
+        "low_rail_ok": true,
+        "vout_pp_ok": true,
+        "thd_ok": true,
+        "headroom_clipping_ok": true
+      },
+      "failure_codes": [],
+      "failure_reasons": [],
+      "next_action": null,
+      "artifacts": {
+        "params": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_02\\circuit_params.json",
+        "cir": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_02\\afe.cir",
+        "report": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_02\\sim_report.json",
+        "bode_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_02\\bode_plot.png",
+        "transient_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\demo_self_heal\\iter_02\\transient_plot.png"
+      }
+    }
+  ]
+}

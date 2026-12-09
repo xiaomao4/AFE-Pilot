@@ -1,0 +1,36 @@
+{
+  "benchmark_version": "1.0.0",
+  "run_id": "bench_google_gemini-pro-antigravity_20261209_190813",
+  "timestamp_utc": "2026-12-09T11:09:38.513982+00:00",
+  "vendor": "Google",
+  "model": "Gemini-Pro-Antigravity",
+  "notes": "Windows 11 / JLCEDA Pro 4.1.126 / ngspice-47",
+  "case_id": "case_a_baseline_5v_g20_fc1k",
+  "case_title": "Case A (常规基准): 5V 单电源 / 20x / 1kHz 巴特沃斯低通",
+  "skip_eda": false,
+  "overall_status": "PASS",
+  "metrics": {
+    "iterations": 1,
+    "sim_status": "PASS",
+    "opamp": "MCP6002",
+    "gain_measured_vv": 20.043,
+    "gain_error_pct": 0.213,
+    "fc_measured_hz": 998.38,
+    "fc_error_pct": -0.162,
+    "thd_pct": 0.1229,
+    "snr_passband_db": 86.318,
+    "erc_error_count": 0,
+    "netlist_mismatch_count": 0,
+    "pcb_drc_total_count": 0,
+    "unrouted_ratlines": 0,
+    "sim_duration_s": 0.93,
+    "eda_duration_s": 84.28,
+    "total_duration_s": 85.21
+  },
+  "artifacts": {
+    "sim_dir": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/benchmarks/runs/bench_google_gemini-pro-antigravity_20261209_190813/case_a_baseline_5v_g20_fc1k/sim",
+    "eda_report": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/benchmarks/runs/bench_google_gemini-pro-antigravity_20261209_190813/case_a_baseline_5v_g20_fc1k/eda/eda_bridge_report.json",
+    "project_eprj3": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-reg-caseA-mcp6002-20261209_190815/afe-reg-caseA-mcp6002-20261209_190815.eprj3",
+    "gerber_zip": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/benchmarks/runs/bench_google_gemini-pro-antigravity_20261209_190813/case_a_baseline_5v_g20_fc1k/eda/manufacturing/gerber.zip"
+  }
+}

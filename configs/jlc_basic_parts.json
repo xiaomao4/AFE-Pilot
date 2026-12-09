@@ -1,0 +1,1412 @@
+{
+  "metadata": {
+    "description": "JLCEDA basic SMD passive libraries (0805) and dual op-amp datasheet parameters for deterministic AFE synthesis.",
+    "resistor_package": "0805",
+    "capacitor_package": "0805",
+    "version": "2.1.0",
+    "jlc_whitelist_verified_at_utc": "2026-12-09T05:56:13.839642+00:00",
+    "jlc_cli_version": "4.1.126",
+    "jlc_library_uuid_system": "0819f05c4eef4c71ace90d822a990e87"
+  },
+  "resistors": {
+    "series": "E24",
+    "package": "0805",
+    "tolerance_pct": 1.0,
+    "power_rating_w": 0.125,
+    "e24_mantissas": [
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.5,
+      1.6,
+      1.8,
+      2.0,
+      2.2,
+      2.4,
+      2.7,
+      3.0,
+      3.3,
+      3.6,
+      3.9,
+      4.3,
+      4.7,
+      5.1,
+      5.6,
+      6.2,
+      6.8,
+      7.5,
+      8.2,
+      9.1
+    ],
+    "decades_ohm": [
+      10,
+      100,
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "extra_values_ohm": [
+      10000000
+    ]
+  },
+  "capacitors": {
+    "package": "0805",
+    "standard_values_f": [
+      {
+        "value_f": 1e-11,
+        "label": "10pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1.5e-11,
+        "label": "15pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 2.2e-11,
+        "label": "22pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 3.3e-11,
+        "label": "33pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 4.7e-11,
+        "label": "47pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 6.8e-11,
+        "label": "68pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1e-10,
+        "label": "100pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1.5e-10,
+        "label": "150pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 2.2e-10,
+        "label": "220pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 3.3e-10,
+        "label": "330pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 4.7e-10,
+        "label": "470pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 6.8e-10,
+        "label": "680pF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1e-09,
+        "label": "1nF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1.5e-09,
+        "label": "1.5nF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 2.2e-09,
+        "label": "2.2nF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 3.3e-09,
+        "label": "3.3nF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 4.7e-09,
+        "label": "4.7nF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 6.8e-09,
+        "label": "6.8nF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1e-08,
+        "label": "10nF",
+        "dielectric": "C0G",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1.5e-08,
+        "label": "15nF",
+        "dielectric": "X7R",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 2.2e-08,
+        "label": "22nF",
+        "dielectric": "X7R",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 3.3e-08,
+        "label": "33nF",
+        "dielectric": "X7R",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 4.7e-08,
+        "label": "47nF",
+        "dielectric": "X7R",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 6.8e-08,
+        "label": "68nF",
+        "dielectric": "X7R",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 1e-07,
+        "label": "100nF",
+        "dielectric": "X7R",
+        "voltage_v": 50
+      },
+      {
+        "value_f": 2.2e-07,
+        "label": "220nF",
+        "dielectric": "X7R",
+        "voltage_v": 25
+      },
+      {
+        "value_f": 4.7e-07,
+        "label": "470nF",
+        "dielectric": "X7R",
+        "voltage_v": 25
+      },
+      {
+        "value_f": 1e-06,
+        "label": "1uF",
+        "dielectric": "X7R",
+        "voltage_v": 25
+      },
+      {
+        "value_f": 2.2e-06,
+        "label": "2.2uF",
+        "dielectric": "X7R",
+        "voltage_v": 16
+      },
+      {
+        "value_f": 4.7e-06,
+        "label": "4.7uF",
+        "dielectric": "X7R",
+        "voltage_v": 16
+      },
+      {
+        "value_f": 1e-05,
+        "label": "10uF",
+        "dielectric": "X7R",
+        "voltage_v": 16
+      },
+      {
+        "value_f": 2.2e-05,
+        "label": "22uF",
+        "dielectric": "X7R",
+        "voltage_v": 10
+      }
+    ]
+  },
+  "opamps": {
+    "LM358": {
+      "part_name": "LM358",
+      "spice_subckt": "LM358_AFE",
+      "channels": 2,
+      "package": "SOP-8",
+      "vcc_min_v": 3.0,
+      "vcc_max_v": 32.0,
+      "voh_drop_v": 1.5,
+      "vol_offset_v": 0.02,
+      "vicm_max_drop_v": 1.5,
+      "vicm_min_offset_v": 0.0,
+      "gbw_hz": 1000000.0,
+      "aol_db": 100.0,
+      "slew_rate_v_per_us": 0.3,
+      "rin_ohm": 2000000.0,
+      "rout_ohm": 50.0,
+      "rail_to_rail_out": false,
+      "notes": "Classic bipolar dual op-amp; output swings to ~Vcc-1.5V (non-R2R high side) and ~Vee+20mV.",
+      "jlc_part": {
+        "lcsc_part_id": "C5145450",
+        "device_name": "LM358DRG",
+        "device_uuid": "414250db02b64963bb7eadfd252a2be7",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "9a7a99f8efd1447bb8a97e5685d724e2",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "LM358DRG.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "1OUT",
+              "2": "1IN-",
+              "3": "1IN+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "LM358DRG.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "2IN+",
+              "6": "2IN-",
+              "7": "2OUT"
+            }
+          },
+          "power": {
+            "sub_part_name": "LM358DRG.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VCC",
+              "4": "VEE"
+            }
+          }
+        }
+      }
+    },
+    "MCP6002": {
+      "part_name": "MCP6002",
+      "spice_subckt": "MCP6002_AFE",
+      "channels": 2,
+      "package": "SOIC-8",
+      "vcc_min_v": 1.8,
+      "vcc_max_v": 6.0,
+      "voh_drop_v": 0.025,
+      "vol_offset_v": 0.025,
+      "vicm_max_drop_v": -0.3,
+      "vicm_min_offset_v": -0.3,
+      "gbw_hz": 1000000.0,
+      "aol_db": 112.0,
+      "slew_rate_v_per_us": 0.6,
+      "rin_ohm": 10000000000000.0,
+      "rout_ohm": 100.0,
+      "rail_to_rail_out": true,
+      "notes": "Low-voltage CMOS rail-to-rail I/O dual op-amp; 1.8V-6.0V supply, 1 MHz GBW, ~25mV rail swing drop.",
+      "jlc_part": {
+        "lcsc_part_id": "C116706",
+        "device_name": "MCP6002-I/SN",
+        "device_uuid": "42501555ed8f4f77bb53a949595eb39b",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "MCP6002-I/SN.2",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "VOUTA",
+              "2": "VINA-",
+              "3": "VINA+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "MCP6002-I/SN.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "VINB+",
+              "6": "VINB-",
+              "7": "VOUTB"
+            }
+          },
+          "power": {
+            "sub_part_name": "MCP6002-I/SN.2",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VDD",
+              "4": "VSS"
+            }
+          }
+        }
+      }
+    }
+  },
+  "jlc_whitelist": {
+    "verified_cli_version": "4.1.126",
+    "verified_mode": "HALF_OFFLINE",
+    "verified_at_utc": "2026-12-09T05:56:13.839642+00:00",
+    "opamps": {
+      "LM358": {
+        "role": "dual_opamp_lm358_sop8",
+        "lcsc_part_id": "C5145450",
+        "device_name": "LM358DRG",
+        "device_uuid": "414250db02b64963bb7eadfd252a2be7",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "HGC(深圳汉芯)",
+        "manufacturer_part": "LM358DRG",
+        "jlcpcb_part_class": "Extended Part",
+        "supplier_footprint": "SOP-8",
+        "footprint_name": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "9a7a99f8efd1447bb8a97e5685d724e2",
+        "symbol_name": "LM358DRG",
+        "symbol_uuid": "4d3ecd71fda04e30b3daa374a65ab1be",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "LM358DRG.1",
+            "pin_count": 5,
+            "body_bbox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "full_bbox": {
+              "minX": -40,
+              "minY": -40,
+              "maxX": 40,
+              "maxY": 40
+            },
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "8"
+            ]
+          },
+          {
+            "sub_part_name": "LM358DRG.2",
+            "pin_count": 3,
+            "body_bbox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "full_bbox": {
+              "minX": -40,
+              "minY": -20.5,
+              "maxX": 40,
+              "maxY": 20.5
+            },
+            "pin_numbers": [
+              "5",
+              "6",
+              "7"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1OUT",
+            "sub_part_name": "LM358DRG.1",
+            "side": "right",
+            "x": 40,
+            "y": 0,
+            "length": 20,
+            "direction": "OUT"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "1IN-",
+            "sub_part_name": "LM358DRG.1",
+            "side": "left",
+            "x": -40,
+            "y": 10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "1IN+",
+            "sub_part_name": "LM358DRG.1",
+            "side": "left",
+            "x": -40,
+            "y": -10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "VEE",
+            "sub_part_name": "LM358DRG.1",
+            "side": "bottom",
+            "x": 0,
+            "y": -40,
+            "length": 20,
+            "direction": "Power"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "2IN+",
+            "sub_part_name": "LM358DRG.2",
+            "side": "left",
+            "x": -40,
+            "y": -10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "2IN-",
+            "sub_part_name": "LM358DRG.2",
+            "side": "left",
+            "x": -40,
+            "y": 10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "2OUT",
+            "sub_part_name": "LM358DRG.2",
+            "side": "right",
+            "x": 40,
+            "y": 0,
+            "length": 20,
+            "direction": "OUT"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "VCC",
+            "sub_part_name": "LM358DRG.1",
+            "side": "top",
+            "x": 0,
+            "y": 40,
+            "length": 20,
+            "direction": "Power"
+          }
+        ],
+        "description": "放大器数:2;轨到轨:-;增益带宽积(GBW):1.2MHz;输入失调电压(Vos):7mV;压摆率(SR):-;输入偏置电流(Ib):50nA;",
+        "notes": "2-part op-amp triangle symbol (SOP-8): .1 = Channel A + VCC/VEE, .2 = Channel B.",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "LM358DRG.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "1OUT",
+              "2": "1IN-",
+              "3": "1IN+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "LM358DRG.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "2IN+",
+              "6": "2IN-",
+              "7": "2OUT"
+            }
+          },
+          "power": {
+            "sub_part_name": "LM358DRG.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VCC",
+              "4": "VEE"
+            }
+          }
+        },
+        "alternates": [
+          {
+            "role": "dual_opamp_lm358_basic_alt",
+            "lcsc_part_id": "C7950",
+            "device_name": "LM358DR2G",
+            "device_uuid": "62339b582a67499ab24c19e20a913278",
+            "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+            "manufacturer": "onsemi(安森美)",
+            "manufacturer_part": "LM358DR2G",
+            "jlcpcb_part_class": "Basic Part",
+            "supplier_footprint": "SOIC-8",
+            "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+            "footprint_uuid": "f7d15c2fdb6442c7924d73bb1cadcb47",
+            "symbol_name": "LM358DR2G",
+            "symbol_uuid": "9931591345eb43a6aefcbd11c2fbc371",
+            "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+            "designator_prefix": "U?",
+            "is_multi_part": false,
+            "sub_parts": [
+              {
+                "sub_part_name": "LM358DR2G.1",
+                "pin_count": 8,
+                "body_bbox": {
+                  "minX": -40,
+                  "minY": -27,
+                  "maxX": 40,
+                  "maxY": 27
+                },
+                "full_bbox": {
+                  "minX": -50,
+                  "minY": -27,
+                  "maxX": 50,
+                  "maxY": 27
+                },
+                "pin_numbers": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8"
+                ]
+              }
+            ],
+            "pin_count": 8,
+            "pins": [
+              {
+                "pin_number": "1",
+                "pin_name": "1OUT",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "left",
+                "x": -50,
+                "y": 15,
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pin_number": "2",
+                "pin_name": "1IN-",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "left",
+                "x": -50,
+                "y": 5,
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pin_number": "3",
+                "pin_name": "1IN+",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "left",
+                "x": -50,
+                "y": -5,
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pin_number": "4",
+                "pin_name": "GND",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "left",
+                "x": -50,
+                "y": -15,
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pin_number": "5",
+                "pin_name": "2IN+",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "right",
+                "x": 50,
+                "y": -15,
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pin_number": "6",
+                "pin_name": "2IN-",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "right",
+                "x": 50,
+                "y": -5,
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pin_number": "7",
+                "pin_name": "2OUT",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "right",
+                "x": 50,
+                "y": 5,
+                "length": 10,
+                "direction": "Undefined"
+              },
+              {
+                "pin_number": "8",
+                "pin_name": "VCC",
+                "sub_part_name": "LM358DR2G.1",
+                "side": "right",
+                "x": 50,
+                "y": 15,
+                "length": 10,
+                "direction": "Undefined"
+              }
+            ],
+            "description": "放大器数:2;轨到轨:-;增益带宽积(GBW):-;输入失调电压(Vos):7mV;压摆率(SR):-;输入偏置电流(Ib):45nA;",
+            "notes": "JLCPCB Basic Part alternate (onsemi LM358DR2G, single 8-pin box symbol).",
+            "pin_map": {
+              "channel_a": {
+                "sub_part_name": "LM358DR2G.1",
+                "out": "1",
+                "in_neg": "2",
+                "in_pos": "3",
+                "pin_names": {
+                  "1": "1OUT",
+                  "2": "1IN-",
+                  "3": "1IN+"
+                }
+              },
+              "channel_b": {
+                "sub_part_name": "LM358DR2G.1",
+                "in_pos": "5",
+                "in_neg": "6",
+                "out": "7",
+                "pin_names": {
+                  "5": "2IN+",
+                  "6": "2IN-",
+                  "7": "2OUT"
+                }
+              },
+              "power": {
+                "sub_part_name": "LM358DR2G.1",
+                "vcc": "8",
+                "gnd": "4",
+                "pin_names": {
+                  "8": "VCC",
+                  "4": "GND"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MCP6002": {
+        "role": "dual_opamp_mcp6002_soic8",
+        "lcsc_part_id": "C116706",
+        "device_name": "MCP6002-I/SN",
+        "device_uuid": "42501555ed8f4f77bb53a949595eb39b",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "MICROCHIP(美国微芯)",
+        "manufacturer_part": "MCP6002-I/SN",
+        "jlcpcb_part_class": "Extended Part",
+        "supplier_footprint": "SOIC-8",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "symbol_name": "MCP6002-I/SN",
+        "symbol_uuid": "2d8abde46e884a30835c3b32e65392e7",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "MCP6002-I/SN.1",
+            "pin_count": 3,
+            "body_bbox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "full_bbox": {
+              "minX": -40,
+              "minY": -20.5,
+              "maxX": 40,
+              "maxY": 20.5
+            },
+            "pin_numbers": [
+              "5",
+              "6",
+              "7"
+            ]
+          },
+          {
+            "sub_part_name": "MCP6002-I/SN.2",
+            "pin_count": 5,
+            "body_bbox": {
+              "minX": -20.5,
+              "minY": -20.5,
+              "maxX": 20.5,
+              "maxY": 20.5
+            },
+            "full_bbox": {
+              "minX": -40,
+              "minY": -40,
+              "maxX": 40,
+              "maxY": 40
+            },
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "8"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "VOUTA",
+            "sub_part_name": "MCP6002-I/SN.2",
+            "side": "right",
+            "x": 40,
+            "y": 0,
+            "length": 20,
+            "direction": "OUT"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "VINA-",
+            "sub_part_name": "MCP6002-I/SN.2",
+            "side": "left",
+            "x": -40,
+            "y": 10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "VINA+",
+            "sub_part_name": "MCP6002-I/SN.2",
+            "side": "left",
+            "x": -40,
+            "y": -10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "VSS",
+            "sub_part_name": "MCP6002-I/SN.2",
+            "side": "bottom",
+            "x": 0,
+            "y": -40,
+            "length": 20,
+            "direction": "Power"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "VINB+",
+            "sub_part_name": "MCP6002-I/SN.1",
+            "side": "left",
+            "x": -40,
+            "y": -10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "VINB-",
+            "sub_part_name": "MCP6002-I/SN.1",
+            "side": "left",
+            "x": -40,
+            "y": 10,
+            "length": 20,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "VOUTB",
+            "sub_part_name": "MCP6002-I/SN.1",
+            "side": "right",
+            "x": 40,
+            "y": 0,
+            "length": 20,
+            "direction": "OUT"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "VDD",
+            "sub_part_name": "MCP6002-I/SN.2",
+            "side": "top",
+            "x": 0,
+            "y": 40,
+            "length": 20,
+            "direction": "Power"
+          }
+        ],
+        "description": "放大器数:2;轨到轨:轨到轨输入,轨到轨输出;增益带宽积(GBW):1MHz;输入失调电压(Vos):4.5mV;压摆率(SR):600V/ms;输入偏置电流(Ib):1pA;",
+        "notes": "2-part op-amp triangle symbol (SOIC-8). CAUTION: .1 is Channel B (pins 5,6,7) and .2 is Channel A + Power (pins 1,2,3,4,8); always use pin_map.*.sub_part_name.",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "MCP6002-I/SN.2",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "VOUTA",
+              "2": "VINA-",
+              "3": "VINA+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "MCP6002-I/SN.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "VINB+",
+              "6": "VINB-",
+              "7": "VOUTB"
+            }
+          },
+          "power": {
+            "sub_part_name": "MCP6002-I/SN.2",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VDD",
+              "4": "VSS"
+            }
+          }
+        }
+      }
+    },
+    "passives": {
+      "resistor_0805_template": {
+        "role": "resistor_0805_template",
+        "lcsc_part_id": "C17414",
+        "device_name": "0805W8F1002T5E_C17414",
+        "device_uuid": "e9c34dedae26495c91dced1a655b8614",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "UNI-ROYAL(厚声)",
+        "manufacturer_part": "0805W8F1002T5E",
+        "jlcpcb_part_class": "Basic Part",
+        "supplier_footprint": "0805",
+        "footprint_name": "R0805",
+        "footprint_uuid": "6cfdf2d0c1ca4752bd1a0125f55b71e9",
+        "symbol_name": "0805W8F1002T5E",
+        "symbol_uuid": "77ef2a0f689c42309b6f2c668fcf3542",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "R?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "0805W8F1002T5E.1",
+            "pin_count": 2,
+            "body_bbox": {
+              "minX": -10,
+              "minY": -4,
+              "maxX": 10,
+              "maxY": 4
+            },
+            "full_bbox": {
+              "minX": -20,
+              "minY": -4,
+              "maxX": 20,
+              "maxY": 4
+            },
+            "pin_numbers": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "pin_count": 2,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "0805W8F1002T5E.1",
+            "side": "left",
+            "x": -20,
+            "y": 0,
+            "length": 10,
+            "direction": "IN"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "0805W8F1002T5E.1",
+            "side": "right",
+            "x": 20,
+            "y": 0,
+            "length": 10,
+            "direction": "IN"
+          }
+        ],
+        "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
+        "notes": "JLCPCB Basic Part 0805 1% 1/8W resistor template; override Value property for other E24 values."
+      },
+      "capacitor_0805_100nf_decoupling": {
+        "role": "capacitor_0805_100nf_decoupling",
+        "lcsc_part_id": "C49678",
+        "device_name": "CC0805KRX7R9BB104",
+        "device_uuid": "e0a15c1cd8cb4f37aa658da9c5c7bfb4",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "YAGEO(国巨)",
+        "manufacturer_part": "CC0805KRX7R9BB104",
+        "jlcpcb_part_class": "Basic Part",
+        "supplier_footprint": "0805",
+        "footprint_name": "C0805",
+        "footprint_uuid": "ccb32feceadc4298b406326a506ce8e7",
+        "symbol_name": "CC0805KRX7R9BB104",
+        "symbol_uuid": "12372a748084472dab8404f54c9bc6f5",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "C?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "CC0805KRX7R9BB104.1",
+            "pin_count": 2,
+            "body_bbox": {
+              "minX": -10.5,
+              "minY": -8.5,
+              "maxX": 10.5,
+              "maxY": 8.5
+            },
+            "full_bbox": {
+              "minX": -20,
+              "minY": -8.5,
+              "maxX": 20,
+              "maxY": 8.5
+            },
+            "pin_numbers": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "pin_count": 2,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "CC0805KRX7R9BB104.1",
+            "side": "left",
+            "x": -20,
+            "y": 0,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "CC0805KRX7R9BB104.1",
+            "side": "right",
+            "x": 20,
+            "y": 0,
+            "length": 10,
+            "direction": "Undefined"
+          }
+        ],
+        "description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "notes": "JLCPCB Basic Part 0805 100nF 50V X7R power decoupling cap & general 0805 X7R cap template."
+      },
+      "capacitor_0805_c0g_template": {
+        "role": "capacitor_0805_c0g_template",
+        "lcsc_part_id": "C49326666",
+        "device_name": "0805C0G103J500NT",
+        "device_uuid": "cff4bcd0f72a4472b8cce3d41a90ee22",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "AIDE(爱迪电容)",
+        "manufacturer_part": "0805C0G103J500NT",
+        "jlcpcb_part_class": "Extended Part",
+        "supplier_footprint": "0805",
+        "footprint_name": "C0805",
+        "footprint_uuid": "ccb32feceadc4298b406326a506ce8e7",
+        "symbol_name": "0805C0G103J500NT",
+        "symbol_uuid": "309eff95506d4002ba9765d81a761bd9",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "C?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "0805C0G103J500NT.1",
+            "pin_count": 2,
+            "body_bbox": {
+              "minX": -10.5,
+              "minY": -8.5,
+              "maxX": 10.5,
+              "maxY": 8.5
+            },
+            "full_bbox": {
+              "minX": -20,
+              "minY": -8.5,
+              "maxX": 20,
+              "maxY": 8.5
+            },
+            "pin_numbers": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "pin_count": 2,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "0805C0G103J500NT.1",
+            "side": "left",
+            "x": -20,
+            "y": 0,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "0805C0G103J500NT.1",
+            "side": "right",
+            "x": 20,
+            "y": 0,
+            "length": 10,
+            "direction": "Undefined"
+          }
+        ],
+        "description": "容值:10nF;精度:±5%;额定电压:50V;温度系数:C0G;",
+        "notes": "0805 50V C0G/NP0 precision filter capacitor template (C0805)."
+      }
+    },
+    "headers_2p54mm": {
+      "1x1P": {
+        "role": "header_2p54_1x1p",
+        "lcsc_part_id": "C20381514",
+        "device_name": "TS-101-G-A-2",
+        "device_uuid": "b81291fc5bc94f65b4d3dc04d3dbe258",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "SAMTEC",
+        "manufacturer_part": "TS-101-G-A-2",
+        "jlcpcb_part_class": "Extended Part",
+        "supplier_footprint": "-",
+        "footprint_name": "HDR-TH_1P-P2.54-V-M",
+        "footprint_uuid": "6bf537dce1fa41748a07f7304c454e13",
+        "symbol_name": "TS-101-G-A-2",
+        "symbol_uuid": "5beee9705573415aacca9c8c0a5d542e",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "H?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "TS-101-G-A-2.1",
+            "pin_count": 1,
+            "body_bbox": {
+              "minX": -10,
+              "minY": -10,
+              "maxX": 10,
+              "maxY": 10
+            },
+            "full_bbox": {
+              "minX": -20,
+              "minY": -10,
+              "maxX": 10,
+              "maxY": 10
+            },
+            "pin_numbers": [
+              "1"
+            ]
+          }
+        ],
+        "pin_count": 1,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "TS-101-G-A-2.1",
+            "side": "left",
+            "x": -20,
+            "y": 0,
+            "length": 10,
+            "direction": "Undefined"
+          }
+        ],
+        "description": "",
+        "notes": "Single-pin 2.54mm vertical through-hole header (test point / single signal pin)."
+      },
+      "1x2P": {
+        "role": "header_2p54_1x2p",
+        "lcsc_part_id": "C3202445",
+        "device_name": "A2541WV-2P",
+        "device_uuid": "446b2bf01d2440f190317e10e1da2b3b",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "CJT(长江连接器)",
+        "manufacturer_part": "A2541WV-2P",
+        "jlcpcb_part_class": "Extended Part",
+        "supplier_footprint": "插件,P=2.54mm",
+        "footprint_name": "HDR-TH_2P-P2.54-V-M",
+        "footprint_uuid": "dab68a6adbcd41feaaacbb580297e3ac",
+        "symbol_name": "A2541WV-2P_C3202445",
+        "symbol_uuid": "81c275ffeed3416f81194fd89d7f5bb3",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "H?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "A2541WV-2P_C3202445.1",
+            "pin_count": 2,
+            "body_bbox": {
+              "minX": -10,
+              "minY": -15,
+              "maxX": 10,
+              "maxY": 15
+            },
+            "full_bbox": {
+              "minX": -20,
+              "minY": -15,
+              "maxX": 10,
+              "maxY": 15
+            },
+            "pin_numbers": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "pin_count": 2,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "A2541WV-2P_C3202445.1",
+            "side": "left",
+            "x": -20,
+            "y": 5,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "A2541WV-2P_C3202445.1",
+            "side": "left",
+            "x": -20,
+            "y": -5,
+            "length": 10,
+            "direction": "Undefined"
+          }
+        ],
+        "description": "插针结构:1x2P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
+        "notes": "1x2P 2.54mm vertical header for VCC/GND power input or VIN/GND, VOUT/GND signal ports."
+      },
+      "1x3P": {
+        "role": "header_2p54_1x3p",
+        "lcsc_part_id": "C609572",
+        "device_name": "A2541WV-3P_C609572",
+        "device_uuid": "7d60239e75a3456b8e8b35293e30c328",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "CJT(长江连接器)",
+        "manufacturer_part": "A2541WV-3P",
+        "jlcpcb_part_class": "Extended Part",
+        "supplier_footprint": "插件,P=2.54mm",
+        "footprint_name": "HDR-TH_3P-P2.54-V-M",
+        "footprint_uuid": "c3d82bacc07f4aa18ec3291422b5896d",
+        "symbol_name": "A2541WV-3P_C609572",
+        "symbol_uuid": "fe99c492412d4019bf379d903ada4510",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "H?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "A2541WV-3P_C609572.1",
+            "pin_count": 3,
+            "body_bbox": {
+              "minX": -10,
+              "minY": -20,
+              "maxX": 10,
+              "maxY": 20
+            },
+            "full_bbox": {
+              "minX": -20,
+              "minY": -20,
+              "maxX": 10,
+              "maxY": 20
+            },
+            "pin_numbers": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ],
+        "pin_count": 3,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "A2541WV-3P_C609572.1",
+            "side": "left",
+            "x": -20,
+            "y": 10,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "A2541WV-3P_C609572.1",
+            "side": "left",
+            "x": -20,
+            "y": 0,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "3",
+            "sub_part_name": "A2541WV-3P_C609572.1",
+            "side": "left",
+            "x": -20,
+            "y": -10,
+            "length": 10,
+            "direction": "Undefined"
+          }
+        ],
+        "description": "插针结构:1x3P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:3P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
+        "notes": "1x3P 2.54mm vertical header (e.g. VCC/VBIAS/GND or 3-pin analog port)."
+      },
+      "1x4P": {
+        "role": "header_2p54_1x4p",
+        "lcsc_part_id": "C59481",
+        "device_name": "排针 1*4P",
+        "device_uuid": "1692797a94b9482e844539a311ba1c62",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "",
+        "manufacturer_part": "排针 1*4P",
+        "jlcpcb_part_class": "Extended Part",
+        "supplier_footprint": "插件",
+        "footprint_name": "HDR-TH_4P-P2.54-V-M",
+        "footprint_uuid": "55a1ecf332f24bc1b8208f936e198213",
+        "symbol_name": "Header-Male-2.54_1x4_C59481",
+        "symbol_uuid": "e1d305559eae415da8d62b559e092f8b",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "H?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "Header-Male-2.54_1x4_C59481.1",
+            "pin_count": 4,
+            "body_bbox": {
+              "minX": -5,
+              "minY": -25,
+              "maxX": 15,
+              "maxY": 25
+            },
+            "full_bbox": {
+              "minX": -15,
+              "minY": -25,
+              "maxX": 15,
+              "maxY": 25
+            },
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ]
+          }
+        ],
+        "pin_count": 4,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "Header-Male-2.54_1x4_C59481.1",
+            "side": "left",
+            "x": -15,
+            "y": 15,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "Header-Male-2.54_1x4_C59481.1",
+            "side": "left",
+            "x": -15,
+            "y": 5,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "3",
+            "sub_part_name": "Header-Male-2.54_1x4_C59481.1",
+            "side": "left",
+            "x": -15,
+            "y": -5,
+            "length": 10,
+            "direction": "Undefined"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "4",
+            "sub_part_name": "Header-Male-2.54_1x4_C59481.1",
+            "side": "left",
+            "x": -15,
+            "y": -15,
+            "length": 10,
+            "direction": "Undefined"
+          }
+        ],
+        "description": "圆针/方针:-;额定电流:-;额定电压:-;配合针长度:-;塑高:-;触头材质:-;",
+        "notes": "1x4P 2.54mm vertical header for combined VCC/GND/VIN/VOUT interface."
+      }
+    }
+  },
+  "pricing_cny": {
+    "currency": "CNY",
+    "tier_note": "Reference LCSC/JLCPCB mass-production unit prices (1k+ reel tier) for Cost-vs-Yield optimization.",
+    "resistor_0805": {
+      "5pct": 0.004,
+      "1pct": 0.008,
+      "0.1pct": 0.060
+    },
+    "capacitor_0805": {
+      "10pct_x7r": 0.012,
+      "5pct_c0g": 0.035,
+      "1pct_c0g": 0.120
+    },
+    "opamps": {
+      "LM358": 0.35,
+      "MCP6002": 1.65
+    },
+    "headers_2p54mm": {
+      "1x2P": 0.08
+    }
+  }
+}

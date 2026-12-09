@@ -1,0 +1,214 @@
+{
+  "status": "PASS",
+  "opamp": "MCP6002",
+  "n_runs": 100,
+  "seed": 42,
+  "target_yield_pct": 95.0,
+  "comparison_table": {
+    "baseline_low_cost": {
+      "description": "All 5% R + All 10% X7R C",
+      "joint_yield_pct": 65.0,
+      "gain_yield_pct": 93.0,
+      "fc_yield_pct": 71.0,
+      "gain_cpk": 0.444,
+      "fc_cpk": 0.342,
+      "passive_bom_cny": 0.104,
+      "total_board_cny": 1.994
+    },
+    "optimized_selective_1pct": {
+      "description": "Only 4 critical part(s) upgraded to 1%: ['C_sk2', 'R_sk1', 'R_sk2', 'R_f']",
+      "upgraded_parts": [
+        "C_sk2",
+        "R_sk1",
+        "R_sk2",
+        "R_f"
+      ],
+      "joint_yield_pct": 98.0,
+      "gain_yield_pct": 98.0,
+      "fc_yield_pct": 100.0,
+      "gain_cpk": 0.616,
+      "fc_cpk": 2.707,
+      "passive_bom_cny": 0.224,
+      "total_board_cny": 2.114,
+      "passive_savings_vs_all_1pct_cny": 0.452,
+      "passive_savings_vs_all_1pct_pct": 66.86
+    },
+    "brute_force_all_1pct_ref": {
+      "description": "All passives blindly upgraded to 1% precision",
+      "passive_bom_cny": 0.676,
+      "total_board_cny": 2.566
+    }
+  },
+  "baseline_sensitivity_top6": [
+    {
+      "ref": "C_sk2",
+      "kind": "C",
+      "tol_pct": 10.0,
+      "r2_gain": 0.0115,
+      "r2_fc": 0.8653,
+      "weighted_score": 0.2517
+    },
+    {
+      "ref": "R_sk1",
+      "kind": "R",
+      "tol_pct": 5.0,
+      "r2_gain": 0.0077,
+      "r2_fc": 0.1499,
+      "weighted_score": 0.044
+    },
+    {
+      "ref": "R_f",
+      "kind": "R",
+      "tol_pct": 5.0,
+      "r2_gain": 0.4527,
+      "r2_fc": 0.0056,
+      "weighted_score": 0.0333
+    },
+    {
+      "ref": "R_g",
+      "kind": "R",
+      "tol_pct": 5.0,
+      "r2_gain": 0.3544,
+      "r2_fc": 0.002,
+      "weighted_score": 0.0254
+    },
+    {
+      "ref": "R_sk2",
+      "kind": "R",
+      "tol_pct": 5.0,
+      "r2_gain": 0.0081,
+      "r2_fc": 0.0315,
+      "weighted_score": 0.0097
+    },
+    {
+      "ref": "C_sk1",
+      "kind": "C",
+      "tol_pct": 10.0,
+      "r2_gain": 0.0001,
+      "r2_fc": 0.0217,
+      "weighted_score": 0.0063
+    }
+  ],
+  "optimization_steps": [
+    {
+      "step": 0,
+      "label": "Baseline Low-Cost (All 5% R / 10% C)",
+      "upgraded_this_step": [],
+      "upgraded_total": [],
+      "yield": {
+        "joint_yield_pct": 65.0,
+        "gain_yield_pct": 93.0,
+        "fc_yield_pct": 71.0,
+        "pass_count": 65,
+        "fail_count": 35
+      },
+      "stats": {
+        "gain_mean_vv": 49.3007,
+        "gain_std_vv": 1.3524,
+        "gain_min_vv": 45.401,
+        "gain_max_vv": 52.4952,
+        "gain_cpk": 0.444,
+        "fc_mean_hz": 1000.5,
+        "fc_std_hz": 48.17,
+        "fc_min_hz": 890.48,
+        "fc_max_hz": 1102.63,
+        "fc_cpk": 0.342
+      },
+      "bom_cost": {
+        "passive_bom_cny": 0.104,
+        "total_board_cny": 1.994
+      }
+    },
+    {
+      "step": 1,
+      "label": "Selective Upgrade +C_sk2,R_sk1 -> 1%",
+      "upgraded_this_step": [
+        "C_sk2",
+        "R_sk1"
+      ],
+      "upgraded_total": [
+        "C_sk2",
+        "R_sk1"
+      ],
+      "yield": {
+        "joint_yield_pct": 93.0,
+        "gain_yield_pct": 93.0,
+        "fc_yield_pct": 100.0,
+        "pass_count": 93,
+        "fail_count": 7
+      },
+      "stats": {
+        "gain_mean_vv": 49.3016,
+        "gain_std_vv": 1.3503,
+        "gain_min_vv": 45.3948,
+        "gain_max_vv": 52.4942,
+        "gain_cpk": 0.445,
+        "fc_mean_hz": 998.23,
+        "fc_std_hz": 9.95,
+        "fc_min_hz": 978.22,
+        "fc_max_hz": 1019.36,
+        "fc_cpk": 1.617
+      },
+      "bom_cost": {
+        "passive_bom_cny": 0.216,
+        "total_board_cny": 2.106
+      }
+    },
+    {
+      "step": 2,
+      "label": "Selective Upgrade +R_sk2,R_f -> 1%",
+      "upgraded_this_step": [
+        "R_sk2",
+        "R_f"
+      ],
+      "upgraded_total": [
+        "C_sk2",
+        "R_sk1",
+        "R_sk2",
+        "R_f"
+      ],
+      "yield": {
+        "joint_yield_pct": 98.0,
+        "gain_yield_pct": 98.0,
+        "fc_yield_pct": 100.0,
+        "pass_count": 98,
+        "fail_count": 2
+      },
+      "stats": {
+        "gain_mean_vv": 49.3531,
+        "gain_std_vv": 1.0032,
+        "gain_min_vv": 47.0637,
+        "gain_max_vv": 51.8256,
+        "gain_cpk": 0.616,
+        "fc_mean_hz": 998.09,
+        "fc_std_hz": 5.92,
+        "fc_min_hz": 984.09,
+        "fc_max_hz": 1011.34,
+        "fc_cpk": 2.707
+      },
+      "bom_cost": {
+        "passive_bom_cny": 0.224,
+        "total_board_cny": 2.114
+      }
+    }
+  ],
+  "final_tolerances_pct": {
+    "R_bias1": 5.0,
+    "R_bias2": 5.0,
+    "C_bias": 10.0,
+    "C_in": 10.0,
+    "R_in_bias": 5.0,
+    "R_f": 1.0,
+    "R_g": 5.0,
+    "C_g": 10.0,
+    "R_sk1": 1.0,
+    "R_sk2": 1.0,
+    "C_sk1": 10.0,
+    "C_sk2": 1.0,
+    "R_load": 5.0
+  },
+  "artifacts": {
+    "mc_yield_hist_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/mc_yield_hist.png",
+    "report_json": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/mc_cost_yield_report.json"
+  }
+}

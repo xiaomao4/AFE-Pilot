@@ -1,0 +1,233 @@
+{
+  "topology": "single_supply_vbias_noninv_sallen_key_butterworth_2nd",
+  "spec": {
+    "vin_pp_v": 0.05,
+    "f_sig_min_hz": 100.0,
+    "f_sig_max_hz": 100.0,
+    "target_gain_vv": 20.0,
+    "target_fc_hz": 1000.0,
+    "vcc_v": 5.0,
+    "target_vbias_v": 2.5,
+    "f_test_hz": 100.0,
+    "opamp": "MCP6002",
+    "r_load_ohm": 100000.0
+  },
+  "opamp": {
+    "part_name": "MCP6002",
+    "spice_subckt": "MCP6002_AFE",
+    "package": "SOIC-8",
+    "channels": 2,
+    "gbw_hz": 1000000.0,
+    "voh_drop_v": 0.025,
+    "vol_offset_v": 0.025,
+    "slew_rate_v_per_us": 0.6,
+    "rail_to_rail_out": true
+  },
+  "stages": {
+    "bias_network": {
+      "r_bias1_ohm": 10000.0,
+      "r_bias2_ohm": 10000.0,
+      "r_thevenin_ohm": 5000.0,
+      "vbias_actual_v": 2.5,
+      "vbias_error_pct": 0.0,
+      "c_bias_f": 1e-05,
+      "c_bias_label": "10uF",
+      "c_bias_dielectric": "X7R",
+      "f_bias_pole_hz": 3.1831
+    },
+    "stage1_noninv_amp": {
+      "r_in_bias_ohm": 100000.0,
+      "c_in_f": 4.7e-07,
+      "c_in_label": "470nF",
+      "c_in_dielectric": "X7R",
+      "f_hp_in_hz": 3.3863,
+      "rg_ohm": 4300.0,
+      "rf_ohm": 82000.0,
+      "rf_theoretical_ohm": 81700.0,
+      "gain_actual_vv": 20.069767,
+      "gain_actual_db": 26.0508,
+      "gain_error_pct": 0.3488,
+      "c_g_f": 1e-05,
+      "c_g_label": "10uF",
+      "c_g_dielectric": "X7R",
+      "f_hp_fb_hz": 3.7013
+    },
+    "stage2_sallen_key_lpf": {
+      "r_sk1_ohm": 30000.0,
+      "r_sk2_ohm": 18000.0,
+      "c_sk1_f": 1e-08,
+      "c_sk2_f": 4.7e-09,
+      "c_sk1_label": "10nF",
+      "c_sk2_label": "4.7nF",
+      "c_sk1_dielectric": "C0G",
+      "c_sk2_dielectric": "C0G",
+      "theoretical_equal_r_ohm": 23944.583,
+      "theoretical_r_sk1_ohm": 29809.784,
+      "theoretical_r_sk2_ohm": 18079.382,
+      "fc_actual_hz": 999.0203,
+      "fc_error_pct": -0.098,
+      "q_target": 0.707107,
+      "q_actual": 0.706166,
+      "q_error_pct": -0.1331
+    },
+    "output_load": {
+      "r_load_ohm": 100000.0
+    }
+  },
+  "bom_summary": [
+    {
+      "ref": "U1",
+      "part": "MCP6002",
+      "package": "SOIC-8",
+      "note": "Dual op-amp (U1A=Stage1, U1B=Stage2)"
+    },
+    {
+      "ref": "R_bias1",
+      "value": "10kohm",
+      "package": "0805",
+      "series": "E24"
+    },
+    {
+      "ref": "R_bias2",
+      "value": "10kohm",
+      "package": "0805",
+      "series": "E24"
+    },
+    {
+      "ref": "C_bias",
+      "value": "10uF",
+      "package": "0805",
+      "dielectric": "X7R"
+    },
+    {
+      "ref": "C_in",
+      "value": "470nF",
+      "package": "0805",
+      "dielectric": "X7R"
+    },
+    {
+      "ref": "R_in_bias",
+      "value": "100kohm",
+      "package": "0805",
+      "series": "E24"
+    },
+    {
+      "ref": "R_f",
+      "value": "82kohm",
+      "package": "0805",
+      "series": "E24"
+    },
+    {
+      "ref": "R_g",
+      "value": "4.3kohm",
+      "package": "0805",
+      "series": "E24"
+    },
+    {
+      "ref": "C_g",
+      "value": "10uF",
+      "package": "0805",
+      "dielectric": "X7R"
+    },
+    {
+      "ref": "R_sk1",
+      "value": "30kohm",
+      "package": "0805",
+      "series": "E24"
+    },
+    {
+      "ref": "R_sk2",
+      "value": "18kohm",
+      "package": "0805",
+      "series": "E24"
+    },
+    {
+      "ref": "C_sk1",
+      "value": "10nF",
+      "package": "0805",
+      "dielectric": "C0G"
+    },
+    {
+      "ref": "C_sk2",
+      "value": "4.7nF",
+      "package": "0805",
+      "dielectric": "C0G"
+    },
+    {
+      "ref": "R_load",
+      "value": "100kohm",
+      "package": "0805",
+      "series": "E24"
+    }
+  ],
+  "prechecks": {
+    "opamp_evaluated": "MCP6002",
+    "overall_pass": true,
+    "supply": {
+      "ok": true,
+      "vcc_v": 5.0,
+      "range_v": [
+        1.8,
+        6.0
+      ]
+    },
+    "gbw": {
+      "ok": true,
+      "gbw_hz": 1000000.0,
+      "stage1_fcl_hz": 49826.19,
+      "stage1_margin_ratio": 49.83,
+      "stage2_margin_ratio": 1000.0
+    },
+    "swing": {
+      "ok": true,
+      "clipping_risk": false,
+      "vout_pp_expected_v": 1.003488,
+      "vout_range_expected_v": [
+        1.9983,
+        3.0017
+      ],
+      "opamp_swing_limit_v": [
+        0.025,
+        4.975
+      ],
+      "headroom_low_v": 1.9733,
+      "headroom_high_v": 1.9733
+    },
+    "input_cm": {
+      "ok": true,
+      "stage2_cm_range_v": [
+        1.9983,
+        3.0017
+      ],
+      "opamp_vicm_limit_v": [
+        -0.3,
+        5.3
+      ]
+    },
+    "slew_rate": {
+      "ok": true,
+      "required_v_per_us": 0.003153,
+      "limit_v_per_us": 0.6
+    },
+    "warnings": [],
+    "errors": []
+  },
+  "opamp_comparison": {
+    "LM358": {
+      "overall_pass": true,
+      "stage1_fcl_hz": 49826.19,
+      "headroom_high_v": 0.4983,
+      "headroom_low_v": 1.9783,
+      "clipping_risk": false,
+      "errors": []
+    },
+    "MCP6002": {
+      "overall_pass": true,
+      "stage1_fcl_hz": 49826.19,
+      "headroom_high_v": 1.9733,
+      "headroom_low_v": 1.9733,
+      "clipping_risk": false,
+      "errors": []
+    }
+  }
+}

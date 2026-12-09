@@ -1,0 +1,119 @@
+* ============================================================================
+* Controllable Behavioral Op-Amp Macro-Models for AFE SPICE Verification
+* Simulator: ngspice-47 (KLU / standard SPICE3f5 + B-sources)
+*
+* Pin order (standard 5-pin op-amp convention):
+*   1: inp  (non-inverting input +)
+*   2: inn  (inverting input -)
+*   3: vcc  (positive supply rail)
+*   4: vee  (negative supply rail / GND)
+*   5: out  (output)
+*
+* Non-ideal physical behaviors modeled:
+*   1. Finite open-loop DC gain (Aol) and finite input resistance (Rin)
+*   2. Dominant pole setting exact GBW = Aol * fp1, plus secondary pole at 5*GBW
+*   3. Slew-rate limiting via tanh current-limited differential stage
+*   4. Anti-windup rail clamping right at the dominant-pole node (D_CLAMP)
+*      plus smooth supply-rail output limiting:
+*        V_low  = V(vee) + VOL_OFFSET
+*        V_high = V(vcc) - VOH_DROP
+*      (converges directly without gmin/source-stepping warnings, preserves
+*       exact linear .ac gain/phase, and yields realistic clipping recovery)
+*   5. Finite output impedance (Rout)
+* ============================================================================
+
+.model D_AFE_CLAMP D(Is=1e-12 N=0.1 Rs=10)
+
+* ----------------------------------------------------------------------------
+* LM358_AFE: Dual Standard Bipolar Op-Amp
+*   Supply: 3.0V .. 32.0V
+*   VOH = Vcc - 1.5V, VOL = Vee + 0.02V
+*   Aol = 100 dB (1e5 V/V), GBW = 1.0 MHz, SR = 0.3 V/us, Rin = 2Meg, Rout = 50
+*   Dominant pole: Rp1 = 100k, gm = Aol/Rp1 = 1.0 A/V,
+*                  Cp1 = Aol / (2*pi*Rp1*GBW) = 0.159155uF (fp1 = 10 Hz)
+*   Slew factor  : Vsr = SR / (2*pi*GBW) = 0.047746 V -> Imax = 47.75 mA
+*   Second pole  : Rp2 = 1k, Cp2 = 31.831pF (fp2 = 5 MHz)
+* ----------------------------------------------------------------------------
+.subckt LM358_AFE inp inn vcc vee out
+Rin inp inn 2Meg
+Rcm1 inp vmid 1G
+Rcm2 inn vmid 1G
+
+* Input-referred white voltage noise (en ~ 40 nV/sqrt(Hz) -> Ren = 96.5k at 300.15K; 0V DC / unity AC)
+Ren n_en 0 96.5k
+Een inp_eff inp n_en 0 1.0
+
+* Internal rail midpoint & clamp references
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 1.5
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.02
+Rlo vlo 0 1G
+
+* Stage 1: Slew-limited transconductance + dominant pole + anti-windup clamp
+Bgm vmid n1 I = 1.0 * 0.04774648 * tanh((v(inp_eff) - v(inn)) / 0.04774648)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 0.15915494u
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+
+* Stage 2: Secondary pole at 5 MHz (realistic ~78 deg phase margin)
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 31.830989p
+
+* Stage 3: Smooth supply-rail output clamp (eps = 0.01V)
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 1e-4))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
+
+* Stage 4: Output impedance
+Rout n_cl out 50
+.ends LM358_AFE
+
+* ----------------------------------------------------------------------------
+* MCP6002_AFE: Dual CMOS Rail-to-Rail I/O Op-Amp
+*   Supply: 1.8V .. 6.0V
+*   VOH = Vcc - 0.025V, VOL = Vee + 0.025V
+*   Aol = 112 dB (3.981e5 V/V), GBW = 1.0 MHz, SR = 0.6 V/us, Rin = 1T, Rout = 100
+*   Dominant pole: Rp1 = 100k, gm = Aol/Rp1 = 3.98107 A/V,
+*                  Cp1 = Aol / (2*pi*Rp1*GBW) = 0.633607uF (fp1 = 2.512 Hz)
+*   Slew factor  : Vsr = SR / (2*pi*GBW) = 0.095493 V -> Imax = 0.3802 A
+*   Second pole  : Rp2 = 1k, Cp2 = 31.831pF (fp2 = 5 MHz)
+* ----------------------------------------------------------------------------
+.subckt MCP6002_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+
+* Input-referred white voltage noise (en ~ 28 nV/sqrt(Hz) -> Ren = 47.3k at 300.15K; 0V DC / unity AC)
+Ren n_en 0 47.3k
+Een inp_eff inp n_en 0 1.0
+
+* Internal rail midpoint & clamp references
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.025
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.025
+Rlo vlo 0 1G
+
+* Stage 1: Slew-limited transconductance + dominant pole + anti-windup clamp
+Bgm vmid n1 I = 3.9810717 * 0.09549297 * tanh((v(inp_eff) - v(inn)) / 0.09549297)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 0.6336071u
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+
+* Stage 2: Secondary pole at 5 MHz (realistic ~78 deg phase margin)
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 31.830989p
+
+* Stage 3: Smooth supply-rail output clamp (eps = 0.005V for R2R precision)
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+
+* Stage 4: Output impedance
+Rout n_cl out 100
+.ends MCP6002_AFE

@@ -1,0 +1,106 @@
+{
+  "final_status": "PASS",
+  "total_iterations": 1,
+  "max_iterations": 5,
+  "initial_spec": {
+    "vin_pp_v": 0.05,
+    "f_sig_min_hz": 100.0,
+    "f_sig_max_hz": 100.0,
+    "target_gain_vv": 20.0,
+    "target_fc_hz": 1000.0,
+    "vcc_v": 5.0,
+    "target_vbias_v": 2.5,
+    "f_test_hz": 100.0,
+    "opamp": "MCP6002",
+    "r_load_ohm": 100000.0
+  },
+  "final_opamp": "MCP6002",
+  "published_outputs": {
+    "bode_plot.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_a_baseline_5v_g20_fc1k\\sim\\bode_plot.png",
+    "transient_plot.png": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_a_baseline_5v_g20_fc1k\\sim\\transient_plot.png",
+    "sim_report.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_a_baseline_5v_g20_fc1k\\sim\\sim_report.json",
+    "circuit_params.json": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\outputs\\regression\\case_a_baseline_5v_g20_fc1k\\sim\\circuit_params.json"
+  },
+  "production_opt": null,
+  "history": [
+    {
+      "iteration": 1,
+      "status": "PASS",
+      "opamp": "MCP6002",
+      "design_spec": {
+        "vin_pp_v": 0.05,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "target_gain_vv": 20.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "f_test_hz": 100.0,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "eval_target": {
+        "vin_pp_v": 0.05,
+        "f_sig_min_hz": 100.0,
+        "f_sig_max_hz": 100.0,
+        "target_gain_vv": 20.0,
+        "target_fc_hz": 1000.0,
+        "vcc_v": 5.0,
+        "target_vbias_v": 2.5,
+        "f_test_hz": 100.0,
+        "opamp": "MCP6002",
+        "r_load_ohm": 100000.0
+      },
+      "metrics": {
+        "vcc_v": 5.0,
+        "v_vbias_dc_v": 2.5,
+        "v_out_dc_v": 2.5,
+        "gain_out_pb_db": 26.0391,
+        "gain_out_pb_vv": 20.042643,
+        "gain_error_pct": 0.2132,
+        "fc_measured_hz": 998.378,
+        "fc_error_pct": -0.1622,
+        "peaking_db": 0.0044,
+        "stage1_f3db_hz": 50231.15,
+        "vin_pp_v": 0.05,
+        "vout_pp_v": 1.0094,
+        "expected_vout_pp_v": 1.003486,
+        "vout_pp_error_pct": 0.5893,
+        "vout_max_v": 2.99952,
+        "vout_min_v": 1.99012,
+        "vout_avg_v": 2.49514,
+        "opamp_voh_v": 4.975,
+        "opamp_vol_v": 0.025,
+        "margin_to_voh_v": 1.9755,
+        "margin_to_vol_v": 1.9651,
+        "margin_to_vcc_v": 2.0005,
+        "margin_to_gnd_v": 1.9901,
+        "thd_pct": 0.1229,
+        "v_noise_out_total_rms_uv": 21.5504,
+        "passband_noise_out_rms_uv": 17.2427,
+        "snr_total_db": 84.381,
+        "snr_passband_db": 86.318
+      },
+      "checks": {
+        "dc_bias_ok": true,
+        "gain_ok": true,
+        "fc_ok": true,
+        "high_rail_ok": true,
+        "low_rail_ok": true,
+        "vout_pp_ok": true,
+        "thd_ok": true,
+        "headroom_clipping_ok": true
+      },
+      "failure_codes": [],
+      "failure_reasons": [],
+      "next_action": null,
+      "artifacts": {
+        "params": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_a_baseline_5v_g20_fc1k\\iter_01\\circuit_params.json",
+        "cir": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_a_baseline_5v_g20_fc1k\\iter_01\\afe.cir",
+        "report": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_a_baseline_5v_g20_fc1k\\iter_01\\sim_report.json",
+        "bode_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_a_baseline_5v_g20_fc1k\\iter_01\\bode_plot.png",
+        "transient_plot": "C:\\Users\\93528\\.gemini\\antigravity\\scratch\\jlceda-ai-warmup\\workspace\\regression\\case_a_baseline_5v_g20_fc1k\\iter_01\\transient_plot.png"
+      }
+    }
+  ]
+}

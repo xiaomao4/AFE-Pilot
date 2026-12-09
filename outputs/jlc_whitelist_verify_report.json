@@ -1,0 +1,293 @@
+{
+  "verified_at_utc": "2026-12-09T06:04:55.740822+00:00",
+  "cli_executable": "D:/vscode/jialichuang/lceda-pro/lceda-pro.exe",
+  "editor_version": "4.1.126",
+  "mode": "HALF_OFFLINE",
+  "test_project_name": "afe-whitelist-smoke-20261209_140432",
+  "test_project_uuid": "d82805a7261c22d79972e1a1468fea1b9b8a363cd2518cd1601ae7e67fd511cc",
+  "test_project_disk_path": "C:/Users/93528/Documents/LCEDA-Pro/projects/afe-whitelist-smoke-20261209_140432",
+  "disk_file_count": 8,
+  "identity": {
+    "projectId": "d82805a7261c22d79972e1a1468fea1b9b8a363cd2518cd1601ae7e67fd511cc",
+    "schematicName": "Schematic1",
+    "pageName": "P1"
+  },
+  "persist_after_add": {
+    "ok": true,
+    "value": {
+      "waitedMs": 562,
+      "pendingDocs": []
+    }
+  },
+  "persist_after_noconnect": {
+    "ok": true,
+    "value": {
+      "waitedMs": 1032,
+      "pendingDocs": []
+    }
+  },
+  "consistent": {
+    "ok": true,
+    "timeout": false,
+    "startTime": 1796796294025,
+    "endTime": 1796796294044
+  },
+  "placement_checks": [
+    {
+      "key": "opamp_LM358_chA_pwr",
+      "designator": "U1.1",
+      "primitive_id": "5ae7fdd1eb8992de",
+      "sub_part_name": "LM358DRG.1",
+      "expected_sub_part_name": "LM358DRG.1",
+      "expected_lcsc": "C5145450",
+      "actual_lcsc": "C5145450",
+      "actual_footprint": "SOP-8",
+      "actual_value": "LM358DRG",
+      "pin_count": 8,
+      "actual_pins": {
+        "8": "VCC",
+        "1": "1OUT",
+        "4": "VEE",
+        "3": "1IN+",
+        "2": "1IN-",
+        "6": "2IN-",
+        "5": "2IN+",
+        "7": "2OUT"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "opamp_LM358_chB",
+      "designator": "U1.2",
+      "primitive_id": "67d70f924cd6fd58",
+      "sub_part_name": "LM358DRG.2",
+      "expected_sub_part_name": "LM358DRG.2",
+      "expected_lcsc": "C5145450",
+      "actual_lcsc": "C5145450",
+      "actual_footprint": "SOP-8",
+      "actual_value": "LM358DRG",
+      "pin_count": 8,
+      "actual_pins": {
+        "8": "VCC",
+        "1": "1OUT",
+        "4": "VEE",
+        "3": "1IN+",
+        "2": "1IN-",
+        "6": "2IN-",
+        "5": "2IN+",
+        "7": "2OUT"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "opamp_MCP6002_chA_pwr",
+      "designator": "U2.1",
+      "primitive_id": "cb2ea1ac328574ba",
+      "sub_part_name": "MCP6002-I/SN.2",
+      "expected_sub_part_name": "MCP6002-I/SN.2",
+      "expected_lcsc": "C116706",
+      "actual_lcsc": "C116706",
+      "actual_footprint": "SOIC-8",
+      "actual_value": "MCP6002-I/SN",
+      "pin_count": 8,
+      "actual_pins": {
+        "7": "VOUTB",
+        "5": "VINB+",
+        "6": "VINB-",
+        "3": "VINA+",
+        "2": "VINA-",
+        "1": "VOUTA",
+        "4": "VSS",
+        "8": "VDD"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "opamp_MCP6002_chB",
+      "designator": "U2.2",
+      "primitive_id": "dc8f2b6767a09c52",
+      "sub_part_name": "MCP6002-I/SN.1",
+      "expected_sub_part_name": "MCP6002-I/SN.1",
+      "expected_lcsc": "C116706",
+      "actual_lcsc": "C116706",
+      "actual_footprint": "SOIC-8",
+      "actual_value": "MCP6002-I/SN",
+      "pin_count": 8,
+      "actual_pins": {
+        "7": "VOUTB",
+        "5": "VINB+",
+        "6": "VINB-",
+        "3": "VINA+",
+        "2": "VINA-",
+        "1": "VOUTA",
+        "4": "VSS",
+        "8": "VDD"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "resistor_0805_template",
+      "designator": "R1",
+      "primitive_id": "5de81da337ebe5fc",
+      "sub_part_name": "0805W8F1002T5E.1",
+      "expected_sub_part_name": null,
+      "expected_lcsc": "C17414",
+      "actual_lcsc": "C17414",
+      "actual_footprint": "0805",
+      "actual_value": "10kΩ",
+      "pin_count": 2,
+      "actual_pins": {
+        "2": "2",
+        "1": "1"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "capacitor_0805_100nf_decoupling",
+      "designator": "C1",
+      "primitive_id": "d46f93d45c984ff2",
+      "sub_part_name": "CC0805KRX7R9BB104.1",
+      "expected_sub_part_name": null,
+      "expected_lcsc": "C49678",
+      "actual_lcsc": "C49678",
+      "actual_footprint": "0805",
+      "actual_value": "100nF",
+      "pin_count": 2,
+      "actual_pins": {
+        "2": "2",
+        "1": "1"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "capacitor_0805_c0g_template",
+      "designator": "C2",
+      "primitive_id": "2a1863a3b6a205f5",
+      "sub_part_name": "0805C0G103J500NT.1",
+      "expected_sub_part_name": null,
+      "expected_lcsc": "C49326666",
+      "actual_lcsc": "C49326666",
+      "actual_footprint": "0805",
+      "actual_value": "10nF",
+      "pin_count": 2,
+      "actual_pins": {
+        "1": "1",
+        "2": "2"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "header_2p54_1x1P",
+      "designator": "H1",
+      "primitive_id": "c0c20a9be88858e0",
+      "sub_part_name": "TS-101-G-A-2.1",
+      "expected_sub_part_name": null,
+      "expected_lcsc": "C20381514",
+      "actual_lcsc": "C20381514",
+      "actual_footprint": "-",
+      "actual_value": "TS-101-G-A-2",
+      "pin_count": 1,
+      "actual_pins": {
+        "1": "1"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "header_2p54_1x2P",
+      "designator": "H2",
+      "primitive_id": "5fb2e4affe1b1c09",
+      "sub_part_name": "A2541WV-2P_C3202445.1",
+      "expected_sub_part_name": null,
+      "expected_lcsc": "C3202445",
+      "actual_lcsc": "C3202445",
+      "actual_footprint": "插件,P=2.54mm",
+      "actual_value": "A2541WV-2P",
+      "pin_count": 2,
+      "actual_pins": {
+        "1": "1",
+        "2": "2"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "header_2p54_1x3P",
+      "designator": "H3",
+      "primitive_id": "db0d2f936598541f",
+      "sub_part_name": "A2541WV-3P_C609572.1",
+      "expected_sub_part_name": null,
+      "expected_lcsc": "C609572",
+      "actual_lcsc": "C609572",
+      "actual_footprint": "插件,P=2.54mm",
+      "actual_value": "A2541WV-3P",
+      "pin_count": 3,
+      "actual_pins": {
+        "1": "1",
+        "2": "2",
+        "3": "3"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    },
+    {
+      "key": "header_2p54_1x4P",
+      "designator": "H4",
+      "primitive_id": "5b9b6f12876fc8ed",
+      "sub_part_name": "Header-Male-2.54_1x4_C59481.1",
+      "expected_sub_part_name": null,
+      "expected_lcsc": "C59481",
+      "actual_lcsc": "C59481",
+      "actual_footprint": "插件",
+      "actual_value": "排针 1*4P",
+      "pin_count": 4,
+      "actual_pins": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4"
+      },
+      "lcsc_match": true,
+      "subpart_match": true,
+      "pins_match": true,
+      "pass": true
+    }
+  ],
+  "drc_summary": {
+    "bool_passed": true,
+    "error_count": 0,
+    "warn_count": 0,
+    "errors": [],
+    "warnings": []
+  },
+  "netlist_component_count": 11,
+  "active_sessions_after_close": [],
+  "status": "PASS"
+}

@@ -1,0 +1,20 @@
+* First-Order RC Low-Pass Filter (Week-1 Hello Sim)
+* Topology: Vin -> R1 (1k ohm) -> out -> C1 (100nF) -> GND (0)
+* Theoretical -3 dB cutoff: fc = 1 / (2 * pi * 1e3 * 100e-9) = 1591.5494 Hz
+
+Vin in 0 DC 0 AC 1
+R1 in out 1k
+C1 out 0 100n
+
+.ac dec 200 10 1Meg
+
+.control
+set wr_singlescale
+set wr_vecnames
+run
+meas ac f_3db when vdb(out)=-3
+wrdata rc_lpf_ac.dat vm(out) vp(out)
+quit 0
+.endc
+
+.end
