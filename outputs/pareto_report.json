@@ -1,0 +1,200 @@
+{
+  "schema_version": "2.0.0",
+  "spec": {
+    "vin_pp_v": 0.06,
+    "f_sig_min_hz": 10.0,
+    "f_sig_max_hz": 500.0,
+    "target_gain_vv": 50.0,
+    "target_fc_hz": 1000.0,
+    "vcc_v": 5.0,
+    "target_vbias_v": 2.5,
+    "f_test_hz": 100.0,
+    "opamp": "auto",
+    "r_load_ohm": 100000.0
+  },
+  "eligible_opamps": [
+    "LM358",
+    "MCP6002",
+    "OPA2333",
+    "OPA2376"
+  ],
+  "excluded_opamps": [
+    {
+      "part_name": "NE5532",
+      "tier": "low_noise_wideband_bipolar",
+      "vcc_range_v": [
+        10.0,
+        30.0
+      ],
+      "reason": "Supply Vcc=5.0V < vcc_min_v=10.0V"
+    }
+  ],
+  "branches": [
+    {
+      "branch_id": "branch_1_low_cost",
+      "branch_label": "分支1: 低成本极简",
+      "strategy": "low_cost",
+      "opamp": "LM358",
+      "opamp_tier": "economy_general",
+      "opamp_lcsc": "C5145450",
+      "use_ref3025": false,
+      "passive_tier_summary": "5% R + 10% X7R C (Divider Vbias)",
+      "upgraded_precision_refs": [],
+      "bom": {
+        "total_board_cny": 0.694,
+        "opamp_cny": 0.35,
+        "passive_bom_cny": 0.104,
+        "ref3025_cny": 0.0,
+        "headers_cny": 0.24
+      },
+      "sim_status": "FAIL",
+      "sim_pass": false,
+      "clipping_detected": true,
+      "fail_reasons": [
+        "CLIPPING_HIGH_RAIL: 正半周逼近/顶到运放上限发生削波：vout_max=3.4981V，LM358 VOH=3.500V（距 VOH 余量 +0.0019V，距 Vcc 余量 +1.5019V）。",
+        "VOUT_PP_COMPRESSED: 瞬态输出峰峰值异常压缩：实测 2.4800 Vpp，理论线性应为 2.9717 Vpp（误差 -16.55%）。",
+        "THD_EXCESSIVE: 瞬态波形谐波失真超标：实测 THD=12.37%（门槛 <= 2.0%），存在明显非线性削波。"
+      ],
+      "metrics": {
+        "vbias_v": 2.5,
+        "gain_actual_vv": 49.4983,
+        "gain_err_pct": -1.004,
+        "fc_hz": 996.65,
+        "fc_err_pct": -0.335,
+        "vout_pp_v": 2.48,
+        "thd_pct": 12.3723,
+        "onoise_rms_uv": 60.112,
+        "inoise_rms_uv": 1.214,
+        "snr_db": 83.28
+      },
+      "monte_carlo": {
+        "n_runs": 50,
+        "joint_yield_pct": 58.0,
+        "gain_yield_pct": 88.0,
+        "fc_yield_pct": 70.0
+      },
+      "pareto_status": "ELIMINATED",
+      "decision_note": "Eliminated due to hard simulation failure: CLIPPING_HIGH_RAIL: 正半周逼近/顶到运放上限发生削波：vout_max=3.4981V，LM358 VOH=3.500V（距 VOH 余量 +0.0019V，距 Vcc 余量 +1.5019V）。; VOUT_PP_COMPRESSED: 瞬态输出峰峰值异常压缩：实测 2.4800 Vpp，理论线性应为 2.9717 Vpp（误差 -16.55%）。; THD_EXCESSIVE: 瞬态波形谐波失真超标：实测 THD=12.37%（门槛 <= 2.0%），存在明显非线性削波。"
+    },
+    {
+      "branch_id": "branch_2_balanced",
+      "branch_label": "分支2: 量产均衡",
+      "strategy": "balanced",
+      "opamp": "MCP6002",
+      "opamp_tier": "mainstream_r2r",
+      "opamp_lcsc": "C116706",
+      "use_ref3025": false,
+      "passive_tier_summary": "Selective 1% (C_sk2,R_f,R_sk1,R_sk2) + C0G filter",
+      "upgraded_precision_refs": [
+        "C_sk2",
+        "R_f",
+        "R_sk1",
+        "R_sk2"
+      ],
+      "bom": {
+        "total_board_cny": 2.137,
+        "opamp_cny": 1.65,
+        "passive_bom_cny": 0.247,
+        "ref3025_cny": 0.0,
+        "headers_cny": 0.24
+      },
+      "sim_status": "PASS",
+      "sim_pass": true,
+      "clipping_detected": false,
+      "fail_reasons": [],
+      "metrics": {
+        "vbias_v": 2.5,
+        "gain_actual_vv": 49.5188,
+        "gain_err_pct": -0.962,
+        "fc_hz": 996.72,
+        "fc_err_pct": -0.328,
+        "vout_pp_v": 2.9741,
+        "thd_pct": 0.0173,
+        "onoise_rms_uv": 43.359,
+        "inoise_rms_uv": 0.876,
+        "snr_db": 87.69
+      },
+      "monte_carlo": {
+        "n_runs": 50,
+        "joint_yield_pct": 96.0,
+        "gain_yield_pct": 96.0,
+        "fc_yield_pct": 100.0
+      },
+      "pareto_status": "PARETO_OPTIMAL",
+      "decision_note": "Pareto-optimal frontier point (BOM=¥2.14, SNR=87.7 dB, Yield=96.0%)."
+    },
+    {
+      "branch_id": "branch_3_precision_low_noise",
+      "branch_label": "分支3: 精密低噪",
+      "strategy": "precision_low_noise",
+      "opamp": "OPA2376",
+      "opamp_tier": "low_noise_precision_r2r",
+      "opamp_lcsc": "C46316",
+      "use_ref3025": true,
+      "passive_tier_summary": "All 1% R + 1% C0G filter + REF3025",
+      "upgraded_precision_refs": [
+        "C_sk1",
+        "C_sk2",
+        "R_bias1",
+        "R_bias2",
+        "R_f",
+        "R_g",
+        "R_in_bias",
+        "R_load",
+        "R_sk1",
+        "R_sk2"
+      ],
+      "bom": {
+        "total_board_cny": 13.892,
+        "opamp_cny": 9.5,
+        "passive_bom_cny": 0.352,
+        "ref3025_cny": 3.8,
+        "headers_cny": 0.24
+      },
+      "sim_status": "PASS",
+      "sim_pass": true,
+      "clipping_detected": false,
+      "fail_reasons": [],
+      "metrics": {
+        "vbias_v": 2.5,
+        "gain_actual_vv": 49.5228,
+        "gain_err_pct": -0.954,
+        "fc_hz": 997.79,
+        "fc_err_pct": -0.221,
+        "vout_pp_v": 2.9746,
+        "thd_pct": 0.0173,
+        "onoise_rms_uv": 18.735,
+        "inoise_rms_uv": 0.378,
+        "snr_db": 94.98
+      },
+      "monte_carlo": {
+        "n_runs": 50,
+        "joint_yield_pct": 100.0,
+        "gain_yield_pct": 100.0,
+        "fc_yield_pct": 100.0
+      },
+      "pareto_status": "PARETO_OPTIMAL",
+      "decision_note": "Pareto-optimal frontier point (BOM=¥13.89, SNR=95.0 dB, Yield=100.0%)."
+    }
+  ],
+  "recommendation": {
+    "recommended_branch_id": "branch_2_balanced",
+    "recommended_opamp": "MCP6002",
+    "recommended_bom_cny": 2.137,
+    "recommended_snr_db": 87.69,
+    "recommended_yield_pct": 96.0,
+    "pareto_optimal_ids": [
+      "branch_2_balanced",
+      "branch_3_precision_low_noise"
+    ],
+    "eliminated_ids": [
+      "branch_1_low_cost"
+    ],
+    "rationale": "Best mass-production balance on Pareto frontier: achieves 96.0% yield (>=95%) with 0 clipping and 87.7 dB SNR at lowest passing BOM (¥2.14)."
+  },
+  "artifacts": {
+    "report_json": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/pareto_report.json",
+    "summary_md": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/pareto_summary.md",
+    "frontier_png": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/pareto_frontier.png"
+  }
+}
