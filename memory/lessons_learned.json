@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at_utc": "2026-12-10T05:01:49.480378+00:00",
+  "updated_at_utc": "2026-12-10T08:55:38.205542+00:00",
   "lessons": [
     {
       "lesson_id": "red_team_filter_cap_must_be_c0g",
@@ -13,9 +13,9 @@
       "avoidance_action": {
         "enforce_filter_dielectric": "C0G"
       },
-      "hit_count": 2,
+      "hit_count": 5,
       "created_at_utc": "2026-12-10T02:23:23.929413+00:00",
-      "last_seen_utc": "2026-12-10T05:01:45.475554+00:00"
+      "last_seen_utc": "2026-12-10T08:55:29.895960+00:00"
     },
     {
       "lesson_id": "spice_self_heal_avoid_lm358_single_supply_large_swing",
@@ -39,9 +39,70 @@
         ],
         "prefer_opamp": "MCP6002"
       },
-      "hit_count": 2,
+      "hit_count": 5,
       "created_at_utc": "2026-12-10T02:23:28.203085+00:00",
-      "last_seen_utc": "2026-12-10T05:01:49.479847+00:00"
+      "last_seen_utc": "2026-12-10T08:55:38.204250+00:00"
+    },
+    {
+      "lesson_id": "audit_refactor_avoid_lm358_single_supply_large_swing",
+      "source": "audit_refactor",
+      "symptom_code": "CLIPPING_HIGH_RAIL,NON_R2R_LARGE_SWING_RISK",
+      "trigger_conditions": {
+        "vcc_range_v": [
+          1.8,
+          6.0
+        ],
+        "min_vout_pp_ratio": 0.6,
+        "opamp_if_selected": [
+          "LM358",
+          "auto"
+        ]
+      },
+      "root_cause": "Legacy .eprj3 audit found LM358 clipping on single supply; refactored to R2R MCP6002.",
+      "avoidance_action": {
+        "avoid_opamps": [
+          "LM358"
+        ],
+        "prefer_opamp": "MCP6002"
+      },
+      "hit_count": 2,
+      "created_at_utc": "2026-12-10T05:23:59.073599+00:00",
+      "last_seen_utc": "2026-12-10T05:24:57.043783+00:00"
+    },
+    {
+      "lesson_id": "audit_refactor_filter_cap_must_be_c0g",
+      "source": "audit_refactor",
+      "symptom_code": "FILTER_CAP_DIELECTRIC_X7R",
+      "trigger_conditions": {
+        "topology": "single_supply_vbias_noninv_sallen_key_lpf"
+      },
+      "root_cause": "Legacy .eprj3 used X7R ceramic capacitors in Sallen-Key filter; upgraded to C0G/NP0 (C49326666).",
+      "avoidance_action": {
+        "enforce_filter_dielectric": "C0G"
+      },
+      "hit_count": 2,
+      "created_at_utc": "2026-12-10T05:23:59.084070+00:00",
+      "last_seen_utc": "2026-12-10T05:24:57.057458+00:00"
+    },
+    {
+      "lesson_id": "audit_refactor_force_tp_designator_prefix",
+      "source": "audit_refactor",
+      "symptom_code": "TEST_POINT_BAD_DESIGNATOR,MISSING_TEST_POINTS",
+      "trigger_conditions": {
+        "part": "TP_SMD_5015"
+      },
+      "root_cause": "TP_SMD_5015 (C2906768) defaults to 'U?' prefix; must force-rewrite to TP_GND/TP_VBIAS/TP_S1/TP_VOUT.",
+      "avoidance_action": {
+        "enforce_tp_designators": [
+          "TP_VBIAS",
+          "TP_S1",
+          "TP_VOUT",
+          "TP_GND"
+        ]
+      },
+      "hit_count": 2,
+      "created_at_utc": "2026-12-10T05:23:59.095601+00:00",
+      "last_seen_utc": "2026-12-10T05:24:57.066858+00:00"
     }
   ]
 }
