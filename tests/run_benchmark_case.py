@@ -65,7 +65,7 @@ def run_v2_showcase_benchmark(
     """Run the standardized v2.0 offline showcase benchmark in an isolated directory."""
     from engine.audit_refactor import create_sample_eprj3_project, run_audit_and_refactor
     from engine.calc_afe import AFESpec
-    from engine.pareto_explorer import explore_pareto_frontier
+    from engine.pareto_explorer import explore_pareto_branches
 
     ts_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_id = f"bench_{_slug(vendor).lower()}_{_slug(model).lower()}_v2_{ts_tag}"
@@ -88,10 +88,10 @@ def run_v2_showcase_benchmark(
         opamp="auto",
         r_load_ohm=100000.0,
     )
-    pareto_rep = explore_pareto_frontier(
+    pareto_rep = explore_pareto_branches(
         pareto_spec,
-        mc_runs=mc_trials,
-        work_dir=work_dir / "pareto_work",
+        mc_trials=mc_trials,
+        work_root=work_dir / "pareto_work",
         out_json=work_dir / "pareto_report.json",
         out_md=work_dir / "pareto_summary.md",
         out_png=work_dir / "pareto_frontier.png",

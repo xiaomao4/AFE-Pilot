@@ -12,7 +12,8 @@ AFE-Pilot v2.0 面向模拟前端（AFE）全生命周期，打通「模糊需�
 | **三分支帕累托寻优** | 5V 自动排除欠压 `NE5532` · `MCP6002` **¥2.14 / SNR 87.69 dB / 良率 96.0%** | [`outputs/pareto_summary.md`](outputs/pareto_summary.md) |
 | **软硬联合误差清零** | ADS1115 (`0xC0E3`) 反向注入 SPICE 实测增益 · **误差 `1.131% → 0.01028%` (`110×`)** | [`outputs/calibration_report.json`](outputs/calibration_report.json) |
 | **红队 & 视觉双 100 分** | 拦截 X7R 滤波 / 欠压运放 / 非法 `U?` 测试点 · **PCB `DRC=0 / 飞线=0 / 视觉 100/100`** | [`outputs/red_team_report.json`](outputs/red_team_report.json) |
-| **全栈交互看板 & 回归** | 零依赖单文件离线看板双击即开 · **40+ 项 `pytest` 全绿零回归** | [`outputs/dashboard.html`](outputs/dashboard.html) |
+| **全栈交互看板 & 回归** | 零依赖单文件离线看板双击即开 · **46 项 `pytest` 全绿零回归** | [`outputs/dashboard.html`](outputs/dashboard.html) |
+| **标准化 MCP & 验收台账** | 纯标准库 stdio MCP Server（8 真实工程工具）· 含 4 个复制即跑案例 | [`ACCEPTANCE.md`](ACCEPTANCE.md) · [`SKILL.md`](SKILL.md) |
 
 ---
 
@@ -62,6 +63,7 @@ flowchart TD
 | **Phase 3**<br>软硬校准 / 红队 / 记忆库 | [`engine/firmware_cal_gen.py`](engine/firmware_cal_gen.py)<br>[`engine/debug_guide_gen.py`](engine/debug_guide_gen.py)<br>[`engine/red_team_critic.py`](engine/red_team_critic.py)<br>[`engine/memory_store.py`](engine/memory_store.py) | 自动生成 C99 (`afe_cal_driver.h/.c`) 与 Python 校准驱动（ADS1115 `0xC0E3`），误差 `1.131% → 0.01028%`；`TP_SMD_5015` 强制覆写 `U? → TP_*` 并输出 [`outputs/debug_manual.md`](outputs/debug_manual.md)；红队拦截隐蔽硬伤，长期记忆库 [`memory/lessons_learned.json`](memory/lessons_learned.json) 将二次同类任务从 2 轮试错缩为 1 轮直通。 |
 | **Phase 4**<br>存量 `.eprj3` 反向体检重构 | [`engine/project_auditor.py`](engine/project_auditor.py)<br>[`engine/audit_refactor.py`](engine/audit_refactor.py) | 全树 SHA-256 守卫零改动原工程；支持离线无损 `.esch2` + `lceda-pro format validate` 与实时 CLI `sch_SourcePrimitiveComponent` 双模式增量修板；1 轮将多缺陷样本（`LM358` + `X7R` + 5% R + `U?` TP）清零至 `0 缺陷 / Red-Team 100 / Visual 100 / Yield 100%`。 |
 | **Phase 5A**<br>离线看板 & 多模型兼容 | [`engine/dashboard_gen.py`](engine/dashboard_gen.py)<br>[`tests/run_benchmark_case.py`](tests/run_benchmark_case.py)<br>[`COMPATIBILITY.md`](COMPATIBILITY.md)<br>[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) | 零依赖单文件交互看板 [`outputs/dashboard.html`](outputs/dashboard.html)；多厂商兼容压测支持 `v1_case_a` 与 `v2_showcase` 双套件及防伪造 `--sync-compatibility-md` 自动回填；配备 2 分 30 秒完整录屏分镜脚本。 |
+| **Phase 6A**<br>零依赖 MCP & 官方交付 | [`engine/mcp_server.py`](engine/mcp_server.py)<br>[`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)<br>[`SKILL.md`](SKILL.md)<br>[`ACCEPTANCE.md`](ACCEPTANCE.md) | 纯 Python 标准库实现 MCP JSON-RPC 2.0 over stdio，暴露 8 个真实硬件工程工具（零第三方 `mcp` 依赖）；配备 Claude Code / Antigravity / Trae / Cline 即插即用模板、标准 `SKILL.md` / `AGENTS.md` 与含 4 个可运行案例的根目录验收总表。 |
 
 ---
 
@@ -127,16 +129,21 @@ Start-Process outputs\dashboard.html
 # 6. 运行多厂商模型兼容性压测并同步 COMPATIBILITY.md（严禁虚构，仅从真实 JSON 回填）
 .venv\Scripts\python.exe tests\run_benchmark_case.py --vendor Google --model "Gemini-Pro-Antigravity" --suite v2_showcase
 .venv\Scripts\python.exe tests\run_benchmark_case.py --sync-compatibility-md
+
+# 7. 启动零依赖标准 MCP Server（或查看全部 8 个 MCP 工具 Schema）
+.venv\Scripts\python.exe -m engine.mcp_server --list-tools
 ```
 
 ---
 
 ## 核心文档与交付物导航
 
+- **目标验收总表 & 4 个可运行案例**：[`ACCEPTANCE.md`](ACCEPTANCE.md)
+- **标准 Agent 技能卡 & MCP 接入模板**：[`SKILL.md`](SKILL.md) · [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json) · [`engine/mcp_server.py`](engine/mcp_server.py)
 - **交互式离线工程看板**：[`outputs/dashboard.html`](outputs/dashboard.html)（含 5 大视图、点击放大图表、零外部网络依赖）
 - **多厂商模型兼容性实测档案**：[`COMPATIBILITY.md`](COMPATIBILITY.md)（含统一标准 Prompt、双套件门禁与真实证据日志索引）
 - **2.5 分钟演示视频分镜脚本**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
 - **存量 `.eprj3` 重构前后对比报告**：[`outputs/audit_refactor_summary.md`](outputs/audit_refactor_summary.md)
 - **自动生成《上电调试与排错手册》**：[`outputs/debug_manual.md`](outputs/debug_manual.md)
-- **总回归验收汇总表**：[`outputs/acceptance_summary.md`](outputs/acceptance_summary.md)
-- **CLI 与仿真工程操作强制规范**：[`AGENTS.md`](AGENTS.md)
+- **v1.0 成板与视觉审板明细附表**：[`outputs/acceptance_summary.md`](outputs/acceptance_summary.md)
+- **多厂商 Agent 与 CLI 强制操作规范**：[`AGENTS.md`](AGENTS.md)

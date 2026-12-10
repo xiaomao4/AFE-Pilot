@@ -1,0 +1,110 @@
+# AFE-Pilot v2.0 目标验收总表与可运行案例手册（ACCEPTANCE.md）
+
+本文件为 **AFE-Pilot v2.0** 的官方立项目标验收台账与零门槛复现指南。所有实测数据均由本机真实 `ngspice-47`、`JLCEDA Pro 4.1.126` CLI 与 `pytest` 产出，严禁虚构未实测数据；v1.0 三组全链路成板与 PCB 视觉审板明细附表见 [`outputs/acceptance_summary.md`](outputs/acceptance_summary.md)。
+
+---
+
+## 一、立项目标 vs 实测验收总表（Phase 1 – Phase 6A）
+
+| # | 立项目标项 | 核心实现模块 | 真实实测数据 | 一键复现命令 | 仓库内证据路径 |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | **立创分层硬件白名单 & 物理 SPICE 模型** | [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json)<br>[`models/opamp_models.lib`](models/opamp_models.lib)<br>[`models/ina_models.lib`](models/ina_models.lib)<br>[`models/afe_aux_models.lib`](models/afe_aux_models.lib) | 12 颗新增立创实测料号（含 `OPA2333`/`OPA2376`/`NE5532`/`INA333`/`REF3025`/`TL431`/`BAT54S`/`ADS1115`/`TP_SMD_5015`）；所有运放/仪放均含轨限幅、带宽与噪声物理模型，`.op/.ac/.noise` 冒烟 100% 收敛 | `.venv\Scripts\pytest.exe -v tests/test_v2_whitelist.py` | [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json)<br>[`outputs/jlc_whitelist_verify_report.json`](outputs/jlc_whitelist_verify_report.json) |
+| 2 | **SPICE 物理自愈闭环（削波/偏置/带宽）** | [`engine/calc_afe.py`](engine/calc_afe.py)<br>[`engine/netlist_gen.py`](engine/netlist_gen.py)<br>[`engine/afe_loop.py`](engine/afe_loop.py) | 5V / 50× / 84mVpp 场景下：`LM358` 暴露 3.50V 顶轨削波（THD `23.96%`），第 2 轮自动切换 `MCP6002` 自愈通过（增益 `49.44×`、fc `997.7 Hz`、THD `0.129%`、SNR `90.66 dB`） | `.venv\Scripts\python.exe -m engine.afe_loop --demo-self-heal` | [`outputs/iter01_fail_transient_plot.png`](outputs/iter01_fail_transient_plot.png)<br>[`outputs/transient_plot.png`](outputs/transient_plot.png)<br>[`outputs/sim_report.json`](outputs/sim_report.json) |
+| 3 | **工业量产级 `.noise` 与 100 次蒙特卡洛寻优** | [`engine/monte_carlo.py`](engine/monte_carlo.py) | 基于 $R^2$ 敏感度排序仅定向升级 4 颗关键阻容为 1%，联合良率由 `60.0%–65.0%` 跃升至 **`98.0%`**，较全板盲升 1% **节省 66.86% 无源 BOM 成本** | `.venv\Scripts\pytest.exe -v tests/test_monte_carlo.py` | [`outputs/mc_yield_hist.png`](outputs/mc_yield_hist.png)<br>[`outputs/mc_cost_yield_report.json`](outputs/mc_cost_yield_report.json) |
+| 4 | **多拓扑专业仿真引擎（INA / TIA / 50Hz Notch）** | [`engine/spec_parser.py`](engine/spec_parser.py)<br>[`engine/topologies.py`](engine/topologies.py) | 3 种独立拓扑全部通过 `ngspice-47` 实测：`ina_afe` 严格经 `pin_map` 解耦；`tia_afe` 自动检测欠补偿峰化并给出稳定 `Cf`；`notch_50hz` 实测 50Hz 陷波深度 `> 20 dB` 且通带平坦 | `.venv\Scripts\pytest.exe -v tests/test_v2_topologies_and_pareto.py` | [`engine/topologies.py`](engine/topologies.py)<br>[`tests/test_v2_topologies_and_pareto.py`](tests/test_v2_topologies_and_pareto.py) |
+| 5 | **平行三分支帕累托成本-性能博弈** | [`engine/pareto_explorer.py`](engine/pareto_explorer.py) | 5V 自动剔除 `vcc_min=10V` 的 `NE5532`；淘汰削波 `LM358`（`¥0.69` / 良率 `58%`）；推荐 `MCP6002`（`¥2.14` / SNR `87.69 dB` / 良率 `96.0%`）；精密点 `OPA2376`（`¥13.89` / `94.98 dB` / `100.0%`） | `.venv\Scripts\python.exe -m engine.pareto_explorer` | [`outputs/pareto_frontier.png`](outputs/pareto_frontier.png)<br>[`outputs/pareto_report.json`](outputs/pareto_report.json)<br>[`outputs/pareto_summary.md`](outputs/pareto_summary.md) |
+| 6 | **嘉立创 CLI 原理图/PCB 成板与视觉审板** | [`engine/jlc_cli.py`](engine/jlc_cli.py)<br>[`engine/eda_bridge.py`](engine/eda_bridge.py)<br>[`engine/visual_auditor.py`](engine/visual_auditor.py) | Case A/B/C 3 组差异化工程均达 **ERC=0 / 网表 0 差异 / PCB DRC=0 / 飞线=0** 并导出 Gerber/BOM/CPL；视觉审板融合 Pad/Via 像素 ROI，将 14 缺陷/0 分自愈至 **0 缺陷 / 100 分 / 0px 误报** | `.venv\Scripts\pytest.exe -v tests/test_eda_bridge.py tests/test_visual_auditor.py` | [`outputs/acceptance_summary.md`](outputs/acceptance_summary.md)<br>[`outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/before_after_comparison.png`](outputs/afe_mcp6002_5v_g50_fc1k/visual_audit/before_after_comparison.png) |
+| 7 | **ADS1115 软硬联合校准 & 上电调试手册** | [`engine/firmware_cal_gen.py`](engine/firmware_cal_gen.py)<br>[`engine/debug_guide_gen.py`](engine/debug_guide_gen.py) | 生成 C99 (`afe_cal_driver.h/.c`) 与 Python 驱动（ADS1115 `C37593` 配置字 `0xC0E3`），最大还原误差由 `1.131%` 压降至 **`0.01028%`（110× 压降，`<0.05%`）**；`TP_SMD_5015` 强制覆写 `TP_*` 并输出上电手册 | `.venv\Scripts\pytest.exe -v tests/test_v2_phase3_cal_critic_memory.py` | [`outputs/calibration_report.json`](outputs/calibration_report.json)<br>[`outputs/debug_manual.md`](outputs/debug_manual.md)<br>[`outputs/firmware/afe_cal_driver.h`](outputs/firmware/afe_cal_driver.h) |
+| 8 | **红队规则审查 & 跨任务长期记忆库** | [`engine/red_team_critic.py`](engine/red_team_critic.py)<br>[`engine/memory_store.py`](engine/memory_store.py) | 精准拦截 X7R 滤波、欠压运放、非轨到轨风险与非法 `U?` 位号；记忆库已沉淀 5 条结构化经验，使二次同类大摆幅任务由 2 轮试错缩减为 **1 轮直通** | `.venv\Scripts\pytest.exe -v tests/test_v2_phase3_cal_critic_memory.py` | [`outputs/red_team_report.json`](outputs/red_team_report.json)<br>[`memory/lessons_learned.json`](memory/lessons_learned.json) |
+| 9 | **存量 `.eprj3` 只读隔离体检与自动重构** | [`engine/project_auditor.py`](engine/project_auditor.py)<br>[`engine/audit_refactor.py`](engine/audit_refactor.py) | 源 `.eprj3` 全树 SHA-256 100% 不变；1 轮收敛，缺陷 **`14 → 0`**（`LM358→MCP6002`、`X7R→C0G`、`U?→TP_*`）、THD `22.04% → 0.108%`、Yield `56% → 100%`、Red-Team/Visual 均 **`100/100`**、`lceda-pro format validate = ok` | `.venv\Scripts\pytest.exe -v tests/test_v2_phase4_audit_refactor.py` | [`outputs/audit_before_after.png`](outputs/audit_before_after.png)<br>[`outputs/audit_refactor_summary.md`](outputs/audit_refactor_summary.md)<br>[`outputs/audit_refactor_report.json`](outputs/audit_refactor_report.json) |
+| 10 | **零依赖 MCP Server / 离线看板 / 多厂商兼容** | [`engine/mcp_server.py`](engine/mcp_server.py)<br>[`engine/dashboard_gen.py`](engine/dashboard_gen.py)<br>[`tests/run_benchmark_case.py`](tests/run_benchmark_case.py) | 纯标准库 stdio JSON-RPC 2.0 暴露 8 个真实工具；离线看板双击即开零 CDN；Google Case A 实测 PASS（`85.21s`），其余 4 厂商诚实标 `PENDING`；全仓库 `pytest -v` 0 报错 | `.venv\Scripts\pytest.exe -v tests/test_v2_phase5_dashboard_and_docs.py tests/test_v3_phase6a_mcp_and_acceptance.py` | [`outputs/dashboard.html`](outputs/dashboard.html)<br>[`COMPATIBILITY.md`](COMPATIBILITY.md)<br>[`SKILL.md`](SKILL.md)<br>[`configs/mcp_client_examples.json`](configs/mcp_client_examples.json) |
+
+---
+
+## 二、4 个零门槛可运行案例（复制即跑）
+
+### 环境前置检查
+在仓库根目录打开 PowerShell，先确认虚拟环境与 `ngspice` 可用：
+```powershell
+.venv\Scripts\python.exe --version
+ngspice -v
+```
+> **说明**：以下 4 个案例全部基于真实 `ngspice-47` 与离线/CLI 校验逻辑，均可在数秒至十余秒内完成，不修改任何用户既有工程；涉及记忆库时使用隔离临时目录，不污染仓库状态。
+
+---
+
+### 案例 1：5V 单电源大摆幅顶轨削波物理自愈（`LM358 → MCP6002`）
+- **验证目标**：故意选用非轨到轨 `LM358` 应对 `5V / 50× / 1kHz / 84 mVpp` 大摆幅输入，观察 `ngspice-47` 真实暴露 3.50V 正半周平顶削波，并由闭环自动切换为轨到轨 `MCP6002` 恢复线性输出。
+- **执行命令**：
+```powershell
+.venv\Scripts\pytest.exe -v -s tests/test_afe_loop.py -k "test_self_heal_lm358_rail_clipping_to_mcp6002"
+```
+- **预期输出**：
+  - `1 passed`；
+  - 迭代 1：`LM358` 检出 `CLIPPING_HIGH_RAIL` 与 `THD_EXCESSIVE`（THD `> 20%`）；
+  - 迭代 2：自动切换为 `MCP6002` 后 `status == "PASS"`，实测增益约 `49.44×`（误差 `< 2%`）、`fc ≈ 997.7 Hz`、无削波、THD `< 0.5%`。
+
+---
+
+### 案例 2：5V 三分支帕累托成本-性能-良率博弈（自动剔除 `NE5532`）
+- **验证目标**：对同一 `5V / 50× / 1kHz` 需求自动过滤欠压运放（`NE5532` 要求 `Vcc >= 10V`），并行仿真经济/均衡/精密三条硬件分支并跑真实蒙特卡洛良率对比。
+- **执行命令**：
+```powershell
+.venv\Scripts\python.exe -m engine.pareto_explorer
+```
+- **预期输出**：
+  - 终端输出 3 分支帕累托对比表，并在 `outputs/` 刷新 `pareto_report.json`、`pareto_summary.md` 与 `pareto_frontier.png`；
+  - `excluded_opamps` 包含 `NE5532`（`Supply Vcc=5.0V < vcc_min_v=10.0V`）；
+  - 分支 1（`LM358`，`¥0.69`）因顶轨削波标记 `ELIMINATED`（良率 ~`58%`）；
+  - 分支 2（`MCP6002`，`¥2.14`）为推荐帕累托最优点（SNR ~`87.7 dB`、良率 `≥ 95%`）；
+  - 分支 3（`OPA2376`，`¥13.89`）为精密低噪帕累托最优点（SNR ~`95.0 dB`、良率 `100%`）。
+
+---
+
+### 案例 3：多拓扑真实 `ngspice-47` 物理仿真（`INA333` 仪放 / 光电 `TIA` / `50Hz` 陷波）
+- **验证目标**：验证 v2.0 扩展的 3 种专业模拟拓扑均真实收敛且满足物理铁律（含 `INA333_AFE` 端口与 `pin_map` 严格解耦、`TIA` 欠补偿峰化检出、`50Hz` 陷波深度 `≥ 20 dB`）。
+- **执行命令**：
+```powershell
+.venv\Scripts\pytest.exe -v tests/test_v2_topologies_and_pareto.py -k "topology"
+```
+- **预期输出**：
+  - `3 passed`：
+    1. `test_topology_ina_afe_real_ngspice_and_pin_decoupling` — `PASSED`（差分增益达标、输出不削波、`pin_map` 解耦无硬编码）；
+    2. `test_topology_tia_afe_stability_and_undercompensated_peaking_detection` — `PASSED`（正常补偿平稳无自激，故意减小 `Cf` 精准检出闭环峰化超标）；
+    3. `test_topology_notch_50hz_real_ngspice_depth_and_flatness` — `PASSED`（50Hz 实测衰减 `≥ 20 dB`，通带平稳）。
+
+---
+
+### 案例 4：存量多缺陷 `.eprj3` 工程只读隔离反向体检与自动重构（`14 → 0` 缺陷）
+- **验证目标**：在 `tmp_path` 隔离目录构造含多重暗雷的存量 `.eprj3`（`LM358` 5V 顶轨削波 + `X7R` 滤波电容 + 5% 关键电阻 + 非法 `U?` 测试点 + 缺失校准），验证原文件 SHA-256 100% 不变、自动增量修板 1 轮清零并通过 `lceda-pro format validate` 校验，同时验证仓库正式记忆库不被污染。
+- **执行命令**：
+```powershell
+.venv\Scripts\pytest.exe -v tests/test_v2_phase4_audit_refactor.py
+```
+- **预期输出**：
+  - `4 passed`；
+  - 源 `.eprj3` 全树 SHA-256 前后 100% 一致（`source_immutable_verified == True`）；
+  - 重构前：`FAIL`（检出削波、`FILTER_CAP_DIELECTRIC_X7R`、`UNANNOTATED_DESIGNATOR`、`MISSING_TEST_POINTS`、`SOFTWARE_CALIBRATION_MISSING` 等）；
+  - 重构后：`PASS`（`0` 缺陷、`MCP6002`、`C0G/C0G`、`TP_GND/TP_S1/TP_VBIAS/TP_VOUT`、THD `< 1%`、MC 良率 `≥ 95%`、校准误差 `< 0.05%`、Red-Team `100/100`、Visual `100/100`、`format validate = ok`）；
+  - `NE5532` 5V 欠压样本同步验证动态读取 `.2`/`.3` 子符号并安全替换为 `MCP6002`。
+
+---
+
+## 三、全量一键回归与相关文档索引
+
+```powershell
+# 运行全栈离线回归门禁（涵盖 Phase 1 - Phase 6A 全部测试）
+.venv\Scripts\pytest.exe -v
+
+# 启动零依赖标准 MCP Server（列出全部 8 个工具 Schema）
+.venv\Scripts\python.exe -m engine.mcp_server --list-tools
+
+# 打开零依赖离线工程看板
+Start-Process outputs\dashboard.html
+```
+
+- **离线工程看板**：[`outputs/dashboard.html`](outputs/dashboard.html)
+- **v1.0 成板与视觉审板明细附表**：[`outputs/acceptance_summary.md`](outputs/acceptance_summary.md)
+- **多厂商模型兼容性档案**：[`COMPATIBILITY.md`](COMPATIBILITY.md)
+- **Agent 技能卡与仓库规范**：[`SKILL.md`](SKILL.md) / [`AGENTS.md`](AGENTS.md)
+- **2.5 分钟演示分镜脚本**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)

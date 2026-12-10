@@ -1,0 +1,68 @@
+{
+  "$schema_note": "Plug-and-play MCP client configuration templates for AFE-Pilot v2.0 (zero external MCP dependencies). Replace <PROJECT_ROOT> with your local clone directory using forward slashes.",
+  "clients": {
+    "claude_code": {
+      "config_file_hint": ".mcp.json (project root) or ~/.claude.json",
+      "config": {
+        "mcpServers": {
+          "afe-pilot": {
+            "command": "${PROJECT_ROOT}/.venv/Scripts/python.exe",
+            "args": ["-m", "engine.mcp_server"],
+            "cwd": "${PROJECT_ROOT}",
+            "env": {
+              "PYTHONUTF8": "1"
+            }
+          }
+        }
+      }
+    },
+    "antigravity": {
+      "config_file_hint": "~/.gemini/antigravity/mcp_config.json",
+      "config": {
+        "mcpServers": {
+          "afe-pilot": {
+            "command": "<PROJECT_ROOT>/.venv/Scripts/python.exe",
+            "args": ["-m", "engine.mcp_server"],
+            "cwd": "<PROJECT_ROOT>",
+            "env": {
+              "PYTHONUTF8": "1"
+            }
+          }
+        }
+      }
+    },
+    "trae": {
+      "config_file_hint": "Trae Settings -> MCP -> Add Manual Server (stdio)",
+      "config": {
+        "mcpServers": {
+          "afe-pilot": {
+            "command": "<PROJECT_ROOT>/.venv/Scripts/python.exe",
+            "args": ["-m", "engine.mcp_server"],
+            "cwd": "<PROJECT_ROOT>",
+            "env": {
+              "PYTHONUTF8": "1"
+            }
+          }
+        }
+      }
+    },
+    "cline_or_roo_code": {
+      "config_file_hint": "cline_mcp_settings.json / .roo/mcp.json",
+      "config": {
+        "mcpServers": {
+          "afe-pilot": {
+            "command": "<PROJECT_ROOT>/.venv/Scripts/python.exe",
+            "args": ["-m", "engine.mcp_server"],
+            "cwd": "<PROJECT_ROOT>",
+            "disabled": false,
+            "autoApprove": [
+              "query_engineering_memory",
+              "parse_afe_spec",
+              "run_red_team_audit"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

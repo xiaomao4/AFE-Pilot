@@ -1,0 +1,917 @@
+"""Zero-dependency Standard MCP Server (JSON-RPC 2.0 over stdio) for AFE-Pilot v2.0 (Phase 6A).
+
+Implemented strictly with the Python standard library (zero external `mcp` package needed).
+Supports both standard MCP newline-delimited JSON-RPC 2.0 (NDJSON) and `Content-Length:`
+framed stdio transports, automatically replying in the caller's framing format.
+
+All tool invocations redirect Python `stdout` to `sys.stderr` via `contextlib.redirect_stdout`
+so engine progress logs can never corrupt the JSON-RPC protocol stream.
+
+Exposed 8 cohesive hardware engineering tools (all wired directly to real engine modules):
+  1. query_engineering_memory
+  2. parse_afe_spec
+  3. explore_pareto_candidates
+  4. simulate_and_heal_afe
+  5. run_red_team_audit
+  6. audit_and_refactor_eprj3
+  7. generate_firmware_calibration
+  8. build_afe_in_jlceda
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import traceback
+from typing import Any, Callable
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+SERVER_NAME = "afe-pilot-mcp"
+SERVER_VERSION = "2.0.0"
+SUPPORTED_PROTOCOL_VERSION = "2024-11-05"
+
+# JSON-RPC 2.0 standard error codes
+ERR_PARSE = -32700
+ERR_INVALID_REQUEST = -32600
+ERR_METHOD_NOT_FOUND = -32601
+ERR_INVALID_PARAMS = -32602
+ERR_INTERNAL = -32603
+
+
+class InvalidParamsError(ValueError):
+    """Raised when a tool call has missing or malformed arguments -> JSON-RPC -32602."""
+
+
+def _rel_or_name(path: Path | str | None) -> str | None:
+    if not path:
+        return None
+    p = Path(path)
+    try:
+        return p.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except Exception:
+        return p.resolve().as_posix()
+
+
+def _resolve_work_dir(output_dir: str | None, prefix: str) -> Path:
+    if output_dir:
+        d = Path(output_dir).expanduser().resolve()
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+    return Path(tempfile.mkdtemp(prefix=f"afe_mcp_{prefix}_"))
+
+
+def _require_str(args: dict[str, Any], key: str) -> str:
+    val = args.get(key)
+    if not isinstance(val, str) or not val.strip():
+        raise InvalidParamsError(f"Missing or empty required string parameter: '{key}'")
+    return val.strip()
+
+
+def _opt_float(args: dict[str, Any], key: str, default: float) -> float:
+    val = args.get(key, default)
+    try:
+        return float(val)
+    except (TypeError, ValueError) as exc:
+        raise InvalidParamsError(f"Parameter '{key}' must be a number, got {val!r}") from exc
+
+
+def _opt_int(args: dict[str, Any], key: str, default: int) -> int:
+    val = args.get(key, default)
+    if isinstance(val, bool):
+        raise InvalidParamsError(f"Parameter '{key}' must be an integer, got boolean {val!r}")
+    try:
+        return int(val)
+    except (TypeError, ValueError) as exc:
+        raise InvalidParamsError(f"Parameter '{key}' must be an integer, got {val!r}") from exc
+
+
+def _opt_bool(args: dict[str, Any], key: str, default: bool) -> bool:
+    val = args.get(key, default)
+    if isinstance(val, bool):
+        return val
+    raise InvalidParamsError(f"Parameter '{key}' must be a boolean, got {val!r}")
+
+
+# ============================================================================
+# 8 Real Engine Tool Implementations
+# ============================================================================
+
+
+def _tool_query_engineering_memory(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.calc_afe import AFESpec
+    from engine.memory_store import DEFAULT_MEMORY_PATH, load_memory_store, query_lessons
+
+    mem_path = Path(args["memory_path"]).resolve() if args.get("memory_path") else DEFAULT_MEMORY_PATH
+    store = load_memory_store(mem_path)
+    all_lessons = store.get("lessons") or []
+
+    if _opt_bool(args, "list_all", False):
+        return {
+            "memory_store": _rel_or_name(mem_path),
+            "total_lessons_in_store": len(all_lessons),
+            "lessons": all_lessons,
+        }
+
+    vcc_v = _opt_float(args, "vcc_v", 5.0)
+    target_gain_vv = _opt_float(args, "target_gain_vv", 50.0)
+    vin_pp_v = _opt_float(args, "vin_pp_v", 0.084)
+    target_fc_hz = _opt_float(args, "target_fc_hz", 1000.0)
+    target_vbias_v = _opt_float(args, "target_vbias_v", vcc_v / 2.0)
+    opamp = str(args.get("opamp") or "auto")
+
+    spec = AFESpec(
+        vin_pp_v=vin_pp_v,
+        f_sig_min_hz=10.0,
+        f_sig_max_hz=max(100.0, target_fc_hz * 0.5),
+        target_gain_vv=target_gain_vv,
+        target_fc_hz=target_fc_hz,
+        vcc_v=vcc_v,
+        target_vbias_v=target_vbias_v,
+        f_test_hz=100.0,
+        opamp=opamp,
+        r_load_ohm=100_000.0,
+    )
+    res = query_lessons(spec, store_path=mem_path)
+    return {
+        "memory_store": _rel_or_name(mem_path),
+        "total_lessons_in_store": len(all_lessons),
+        "matched_count": res["matched_count"],
+        "matched_lessons": res["matched_lessons"],
+        "recommended_overrides": res["recommended_overrides"],
+    }
+
+
+def _tool_parse_afe_spec(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.spec_parser import parse_fuzzy_requirement
+
+    req_text = _require_str(args, "requirement_text")
+    overrides = args.get("overrides")
+    if overrides is not None and not isinstance(overrides, dict):
+        raise InvalidParamsError("Parameter 'overrides' must be a JSON object if provided.")
+    return parse_fuzzy_requirement(req_text, overrides=overrides)
+
+
+def _tool_explore_pareto_candidates(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.calc_afe import AFESpec
+    from engine.pareto_explorer import explore_pareto_branches
+
+    vcc_v = _opt_float(args, "vcc_v", 5.0)
+    target_gain_vv = _opt_float(args, "target_gain_vv", 50.0)
+    target_fc_hz = _opt_float(args, "target_fc_hz", 1000.0)
+    vin_pp_v = _opt_float(args, "vin_pp_v", 0.06)
+    target_vbias_v = _opt_float(args, "target_vbias_v", vcc_v / 2.0)
+    mc_trials = _opt_int(args, "mc_trials", 30)
+    if mc_trials < 5 or mc_trials > 200:
+        raise InvalidParamsError("Parameter 'mc_trials' must be in [5, 200].")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "pareto")
+    spec = AFESpec(
+        vin_pp_v=vin_pp_v,
+        f_sig_min_hz=10.0,
+        f_sig_max_hz=max(100.0, target_fc_hz * 0.5),
+        target_gain_vv=target_gain_vv,
+        target_fc_hz=target_fc_hz,
+        vcc_v=vcc_v,
+        target_vbias_v=target_vbias_v,
+        f_test_hz=100.0,
+        opamp="auto",
+        r_load_ohm=100_000.0,
+    )
+    rep = explore_pareto_branches(
+        spec,
+        mc_trials=mc_trials,
+        work_root=out_dir / "work",
+        out_json=out_dir / "pareto_report.json",
+        out_md=out_dir / "pareto_summary.md",
+        out_png=out_dir / "pareto_frontier.png",
+    )
+    return {
+        "eligible_opamps": rep["eligible_opamps"],
+        "excluded_opamps": rep["excluded_opamps"],
+        "recommendation": rep["recommendation"],
+        "branches": [
+            {
+                "branch_id": b["branch_id"],
+                "branch_label": b["branch_label"],
+                "opamp": b["opamp"],
+                "opamp_lcsc": b["opamp_lcsc"],
+                "total_board_cny": b["bom"]["total_board_cny"],
+                "sim_status": b["sim_status"],
+                "clipping_detected": b["clipping_detected"],
+                "thd_pct": b["metrics"]["thd_pct"],
+                "snr_db": b["metrics"]["snr_db"],
+                "joint_yield_pct": b["monte_carlo"]["joint_yield_pct"],
+                "pareto_status": b["pareto_status"],
+            }
+            for b in rep["branches"]
+        ],
+        "artifacts": {
+            "report_json": _rel_or_name(out_dir / "pareto_report.json"),
+            "summary_md": _rel_or_name(out_dir / "pareto_summary.md"),
+            "frontier_png": _rel_or_name(out_dir / "pareto_frontier.png"),
+        },
+    }
+
+
+def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.afe_loop import run_afe_loop
+    from engine.calc_afe import AFESpec
+    from engine.topologies import (
+        INASpec,
+        Notch50HzSpec,
+        TIASpec,
+        design_and_sim_ina_afe,
+        design_and_sim_notch_50hz,
+        design_and_sim_tia_afe,
+    )
+
+    topo = str(args.get("topology") or "standard_afe").strip().lower()
+    spec_in = args.get("spec") or {}
+    if not isinstance(spec_in, dict):
+        raise InvalidParamsError("Parameter 'spec' must be a JSON object.")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), f"sim_{topo}")
+
+    if topo == "ina_afe":
+        ina_spec = INASpec(
+            vin_diff_pp_v=float(spec_in.get("vin_diff_pp_v", 0.020)),
+            target_gain_vv=float(spec_in.get("target_gain_vv", 100.0)),
+            vcc_v=float(spec_in.get("vcc_v", 5.0)),
+            target_vref_v=float(spec_in.get("target_vref_v", 2.5)),
+            target_fc_hz=float(spec_in.get("target_fc_hz", 200.0)),
+            f_test_hz=float(spec_in.get("f_test_hz", 20.0)),
+            use_ref3025=bool(spec_in.get("use_ref3025", True)),
+            enable_lpf=bool(spec_in.get("enable_lpf", True)),
+            lpf_opamp=str(spec_in.get("lpf_opamp", "MCP6002")),
+        )
+        res = design_and_sim_ina_afe(ina_spec, work_dir=out_dir)
+        return {"topology": "ina_afe", **res}
+
+    if topo == "tia_afe":
+        tia_spec = TIASpec(
+            iin_max_a=float(spec_in.get("iin_max_a", 20e-6)),
+            target_rf_ohm=float(spec_in.get("target_rf_ohm", 100_000.0)),
+            c_pd_f=float(spec_in.get("c_pd_f", 20e-12)),
+            vcc_v=float(spec_in.get("vcc_v", 5.0)),
+            vbias_v=float(spec_in.get("vbias_v", 0.25)),
+            opamp=str(spec_in.get("opamp", "auto")),
+            f_test_hz=float(spec_in.get("f_test_hz", 1000.0)),
+            peaking_limit_db=float(spec_in.get("peaking_limit_db", 2.0)),
+        )
+        res = design_and_sim_tia_afe(tia_spec, work_dir=out_dir)
+        return {"topology": "tia_afe", **res}
+
+    if topo == "notch_50hz":
+        n_spec = Notch50HzSpec(
+            f_notch_hz=float(spec_in.get("f_notch_hz", 50.0)),
+            notch_q=float(spec_in.get("notch_q", 4.0)),
+            vcc_v=float(spec_in.get("vcc_v", 5.0)),
+            target_vbias_v=float(spec_in.get("target_vbias_v", 2.5)),
+            vin_pp_v=float(spec_in.get("vin_pp_v", 1.0)),
+            opamp=str(spec_in.get("opamp", "MCP6002")),
+            min_notch_depth_db=float(spec_in.get("min_notch_depth_db", 20.0)),
+        )
+        res = design_and_sim_notch_50hz(n_spec, work_dir=out_dir)
+        return {"topology": "notch_50hz", **res}
+
+    if topo != "standard_afe":
+        raise InvalidParamsError(
+            f"Unsupported topology {topo!r}; expected one of: standard_afe, ina_afe, tia_afe, notch_50hz."
+        )
+
+    vcc_v = float(spec_in.get("vcc_v", 5.0))
+    afe_spec = AFESpec(
+        vin_pp_v=float(spec_in.get("vin_pp_v", 0.084)),
+        f_sig_min_hz=float(spec_in.get("f_sig_min_hz", 10.0)),
+        f_sig_max_hz=float(spec_in.get("f_sig_max_hz", 500.0)),
+        target_gain_vv=float(spec_in.get("target_gain_vv", 50.0)),
+        target_fc_hz=float(spec_in.get("target_fc_hz", 1000.0)),
+        vcc_v=vcc_v,
+        target_vbias_v=float(spec_in.get("target_vbias_v", vcc_v / 2.0)),
+        f_test_hz=float(spec_in.get("f_test_hz", 100.0)),
+        opamp=str(spec_in.get("opamp", "LM358")),
+        r_load_ohm=float(spec_in.get("r_load_ohm", 100_000.0)),
+    )
+    max_iters = _opt_int(args, "max_iters", 5)
+    production_opt = _opt_bool(args, "production_opt", False)
+    use_memory = _opt_bool(args, "use_memory", False)
+    mem_path = Path(args["memory_path"]).resolve() if args.get("memory_path") else None
+
+    res = run_afe_loop(
+        initial_spec=afe_spec,
+        work_dir=out_dir / "work",
+        outputs_dir=out_dir / "outputs",
+        max_iters=max_iters,
+        production_opt=production_opt,
+        mc_runs=_opt_int(args, "mc_runs", 50),
+        use_memory=use_memory,
+        memory_path=mem_path,
+    )
+    rep = res["final_report"]
+    return {
+        "topology": "standard_afe",
+        "status": rep["status"],
+        "iterations": res["iterations"],
+        "final_opamp": res["final_params"]["opamp"]["part_name"],
+        "metrics": rep["metrics"],
+        "checks": rep["checks"],
+        "artifacts": {
+            "circuit_params_json": _rel_or_name(out_dir / "outputs" / "circuit_params.json"),
+            "sim_report_json": _rel_or_name(out_dir / "outputs" / "sim_report.json"),
+            "bode_plot_png": _rel_or_name(out_dir / "outputs" / "bode_plot.png"),
+            "transient_plot_png": _rel_or_name(out_dir / "outputs" / "transient_plot.png"),
+        },
+    }
+
+
+def _tool_run_red_team_audit(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.red_team_critic import run_red_team_audit
+
+    params = args.get("params")
+    if params is None:
+        p_path = args.get("params_path")
+        if p_path:
+            fp = Path(p_path).expanduser().resolve()
+            if not fp.exists():
+                raise InvalidParamsError(f"params_path does not exist: {p_path}")
+            params = json.loads(fp.read_text(encoding="utf-8"))
+        else:
+            default_p = PROJECT_ROOT / "outputs" / "circuit_params.json"
+            if not default_p.exists():
+                raise InvalidParamsError("Provide 'params' object or valid 'params_path'.")
+            params = json.loads(default_p.read_text(encoding="utf-8"))
+    if not isinstance(params, dict):
+        raise InvalidParamsError("Parameter 'params' must be a JSON object.")
+
+    mem_path = Path(args["memory_path"]).resolve() if args.get("memory_path") else (PROJECT_ROOT / "memory" / "lessons_learned.json")
+    out_rep = Path(args["out_report_path"]).resolve() if args.get("out_report_path") else None
+
+    return run_red_team_audit(
+        params,
+        sim_report=args.get("sim_report"),
+        cal_report=args.get("cal_report"),
+        sch_layout=args.get("sch_layout"),
+        pcb_layout_meta=args.get("pcb_layout_meta"),
+        passive_tolerances_pct=args.get("passive_tolerances_pct"),
+        require_high_precision=_opt_bool(args, "require_high_precision", True),
+        require_test_points=_opt_bool(args, "require_test_points", True),
+        record_to_memory=_opt_bool(args, "record_to_memory", False),
+        memory_path=mem_path,
+        out_report_path=out_rep,
+    )
+
+
+def _tool_audit_and_refactor_eprj3(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.audit_refactor import create_sample_eprj3_project, run_audit_and_refactor
+
+    mode = str(args.get("mode") or "offline").strip().lower()
+    if mode not in ("offline", "cli"):
+        raise InvalidParamsError("Parameter 'mode' must be 'offline' or 'cli'.")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "audit_refactor")
+    use_demo = _opt_bool(args, "use_demo_sample", False)
+    src_raw = args.get("source_eprj3")
+    if use_demo:
+        src_eprj3 = create_sample_eprj3_project(
+            out_dir / "demo_source",
+            project_name="mcp-demo-legacy-bad-afe",
+            opamp_key=str(args.get("demo_opamp") or "LM358"),
+            vcc_v=_opt_float(args, "vcc_v", 5.0),
+            filter_cap_dielectric="X7R",
+            resistor_5pct=True,
+            include_bad_u_question_tp=True,
+            include_all_valid_tps=False,
+        )
+    elif src_raw:
+        src_eprj3 = Path(str(src_raw)).expanduser().resolve()
+        if not src_eprj3.exists():
+            raise InvalidParamsError(f"source_eprj3 file not found: {src_raw}")
+    else:
+        raise InvalidParamsError("Provide 'source_eprj3' path or set 'use_demo_sample': true.")
+
+    # Isolate memory automatically unless caller specifies memory_path explicitly
+    mem_path = Path(args["memory_path"]).resolve() if args.get("memory_path") else (out_dir / "isolated_memory.json")
+    op_spec = args.get("operating_spec") or {
+        "vcc_v": _opt_float(args, "vcc_v", 5.0),
+        "vin_pp_v": 0.084,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0,
+        "target_vbias_v": 2.5,
+    }
+
+    rep = run_audit_and_refactor(
+        src_eprj3,
+        work_root=out_dir / "work",
+        mode=mode,
+        operating_spec=op_spec,
+        max_iters=_opt_int(args, "max_iters", 3),
+        mc_trials=_opt_int(args, "mc_trials", 30),
+        validate_format=_opt_bool(args, "validate_format", True),
+        memory_path=mem_path,
+        out_report_json=out_dir / "audit_refactor_report.json",
+        out_summary_md=out_dir / "audit_refactor_summary.md",
+        out_plot_png=out_dir / "audit_before_after.png",
+    )
+    after = rep["after_audit"]
+    return {
+        "mode": mode,
+        "source_immutable_verified": rep["source_immutable_verified"],
+        "final_status": rep["final_status"],
+        "iterations_used": rep["iterations_used"],
+        "before_defects": rep["before_audit"]["defect_count"],
+        "after_defects": after["defect_count"],
+        "before_opamp": rep["before_audit"]["extracted_summary"]["opamp"],
+        "after_opamp": after["extracted_summary"]["opamp"],
+        "after_test_points": after["extracted_summary"]["test_point_designators"],
+        "red_team_score": after["red_team"]["score_100"],
+        "visual_score": after["visual_audit"]["score_100"],
+        "format_validate_ok": after["format_validate"]["ok"],
+        "patches_applied_count": len(rep["patches_applied"]),
+        "memory_recorded_ids": rep["memory_recorded_ids"],
+        "artifacts": {
+            "report_json": _rel_or_name(out_dir / "audit_refactor_report.json"),
+            "summary_md": _rel_or_name(out_dir / "audit_refactor_summary.md"),
+            "before_after_png": _rel_or_name(out_dir / "audit_before_after.png"),
+        },
+    }
+
+
+def _tool_generate_firmware_calibration(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.debug_guide_gen import generate_debug_manual
+    from engine.firmware_cal_gen import DEFAULT_PARAMS_PATH, DEFAULT_SIM_REPORT_PATH, generate_calibration_bundle
+
+    params_p = Path(args["params_path"]).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
+    sim_p = Path(args["sim_report_path"]).expanduser().resolve() if args.get("sim_report_path") else DEFAULT_SIM_REPORT_PATH
+    if not params_p.exists():
+        raise InvalidParamsError(f"params_path not found: {params_p}")
+    if not sim_p.exists():
+        raise InvalidParamsError(f"sim_report_path not found: {sim_p}")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "fw_cal")
+    cal_rep = generate_calibration_bundle(
+        params_path=params_p,
+        sim_report_path=sim_p,
+        firmware_dir=out_dir / "firmware",
+        cal_report_path=out_dir / "calibration_report.json",
+    )
+    debug_md_path: Path | None = None
+    if _opt_bool(args, "generate_debug_manual", True):
+        debug_md_path = generate_debug_manual(
+            params_path=params_p,
+            sim_report_path=sim_p,
+            cal_report_path=out_dir / "calibration_report.json",
+            out_md_path=out_dir / "debug_manual.md",
+        )
+    ver = cal_rep["verification"]
+    ads = cal_rep["calibration_profile"]["ads1115"]
+    return {
+        "status": cal_rep["status"],
+        "ads1115_part": ads["lcsc_part_id"],
+        "ads1115_config_hex": ads["config_word_hex"],
+        "uncalibrated_max_err_pct": ver["uncalibrated_max_err_pct"],
+        "calibrated_max_err_pct": ver["calibrated_max_err_pct"],
+        "error_reduction_ratio": ver["error_reduction_ratio"],
+        "artifacts": {
+            "header_h": _rel_or_name(out_dir / "firmware" / "afe_cal_driver.h"),
+            "source_c": _rel_or_name(out_dir / "firmware" / "afe_cal_driver.c"),
+            "driver_py": _rel_or_name(out_dir / "firmware" / "afe_cal_driver.py"),
+            "calibration_report_json": _rel_or_name(out_dir / "calibration_report.json"),
+            "debug_manual_md": _rel_or_name(debug_md_path) if debug_md_path else None,
+        },
+    }
+
+
+def _tool_build_afe_in_jlceda(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.calc_afe import DEFAULT_PARTS_PATH, load_parts_catalog
+    from engine.eda_bridge import (
+        DEFAULT_PARAMS_PATH,
+        build_expected_topology,
+        plan_pcb_layout,
+        plan_zoned_layout,
+        run_eda_bridge,
+        validate_layout_geometry,
+        validate_pcb_layout_geometry,
+    )
+
+    params_p = Path(args["params_path"]).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
+    if not params_p.exists():
+        raise InvalidParamsError(f"params_path not found: {params_p}")
+
+    enable_tp = _opt_bool(args, "enable_test_points", True)
+    with_pcb = _opt_bool(args, "with_pcb", True)
+    # Safe default: dry_run=True performs full offline geometry/topology/TP validation without launching GUI desktop.
+    dry_run = _opt_bool(args, "dry_run", True)
+
+    if dry_run:
+        params = json.loads(params_p.read_text(encoding="utf-8"))
+        parts_cfg = load_parts_catalog(DEFAULT_PARTS_PATH)
+        sch_layout = plan_zoned_layout(params, parts_cfg, enable_test_points=enable_tp)
+        sch_issues = validate_layout_geometry(sch_layout)
+        topo = build_expected_topology(params, enable_test_points=enable_tp)
+        pcb_issues: list[str] = []
+        pcb_count = 0
+        if with_pcb:
+            pcb_layout = plan_pcb_layout(params, enable_test_points=enable_tp)
+            pcb_issues = validate_pcb_layout_geometry(pcb_layout)
+            pcb_count = len(pcb_layout.get("components") or [])
+        placements = sch_layout.get("placements") or []
+        tp_des = sorted(
+            c["designator"]
+            for c in placements
+            if str(c.get("designator", "")).startswith("TP_")
+        )
+        return {
+            "mode": "dry_run",
+            "opamp": params["opamp"]["part_name"],
+            "schematic_layout_valid": len(sch_issues) == 0,
+            "schematic_issues": sch_issues,
+            "pcb_layout_valid": len(pcb_issues) == 0,
+            "pcb_issues": pcb_issues,
+            "expected_component_count": len(placements),
+            "expected_pcb_component_count": pcb_count,
+            "expected_net_count": len(topo.expected_nets),
+            "expected_net_nodes": len(topo.directional_pins) + len(topo.symmetric_passives),
+            "tp_designators": tp_des,
+            "note": "dry_run=true validated deterministic schematic/PCB plans offline. Pass dry_run=false to drive live JLCEDA Pro CLI.",
+        }
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "jlceda_build")
+    rep = run_eda_bridge(
+        params_path=params_p,
+        preview_png_path=out_dir / "schematic_preview.png",
+        report_path=out_dir / "eda_bridge_report.json",
+        with_pcb=with_pcb,
+        case_name=str(args.get("case_name") or "mcp_afe_build"),
+        case_output_dir=out_dir,
+        enable_test_points=enable_tp,
+    )
+    pcb = rep.get("pcb") or {}
+    return {
+        "mode": "live_cli",
+        "overall_passed": rep.get("overall_passed"),
+        "project_eprj3": _rel_or_name(rep.get("project_eprj3_path")),
+        "erc_error_count": (rep.get("final_erc") or {}).get("error_count"),
+        "netlist_match": (rep.get("final_netlist_comparison") or {}).get("match"),
+        "pcb_drc_total_count": (pcb.get("final_drc") or {}).get("total_count") if pcb else None,
+        "report_json": _rel_or_name(out_dir / "eda_bridge_report.json"),
+    }
+
+
+# ============================================================================
+# Tool Registry (8 Cohesive MCP Tools)
+# ============================================================================
+
+TOOLS_REGISTRY: list[dict[str, Any]] = [
+    {
+        "name": "query_engineering_memory",
+        "description": "Query AFE-Pilot's long-term engineering pitfall memory (`memory/lessons_learned.json`) before designing to avoid known failure modes (e.g., LM358 single-supply rail clipping, X7R filter capacitors, illegal TP designators).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "vcc_v": {"type": "number", "description": "Single-supply rail voltage in Volts (default 5.0)."},
+                "target_gain_vv": {"type": "number", "description": "Target voltage gain V/V (default 50.0)."},
+                "vin_pp_v": {"type": "number", "description": "Input peak-to-peak amplitude in Volts (default 0.084)."},
+                "target_fc_hz": {"type": "number", "description": "Target -3dB cutoff frequency in Hz (default 1000.0)."},
+                "opamp": {"type": "string", "description": "Candidate op-amp key or 'auto' (default 'auto')."},
+                "list_all": {"type": "boolean", "description": "Return all lessons stored without filtering."},
+                "memory_path": {"type": "string", "description": "Optional isolated memory JSON path."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_query_engineering_memory,
+    },
+    {
+        "name": "parse_afe_spec",
+        "description": "Parse a natural-language analog front-end requirement (bridge sensor, photodiode TIA, biopotential 50Hz notch, general AFE) into structured specs, missing electrical boundaries, clarifying questions, and engineering defaults.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "requirement_text": {"type": "string", "description": "Natural-language AFE hardware requirement."},
+                "overrides": {"type": "object", "description": "Optional explicit parameter overrides."},
+            },
+            "required": ["requirement_text"],
+            "additionalProperties": False,
+        },
+        "handler": _tool_parse_afe_spec,
+    },
+    {
+        "name": "explore_pareto_candidates",
+        "description": "Run 3-branch parallel Pareto cost-vs-SNR-vs-yield exploration with real ngspice-47 & Monte Carlo evaluation, automatically filtering supply-rail violations (e.g., excluding NE5532 on 5V/3.3V).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "vcc_v": {"type": "number", "description": "Single-supply voltage V (default 5.0)."},
+                "target_gain_vv": {"type": "number", "description": "Target passband gain V/V (default 50.0)."},
+                "target_fc_hz": {"type": "number", "description": "Target cutoff frequency Hz (default 1000.0)."},
+                "vin_pp_v": {"type": "number", "description": "Input peak-to-peak amplitude V (default 0.06)."},
+                "target_vbias_v": {"type": "number", "description": "Virtual ground bias voltage V (default Vcc/2)."},
+                "mc_trials": {"type": "integer", "description": "Monte Carlo trials per branch, 5-200 (default 30)."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_explore_pareto_candidates,
+    },
+    {
+        "name": "simulate_and_heal_afe",
+        "description": "Synthesize E24/0805 parameters and run real ngspice-47 closed-loop simulation & self-healing for standard AFE or specialized topologies (`ina_afe`, `tia_afe`, `notch_50hz`).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topology": {
+                    "type": "string",
+                    "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz"],
+                    "description": "Target AFE topology (default 'standard_afe').",
+                },
+                "spec": {"type": "object", "description": "Topology-specific electrical spec parameters."},
+                "max_iters": {"type": "integer", "description": "Max self-heal iterations for standard_afe (default 5)."},
+                "production_opt": {"type": "boolean", "description": "Enable Monte Carlo selective 1% optimization."},
+                "mc_runs": {"type": "integer", "description": "Monte Carlo trial count when production_opt=true."},
+                "use_memory": {"type": "boolean", "description": "Pre-query memory_store before iteration 1."},
+                "memory_path": {"type": "string", "description": "Optional isolated memory JSON path."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_simulate_and_heal_afe,
+    },
+    {
+        "name": "run_red_team_audit",
+        "description": "Execute AFE-Pilot's red-team hardware critic to catch defects missed by native ERC/DRC: X7R filter caps, op-amp supply violations, non-R2R large-swing clipping risks, missing 1% precision parts, missing calibration, and bad/missing TP_* test points.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "params": {"type": "object", "description": "Circuit parameters object (circuit_params.json schema)."},
+                "params_path": {"type": "string", "description": "Path to circuit_params.json if 'params' omitted."},
+                "sim_report": {"type": "object", "description": "Optional ngspice sim_report object."},
+                "cal_report": {"type": "object", "description": "Optional calibration_report object."},
+                "sch_layout": {"type": "object", "description": "Optional schematic layout metadata."},
+                "pcb_layout_meta": {"type": "object", "description": "Optional PCB layout metadata."},
+                "passive_tolerances_pct": {"type": "object", "description": "Optional map of refdes -> tolerance %."},
+                "require_high_precision": {"type": "boolean", "description": "Enforce 1% critical passives & calibration."},
+                "require_test_points": {"type": "boolean", "description": "Enforce TP_GND/TP_VBIAS/TP_S1/TP_VOUT."},
+                "record_to_memory": {"type": "boolean", "description": "Persist captured lessons to memory_path (default false)."},
+                "memory_path": {"type": "string", "description": "Optional isolated memory JSON path."},
+                "out_report_path": {"type": "string", "description": "Optional JSON output path."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_run_red_team_audit,
+    },
+    {
+        "name": "audit_and_refactor_eprj3",
+        "description": "Perform read-only SHA-256 isolated reverse audit (SPICE + Red-Team + Visual + lceda-pro format validate) and memory-guided incremental auto-refactor on a legacy `.eprj3` project.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source_eprj3": {"type": "string", "description": "Path to existing `.eprj3` file (never mutated)."},
+                "use_demo_sample": {"type": "boolean", "description": "Auto-generate an isolated multi-defect `.eprj3` sample."},
+                "demo_opamp": {"type": "string", "description": "Op-amp injected in demo sample (default 'LM358')."},
+                "vcc_v": {"type": "number", "description": "Operating rail voltage in Volts (default 5.0)."},
+                "mode": {"type": "string", "enum": ["offline", "cli"], "description": "Refactor mode (default 'offline')."},
+                "operating_spec": {"type": "object", "description": "Optional operating condition override."},
+                "mc_trials": {"type": "integer", "description": "Monte Carlo trials per audit pass (default 30)."},
+                "max_iters": {"type": "integer", "description": "Max incremental refactor iterations (default 3)."},
+                "validate_format": {"type": "boolean", "description": "Run `lceda-pro format validate --lenient true` (default true)."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory."},
+                "memory_path": {"type": "string", "description": "Optional isolated memory JSON path."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_audit_and_refactor_eprj3,
+    },
+    {
+        "name": "generate_firmware_calibration",
+        "description": "Generate ADS1115 joint hardware-software calibration drivers (C99 `.h`/`.c` + Python) achieving <0.05% error and an automated bench power-up debug manual with TP_* targets.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "params_path": {"type": "string", "description": "Path to verified circuit_params.json."},
+                "sim_report_path": {"type": "string", "description": "Path to verified sim_report.json."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory."},
+                "generate_debug_manual": {"type": "boolean", "description": "Also generate debug_manual.md (default true)."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_generate_firmware_calibration,
+    },
+    {
+        "name": "build_afe_in_jlceda",
+        "description": "Plan and optionally execute JLCEDA Pro CLI schematic/PCB generation, ERC/netlist/DRC verification, and manufacturing export. Defaults to safe `dry_run=true` offline layout/TP validation to avoid accidental long desktop sessions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "params_path": {"type": "string", "description": "Path to verified circuit_params.json."},
+                "enable_test_points": {"type": "boolean", "description": "Include TP_GND/TP_VBIAS/TP_S1/TP_VOUT (default true)."},
+                "with_pcb": {"type": "boolean", "description": "Include 50x40mm PCB layout & DRC/Gerber delivery (default true)."},
+                "dry_run": {"type": "boolean", "description": "If true (default), validate geometry/topology offline without launching JLCEDA desktop."},
+                "case_name": {"type": "string", "description": "Case folder name when dry_run=false."},
+                "output_dir": {"type": "string", "description": "Optional output directory when dry_run=false."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_build_afe_in_jlceda,
+    },
+]
+
+_TOOL_HANDLERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
+    t["name"]: t["handler"] for t in TOOLS_REGISTRY
+}
+
+
+def list_tool_descriptors() -> list[dict[str, Any]]:
+    return [
+        {
+            "name": t["name"],
+            "description": t["description"],
+            "inputSchema": t["inputSchema"],
+        }
+        for t in TOOLS_REGISTRY
+    ]
+
+
+# ============================================================================
+# JSON-RPC 2.0 Dispatcher & Dual-Frame stdio Transport
+# ============================================================================
+
+
+def _jsonrpc_result(req_id: Any, result: dict[str, Any]) -> dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+
+def _jsonrpc_error(req_id: Any, code: int, message: str, data: Any = None) -> dict[str, Any]:
+    err: dict[str, Any] = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    return {"jsonrpc": "2.0", "id": req_id, "error": err}
+
+
+def handle_jsonrpc_message(msg: Any) -> dict[str, Any] | None:
+    """Process one parsed JSON-RPC 2.0 request/notification; return response dict or None for notifications."""
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0":
+        return _jsonrpc_error(None, ERR_INVALID_REQUEST, "Invalid Request: expected JSON-RPC 2.0 object.")
+
+    method = msg.get("method")
+    req_id = msg.get("id")
+    is_notification = "id" not in msg
+    params = msg.get("params") if msg.get("params") is not None else {}
+
+    if not isinstance(method, str) or not method:
+        return _jsonrpc_error(req_id, ERR_INVALID_REQUEST, "Invalid Request: missing 'method' string.")
+
+    # Notifications (no id) must not emit responses
+    if method in ("notifications/initialized", "notifications/cancelled"):
+        return None
+    if is_notification and method.startswith("notifications/"):
+        return None
+
+    if method == "initialize":
+        client_ver = params.get("protocolVersion") if isinstance(params, dict) else None
+        proto_ver = str(client_ver) if isinstance(client_ver, str) and client_ver else SUPPORTED_PROTOCOL_VERSION
+        return _jsonrpc_result(
+            req_id,
+            {
+                "protocolVersion": proto_ver,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+                "instructions": (
+                    "Follow SKILL.md & AGENTS.md: query_engineering_memory first, validate specs, "
+                    "obey INA333 pin_map decoupling, NE5532 Vcc>=10V & .2/.3 sub-part names, "
+                    "TP_SMD_5015 forced TP_* designators, and read-only SHA-256 .eprj3 isolation."
+                ),
+            },
+        )
+
+    if method == "ping":
+        return _jsonrpc_result(req_id, {})
+
+    if method == "tools/list":
+        return _jsonrpc_result(req_id, {"tools": list_tool_descriptors()})
+
+    if method == "tools/call":
+        if not isinstance(params, dict):
+            return _jsonrpc_error(req_id, ERR_INVALID_PARAMS, "tools/call requires a JSON object 'params'.")
+        tool_name = params.get("name")
+        tool_args = params.get("arguments")
+        if tool_args is None:
+            tool_args = {}
+        if not isinstance(tool_name, str) or tool_name not in _TOOL_HANDLERS:
+            return _jsonrpc_error(
+                req_id,
+                ERR_INVALID_PARAMS,
+                f"Unknown tool: {tool_name!r}. Call tools/list to inspect available tools.",
+            )
+        if not isinstance(tool_args, dict):
+            return _jsonrpc_error(req_id, ERR_INVALID_PARAMS, "Tool 'arguments' must be a JSON object.")
+
+        handler = _TOOL_HANDLERS[tool_name]
+        try:
+            # Redirect engine print() output to stderr so stdout remains 100% pure JSON-RPC
+            with contextlib.redirect_stdout(sys.stderr):
+                payload = handler(tool_args)
+            return _jsonrpc_result(
+                req_id,
+                {
+                    "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}],
+                    "structuredContent": payload,
+                    "isError": False,
+                },
+            )
+        except InvalidParamsError as exc:
+            return _jsonrpc_error(req_id, ERR_INVALID_PARAMS, str(exc))
+        except Exception as exc:
+            tb_tail = traceback.format_exc(limit=5)
+            sys.stderr.write(f"[AFE-MCP ERROR] tool={tool_name}: {exc}\n{tb_tail}\n")
+            sys.stderr.flush()
+            return _jsonrpc_error(
+                req_id,
+                ERR_INTERNAL,
+                f"Tool '{tool_name}' execution failed: {exc}",
+                data={"exception_type": type(exc).__name__},
+            )
+
+    if is_notification:
+        return None
+    return _jsonrpc_error(req_id, ERR_METHOD_NOT_FOUND, f"Method not found: {method!r}")
+
+
+def _read_stdio_message(stream: Any) -> tuple[bytes | None, str]:
+    """Read one JSON-RPC message from binary stdin; auto-detect NDJSON vs Content-Length framing."""
+    while True:
+        raw_line = stream.readline()
+        if not raw_line:
+            return None, "ndjson"
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+
+        # Standard MCP NDJSON: line starts with JSON object/array
+        if stripped.startswith(b"{") or stripped.startswith(b"["):
+            return stripped, "ndjson"
+
+        # LSP / Content-Length header framing
+        if raw_line.lower().startswith(b"content-length:"):
+            try:
+                content_len = int(raw_line.split(b":", 1)[1].strip())
+            except ValueError:
+                return raw_line, "ndjson"
+            # Consume remaining header lines until blank line
+            while True:
+                hdr = stream.readline()
+                if not hdr or hdr in (b"\r\n", b"\n"):
+                    break
+            body = stream.read(content_len)
+            return body, "content-length"
+
+        # Fallback: return raw line so parser produces clean -32700 Parse Error
+        return stripped, "ndjson"
+
+
+def _write_stdio_message(stream: Any, payload: dict[str, Any], framing: str) -> None:
+    encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if framing == "content-length":
+        header = f"Content-Length: {len(encoded)}\r\n\r\n".encode("ascii")
+        stream.write(header + encoded)
+    else:
+        stream.write(encoded + b"\n")
+    stream.flush()
+
+
+def serve_stdio() -> int:
+    """Run blocking MCP JSON-RPC 2.0 server loop over binary stdin/stdout."""
+    in_buf = sys.stdin.buffer
+    out_buf = sys.stdout.buffer
+
+    while True:
+        raw_bytes, framing = _read_stdio_message(in_buf)
+        if raw_bytes is None:
+            break
+        try:
+            msg = json.loads(raw_bytes.decode("utf-8"))
+        except Exception as exc:
+            _write_stdio_message(out_buf, _jsonrpc_error(None, ERR_PARSE, f"Parse error: {exc}"), framing)
+            continue
+
+        resp = handle_jsonrpc_message(msg)
+        if resp is not None:
+            _write_stdio_message(out_buf, resp, framing)
+    return 0
+
+
+def main() -> int:
+    if "--list-tools" in sys.argv:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        print(json.dumps(list_tool_descriptors(), ensure_ascii=False, indent=2))
+        return 0
+    return serve_stdio()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
