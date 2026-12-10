@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at_utc": "2026-12-10T05:01:45.469551+00:00",
+  "status": "PASS",
+  "calibration_profile": {
+    "opamp": "MCP6002",
+    "target_gain_vv": 50.0,
+    "measured_gain_vv": 49.439606,
+    "raw_hardware_gain_err_pct": -1.1208,
+    "gain_correction_factor": 1.0113349204279662,
+    "target_vbias_v": 2.5,
+    "measured_vbias_v": 2.5,
+    "dc_offset_err_v": 0.0,
+    "ads1115": {
+      "i2c_addr_7bit": 72,
+      "mux_single_ended_ain0": 4,
+      "pga_name": "PGA_6P144V",
+      "pga_bits": 0,
+      "fsr_v": 6.144,
+      "lsb_v": 0.0001875,
+      "lsb_uv": 187.5,
+      "data_rate_sps": 860,
+      "config_word_hex": "0xC0E3",
+      "config_word_int": 49379,
+      "lcsc_part_id": "C37593",
+      "footprint_name": "MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL"
+    }
+  },
+  "verification": {
+    "pass_threshold_pct": 0.05,
+    "raw_hardware_gain_err_abs_pct": 1.1208,
+    "uncalibrated_max_err_pct": 1.131,
+    "uncalibrated_avg_err_pct": 1.1207,
+    "calibrated_max_err_pct": 0.01028,
+    "calibrated_avg_err_pct": 0.00471,
+    "error_reduction_ratio": 110.0,
+    "spice_transient_uncal_pp_err_pct": 0.3957,
+    "spice_transient_cal_pp_err_pct": 0.7333,
+    "points": [
+      {
+        "vin_true_mv": -37.8,
+        "vout_hw_v": 0.631183,
+        "ads1115_code": 3366,
+        "vin_uncal_mv": -37.3775,
+        "vin_cal_mv": -37.8012,
+        "uncal_err_pct": 1.1177,
+        "cal_err_pct": 0.0031
+      },
+      {
+        "vin_true_mv": -21.0,
+        "vout_hw_v": 1.461768,
+        "ads1115_code": 7796,
+        "vin_uncal_mv": -20.765,
+        "vin_cal_mv": -21.0004,
+        "uncal_err_pct": 1.119,
+        "cal_err_pct": 0.00176
+      },
+      {
+        "vin_true_mv": -10.5,
+        "vout_hw_v": 1.980884,
+        "ads1115_code": 10565,
+        "vin_uncal_mv": -10.3812,
+        "vin_cal_mv": -10.4989,
+        "uncal_err_pct": 1.131,
+        "cal_err_pct": 0.01028
+      },
+      {
+        "vin_true_mv": 10.5,
+        "vout_hw_v": 3.019116,
+        "ads1115_code": 16102,
+        "vin_uncal_mv": 10.3825,
+        "vin_cal_mv": 10.5002,
+        "uncal_err_pct": 1.119,
+        "cal_err_pct": 0.00176
+      },
+      {
+        "vin_true_mv": 21.0,
+        "vout_hw_v": 3.538232,
+        "ads1115_code": 18871,
+        "vin_uncal_mv": 20.7662,
+        "vin_cal_mv": 21.0016,
+        "uncal_err_pct": 1.1131,
+        "cal_err_pct": 0.00778
+      },
+      {
+        "vin_true_mv": 37.8,
+        "vout_hw_v": 4.368817,
+        "ads1115_code": 23300,
+        "vin_uncal_mv": 37.375,
+        "vin_cal_mv": 37.7986,
+        "uncal_err_pct": 1.1243,
+        "cal_err_pct": 0.00359
+      }
+    ]
+  },
+  "artifacts": {
+    "header_h": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/firmware/afe_cal_driver.h",
+    "source_c": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/firmware/afe_cal_driver.c",
+    "driver_py": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/firmware/afe_cal_driver.py",
+    "report_json": "C:/Users/93528/.gemini/antigravity/scratch/jlceda-ai-warmup/outputs/calibration_report.json"
+  }
+}

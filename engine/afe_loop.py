@@ -140,6 +140,8 @@ def run_afe_loop(
     production_opt: bool = False,
     mc_runs: int = 100,
     mc_target_yield_pct: float = 95.0,
+    use_memory: bool = False,
+    memory_path: Path | None = None,
 ) -> dict[str, Any]:
     """Run up to max_iters closed-loop design -> SPICE sim -> verify -> self-heal cycles."""
     initial_spec.validate()
@@ -148,6 +150,21 @@ def run_afe_loop(
     outputs_dir.mkdir(parents=True, exist_ok=True)
 
     design_spec = initial_spec
+    mem_pre_matched: list[str] = []
+    mem_recorded: list[str] = []
+    if use_memory:
+        from engine.memory_store import DEFAULT_MEMORY_PATH, query_lessons
+
+        resolved_mem_path = memory_path if memory_path is not None else DEFAULT_MEMORY_PATH
+        q = query_lessons(design_spec, store_path=resolved_mem_path)
+        mem_pre_matched = list(q["matched_lesson_ids"])
+        rec_op = (q.get("recommended_overrides") or {}).get("opamp")
+        if rec_op and rec_op != design_spec.opamp:
+            print(
+                f"[MEMORY] Matched lessons {mem_pre_matched}: skipping {design_spec.opamp} -> pre-selecting {rec_op}",
+                flush=True,
+            )
+            design_spec = replace(design_spec, opamp=rec_op)
     eval_target: dict[str, Any] = {
         **asdict(initial_spec),
         "f_test_hz": initial_spec.f_test_hz if initial_spec.f_test_hz is not None else initial_spec.f_sig_min_hz,
@@ -276,6 +293,39 @@ def run_afe_loop(
         published["mc_yield_hist.png"] = str(mc_hist_path.resolve())
         published["mc_cost_yield_report.json"] = str(mc_rep_path.resolve())
 
+    # Record newly discovered self-healing lessons into long-term memory store (opt-in)
+    if use_memory and final_report and final_report["status"] == "PASS" and len(history) > 1:
+        from engine.memory_store import DEFAULT_MEMORY_PATH, record_lesson
+
+        resolved_mem_path = memory_path if memory_path is not None else DEFAULT_MEMORY_PATH
+        first_fail = history[0]
+        failed_op = str(first_fail.get("opamp") or "")
+        healed_op = str(final_report["opamp"])
+        fail_codes = set(first_fail.get("failure_codes") or [])
+        if failed_op and healed_op != failed_op and (
+            fail_codes & {"CLIPPING_HIGH_RAIL", "CLIPPING_LOW_RAIL", "THD_EXCESSIVE", "VOUT_PP_COMPRESSED"}
+        ):
+            vcc_v = float(initial_spec.vcc_v)
+            ratio = round((initial_spec.vin_pp_v * initial_spec.target_gain_vv) / vcc_v, 3)
+            lid = f"spice_self_heal_avoid_{failed_op.lower()}_single_supply_large_swing"
+            rec = record_lesson(
+                lesson_id=lid,
+                source="spice_self_heal",
+                symptom_code=",".join(sorted(fail_codes)),
+                trigger_conditions={
+                    "vcc_range_v": [1.8, 6.0],
+                    "min_vout_pp_ratio": max(0.50, round(ratio - 0.15, 2)),
+                    "opamp_if_selected": [failed_op, "auto"],
+                },
+                root_cause=(
+                    f"{failed_op} clipped on {vcc_v:g}V single supply at expected swing "
+                    f"{initial_spec.vin_pp_v*initial_spec.target_gain_vv:.2f}Vpp; healed by switching to {healed_op}."
+                ),
+                avoidance_action={"avoid_opamps": [failed_op], "prefer_opamp": healed_op},
+                store_path=resolved_mem_path,
+            )
+            mem_recorded.append(rec["lesson_id"])
+
     summary = {
         "final_status": final_report["status"] if final_report else "FAIL",
         "total_iterations": len(history),
@@ -284,6 +334,11 @@ def run_afe_loop(
         "final_opamp": final_report["opamp"] if final_report else None,
         "published_outputs": published,
         "production_opt": production_opt_report,
+        "memory_trace": {
+            "enabled": use_memory,
+            "pre_matched_lesson_ids": mem_pre_matched,
+            "recorded_lesson_ids": mem_recorded,
+        },
         "history": history,
     }
     history_path = outputs_dir / "loop_history.json"

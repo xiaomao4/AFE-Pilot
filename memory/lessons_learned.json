@@ -1,0 +1,47 @@
+{
+  "schema_version": "2.0.0",
+  "updated_at_utc": "2026-12-10T05:01:49.480378+00:00",
+  "lessons": [
+    {
+      "lesson_id": "red_team_filter_cap_must_be_c0g",
+      "source": "red_team_critic",
+      "symptom_code": "FILTER_CAP_DIELECTRIC_X7R",
+      "trigger_conditions": {
+        "topology": "single_supply_vbias_noninv_sallen_key_butterworth_2nd"
+      },
+      "root_cause": "Active Sallen-Key filter capacitor C_SK1 (10nF) uses Class-II dielectric 'X7R' instead of Class-I C0G/NP0; DC bias & thermal drift will shift fc and Q.",
+      "avoidance_action": {
+        "enforce_filter_dielectric": "C0G"
+      },
+      "hit_count": 2,
+      "created_at_utc": "2026-12-10T02:23:23.929413+00:00",
+      "last_seen_utc": "2026-12-10T05:01:45.475554+00:00"
+    },
+    {
+      "lesson_id": "spice_self_heal_avoid_lm358_single_supply_large_swing",
+      "source": "spice_self_heal",
+      "symptom_code": "CLIPPING_HIGH_RAIL,THD_EXCESSIVE",
+      "trigger_conditions": {
+        "vcc_range_v": [
+          1.8,
+          6.0
+        ],
+        "min_vout_pp_ratio": 0.65,
+        "opamp_if_selected": [
+          "LM358",
+          "auto"
+        ]
+      },
+      "root_cause": "LM358 clips near Vcc-1.5V (~3.5V on 5V rail) under large single-supply swings; MCP6002 resolves clipping.",
+      "avoidance_action": {
+        "avoid_opamps": [
+          "LM358"
+        ],
+        "prefer_opamp": "MCP6002"
+      },
+      "hit_count": 2,
+      "created_at_utc": "2026-12-10T02:23:28.203085+00:00",
+      "last_seen_utc": "2026-12-10T05:01:49.479847+00:00"
+    }
+  ]
+}

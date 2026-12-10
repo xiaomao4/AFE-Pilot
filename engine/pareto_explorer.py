@@ -430,43 +430,65 @@ def plot_pareto_frontier(
         ax1.scatter([cost], [snr], s=sz, c=c, marker=marker, edgecolors="#0F172A", linewidths=1.0, zorder=4, label=f"{short_name} [{tag}]")
         ax2.scatter([cost], [yld], s=sz, c=c, marker=marker, edgecolors="#0F172A", linewidths=1.0, zorder=4)
 
-        dx = -0.18 * max_cost if cost > 0.7 * max_cost else 0.03 * max_cost
-        ha = "right" if cost > 0.7 * max_cost else "left"
         lbl1 = f"{b['opamp']}\n¥{cost:.2f} | {snr:.1f} dB\n[{tag}]"
         if b["clipping_detected"]:
             lbl1 += f"\n(CLIPPED, THD={b['metrics']['thd_pct']:.1f}%)"
+
+        # Quadrant-separated offsets on ax1 so LM358 (red), MCP6002 (green), and OPA2376 (blue) never overlap
+        if status == "ELIMINATED":
+            tx1, ty1, ha1, va1 = cost + 0.08 * max_cost, snr - 3.6, "left", "top"
+        elif is_winner:
+            tx1, ty1, ha1, va1 = cost + 0.14 * max_cost, snr + 3.0, "left", "bottom"
+        elif cost > 0.65 * max_cost:
+            tx1, ty1, ha1, va1 = cost - 0.14 * max_cost, snr - 1.2, "right", "center"
+        else:
+            tx1, ty1, ha1, va1 = cost + 0.08 * max_cost, snr + 2.2, "left", "bottom"
+
         ax1.annotate(
             lbl1,
             xy=(cost, snr),
-            xytext=(cost + dx, snr + (1.2 if not is_winner else -2.2)),
+            xytext=(tx1, ty1),
             fontsize=8.5,
             fontweight="bold" if is_winner else "normal",
             color=c,
-            ha=ha,
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFFFF", edgecolor=c, alpha=0.92),
-            arrowprops=dict(arrowstyle="->", color=c, lw=1.0),
+            ha=ha1,
+            va=va1,
+            bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFFFFF", edgecolor=c, alpha=0.94),
+            arrowprops=dict(arrowstyle="->", color=c, lw=1.1, connectionstyle="arc3,rad=0.08"),
+            zorder=6,
         )
 
         lbl2 = f"{b['opamp']}\n¥{cost:.2f} | {yld:.0f}%\n[{tag}]"
+        if status == "ELIMINATED":
+            tx2, ty2, ha2, va2 = cost + 0.10 * max_cost, max(18.0, yld - 12.0), "left", "top"
+        elif is_winner:
+            tx2, ty2, ha2, va2 = cost + 0.14 * max_cost, max(52.0, yld - 20.0), "left", "top"
+        elif cost > 0.65 * max_cost:
+            tx2, ty2, ha2, va2 = cost - 0.14 * max_cost, max(58.0, yld - 18.0), "right", "top"
+        else:
+            tx2, ty2, ha2, va2 = cost + 0.08 * max_cost, max(20.0, yld - 14.0), "left", "top"
+
         ax2.annotate(
             lbl2,
             xy=(cost, yld),
-            xytext=(cost + dx, max(12.0, yld - (14.0 if yld > 82 else -10.0))),
+            xytext=(tx2, ty2),
             fontsize=8.5,
             fontweight="bold" if is_winner else "normal",
             color=c,
-            ha=ha,
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFFFF", edgecolor=c, alpha=0.92),
-            arrowprops=dict(arrowstyle="->", color=c, lw=1.0),
+            ha=ha2,
+            va=va2,
+            bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFFFFF", edgecolor=c, alpha=0.94),
+            arrowprops=dict(arrowstyle="->", color=c, lw=1.1, connectionstyle="arc3,rad=0.06"),
+            zorder=6,
         )
 
     ax1.set_title("BOM Cost vs. Passband SNR (Real ngspice .noise)", fontsize=11.5, fontweight="bold", pad=10)
     ax1.set_xlabel("Total Board BOM Cost (CNY)", fontsize=10)
     ax1.set_ylabel("Passband SNR (dB)", fontsize=10)
-    ax1.set_xlim(0, max_cost * 1.22)
+    ax1.set_xlim(-0.5, max_cost * 1.24)
     snr_vals = [b["metrics"]["snr_db"] for b in branches]
-    ax1.set_ylim(min(snr_vals) - 8, max(snr_vals) + 8)
-    ax1.legend(loc="lower right", fontsize=8, framealpha=0.9)
+    ax1.set_ylim(min(snr_vals) - 10.5, max(snr_vals) + 9.5)
+    ax1.legend(loc="lower right", fontsize=8, framealpha=0.92)
 
     ax2.axhline(95.0, color="#F59E0B", linestyle=":", linewidth=1.8, label="95% Mass-Prod Target")
     ax2.set_title(

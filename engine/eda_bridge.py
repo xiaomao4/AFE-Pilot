@@ -107,7 +107,11 @@ class ExpectedTopology:
     expected_nets: set[str]
 
 
-def build_expected_topology(params: dict[str, Any]) -> ExpectedTopology:
+def build_expected_topology(
+    params: dict[str, Any],
+    *,
+    enable_test_points: bool = False,
+) -> ExpectedTopology:
     """Derive exact 1-to-1 electrical topology matching engine/netlist_gen.py + hardware I/O & decoupling."""
     s1 = params["stages"]["stage1_noninv_amp"]
 
@@ -128,6 +132,16 @@ def build_expected_topology(params: dict[str, Any]) -> ExpectedTopology:
         "J_IN": {"1": "VIN", "2": "GND"},
         "J_OUT": {"1": "VOUT", "2": "GND"},
     }
+    if enable_test_points:
+        # Mandatory TP_* designators (overrides TP_SMD_5015 default 'U?' prefix)
+        directional.update(
+            {
+                "TP_VBIAS": {"1": "VBIAS"},
+                "TP_S1": {"1": "S1_OUT"},
+                "TP_VOUT": {"1": "VOUT"},
+                "TP_GND": {"1": "GND"},
+            }
+        )
 
     symmetric: dict[str, tuple[str, str]] = {
         # Zone 1: Power decoupling
@@ -188,6 +202,8 @@ def _passive_override_props(target_value: str, template_default_value: str) -> d
 def plan_zoned_layout(
     params: dict[str, Any],
     parts_cfg: dict[str, Any],
+    *,
+    enable_test_points: bool = False,
 ) -> dict[str, Any]:
     """Compute non-overlapping 5-zone left-to-right signal-flow layout inside A4 sheet bounds."""
     wl = parts_cfg["jlc_whitelist"]
@@ -342,6 +358,33 @@ def plan_zoned_layout(
             ]
         )
 
+    if enable_test_points:
+        tp_wl = wl["mixed_signal_and_test"]["TP_SMD_5015"]
+        tp_defs = [
+            ("TP_GND", "zone1_power", "TP_GND", 215, 340),
+            ("TP_VBIAS", "zone2_vbias", "TP_VBIAS", 390, 340),
+            ("TP_S1", "zone3_stage1", "TP_S1", 685, 340),
+            ("TP_VOUT", "zone5_output", "TP_VOUT", 1095, 340),
+        ]
+        for tp_des, tp_zone, tp_val, tx, ty in tp_defs:
+            if not tp_des.startswith("TP_") or re.match(r"^U\d*\??$", tp_des, re.I):
+                raise ValueError(f"Test point designator must use TP_* prefix (got {tp_des!r})")
+            placements.append(
+                ComponentPlacementSpec(
+                    designator=tp_des,
+                    zone=tp_zone,
+                    library_uuid=tp_wl["library_uuid"],
+                    device_name=tp_wl["device_name"],
+                    lcsc_part_id=tp_wl["lcsc_part_id"],
+                    x=tx,
+                    y=ty,
+                    rotation=0,
+                    properties={"Value": tp_val},
+                    active_pin_numbers=["1"],
+                    role="test_point_smd",
+                )
+            )
+
     annotations = [
         {"text": "ZONE 1: POWER & INPUT", "x": 95, "y": 720},
         {"text": f"ZONE 2: VBIAS ({bias['vbias_actual_v']:g}V)", "x": 295, "y": 720},
@@ -363,6 +406,7 @@ def plan_zoned_layout(
         "opamp_key": opamp_key,
         "opamp_pin_map": op_wl["pin_map"],
         "has_stage1_rg_cg": s1.get("rg_ohm") is not None and s1.get("c_g_f") is not None,
+        "enable_test_points": enable_test_points,
         "placements": [p.__dict__ for p in placements],
         "annotations": annotations,
     }
@@ -1210,6 +1254,7 @@ def plan_pcb_layout(
     *,
     board_w_mm: float = DEFAULT_BOARD_W_MM,
     board_h_mm: float = DEFAULT_BOARD_H_MM,
+    enable_test_points: bool = False,
 ) -> dict[str, Any]:
     """Compute structured left->center->right PCB placement inside board_w_mm x board_h_mm.
 
@@ -1250,6 +1295,16 @@ def plan_pcb_layout(
             [
                 ("R_G", "center_stage1", 20.5, 9.0, 0),
                 ("C_G", "center_stage1", 27.0, 8.0, 0),
+            ]
+        )
+    if enable_test_points:
+        # Perimeter probe-friendly SMD test points (>=4.5mm board edge, >=6.5mm spacing)
+        raw_specs.extend(
+            [
+                ("TP_GND", "test_points", 12.5, 4.5, 0),
+                ("TP_VBIAS", "test_points", 20.5, 35.5, 0),
+                ("TP_S1", "test_points", 27.0, 35.5, 0),
+                ("TP_VOUT", "test_points", 45.5, 30.0, 0),
             ]
         )
 
@@ -1922,24 +1977,30 @@ def run_eda_bridge(
     board_w_mm: float = DEFAULT_BOARD_W_MM,
     board_h_mm: float = DEFAULT_BOARD_H_MM,
     max_pcb_repair_iters: int = 5,
+    enable_test_points: bool = False,
 ) -> dict[str, Any]:
     """Execute full Schematic + (optional) PCB generation, ERC/DRC/Netlist gates, auto-repair & deliverables export."""
     params = json.loads(params_path.read_text(encoding="utf-8"))
     parts_cfg = json.loads(parts_path.read_text(encoding="utf-8"))
 
-    layout = plan_zoned_layout(params, parts_cfg)
+    layout = plan_zoned_layout(params, parts_cfg, enable_test_points=enable_test_points)
     geom_errors = validate_layout_geometry(layout)
     if geom_errors:
         raise ValueError(f"Static schematic layout geometry check failed: {geom_errors}")
 
     pcb_layout: Optional[dict[str, Any]] = None
     if with_pcb:
-        pcb_layout = plan_pcb_layout(params, board_w_mm=board_w_mm, board_h_mm=board_h_mm)
+        pcb_layout = plan_pcb_layout(
+            params,
+            board_w_mm=board_w_mm,
+            board_h_mm=board_h_mm,
+            enable_test_points=enable_test_points,
+        )
         pcb_geom_errors = validate_pcb_layout_geometry(pcb_layout)
         if pcb_geom_errors:
             raise ValueError(f"Static PCB layout geometry check failed: {pcb_geom_errors}")
 
-    expected_topo = build_expected_topology(params)
+    expected_topo = build_expected_topology(params, enable_test_points=enable_test_points)
     exe = resolve_cli_executable()
     doc_before = doctor(executable=exe)
     mode = mode_query(executable=exe)
