@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFE-Pilot v2.0 工程交付可视化看板</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #162033;
+      --border: #26344b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --pass: #10b981;
+      --pass-bg: rgba(16, 185, 129, 0.16);
+      --fail: #ef4444;
+      --fail-bg: rgba(239, 68, 68, 0.16);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --info: #60a5fa;
+      --info-bg: rgba(96, 165, 250, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 24px 20px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px;
+    }
+    .brand-tag {
+      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--accent); background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+    h2 { margin: 0 0 12px; font-size: 18px; color: #f8fafc; }
+    h3 { margin: 18px 0 10px; font-size: 15px; color: var(--accent); }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .meta-right { text-align: right; font-size: 12.5px; color: var(--muted); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .kpi {
+      background: linear-gradient(160deg, var(--card), #121a2b);
+      border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin: 6px 0 4px; color: #f8fafc; }
+    .kpi-val.green { color: #34d399; }
+    .kpi-val.blue { color: #38bdf8; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--accent); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16); color: #fff; border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; margin-bottom: 18px;
+    }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; background: rgba(15, 23, 42, 0.55); }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 1px 6px; border-radius: 5px; font-size: 12.5px; color: #bae6fd;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .badge-pass { background: var(--pass-bg); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-fail { background: var(--fail-bg); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-warn { background: var(--warn-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-info { background: var(--info-bg); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.4); }
+    .badge-neutral { background: rgba(148, 163, 184, 0.15); color: var(--text); }
+    .muted { color: var(--muted); }
+    .small { font-size: 12.5px; }
+    .img-card {
+      margin: 0; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; overflow: hidden;
+    }
+    .img-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13.5px; }
+    .zoom-hint { font-size: 11.5px; color: var(--accent); }
+    .img-card img {
+      width: 100%; height: auto; border-radius: 6px; display: block;
+      background: #fff; cursor: zoom-in; transition: transform 0.15s ease;
+    }
+    .img-card img:hover { transform: scale(1.006); }
+    .img-card figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+    .lesson-card {
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
+      border-radius: 10px; padding: 13px 15px;
+    }
+    .lesson-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .patch-list { margin: 8px 0 0; padding-left: 20px; font-size: 13px; }
+    .patch-list li { margin-bottom: 5px; }
+    .callout {
+      background: rgba(16, 185, 129, 0.08); border-left: 3px solid var(--pass);
+      padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13.5px;
+    }
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.9);
+      z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 94vw; max-height: 84vh; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+    .lightbox-cap { color: #e2e8f0; margin-top: 12px; font-size: 14px; }
+    footer {
+      margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 12.5px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand-tag">#嘉立创EDA AI生态热身赛 · AFE-Pilot v2.0</div>
+        <h1>AFE-Pilot v2.0 模拟前端多闭环工程交付看板</h1>
+        <p class="subtitle">确定性算参 × ngspice-47 物理仿真自愈 × 帕累托寻优 × 嘉立创 EDA CLI 成板/视觉审板 × 存量 .eprj3 反向重构</p>
+      </div>
+      <div class="meta-right">
+        <div>分支：<code>dev/v2.0</code> · 零外部依赖离线看板</div>
+        <div>生成时间：2026-12-10 12:49:50 UTC</div>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">自动化回归测试</div>
+        <div class="kpi-val green">43 / 43 PASS</div>
+        <div class="kpi-sub">Phase 1–5A 全栈离线可复现</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">存量 .eprj3 缺陷清零</div>
+        <div class="kpi-val green">14 → 0</div>
+        <div class="kpi-sub">SHA-256 隔离不变=True · 1 轮收敛</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">SPICE 自愈波形失真</div>
+        <div class="kpi-val blue">22.04% → 0.108%</div>
+        <div class="kpi-sub">LM358 顶轨削波 → MCP6002 轨到轨</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">帕累托推荐方案</div>
+        <div class="kpi-val blue">MCP6002 · ¥2.14</div>
+        <div class="kpi-sub">SNR 87.69 dB · 良率 96.0%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">软硬联合校准精度</div>
+        <div class="kpi-val green">1.131% → 0.01028%</div>
+        <div class="kpi-sub">ADS1115 (0xC0E3) 压降 110×</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">红队 &amp; 视觉审板门禁</div>
+        <div class="kpi-val green">100/100 · 100/100</div>
+        <div class="kpi-sub">DRC=0 · 飞线=0 · 记忆库 5 条经验</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('tab-audit', this)">1. 存量 .eprj3 反向重构</button>
+      <button class="tab-btn" onclick="switchTab('tab-pareto', this)">2. 帕累托寻优 &amp; 蒙特卡洛</button>
+      <button class="tab-btn" onclick="switchTab('tab-cal', this)">3. 软硬校准 &amp; 调试手册</button>
+      <button class="tab-btn" onclick="switchTab('tab-visual', this)">4. 视觉审板 &amp; 记忆库</button>
+      <button class="tab-btn" onclick="switchTab('tab-bench', this)">5. 回归 &amp; 多模型兼容</button>
+    </nav>
+
+    <!-- TAB 1: Audit & Refactor -->
+    <section id="tab-audit" class="panel active">
+      <div class="card">
+        <h2>存量 <code>.eprj3</code> 工程反向体检与自动重构闭环（Phase 4）</h2>
+        <div class="callout">
+          <strong>只读安全隔离</strong>：源工程全树 SHA-256 哈希前后 100% 校验一致（<code>source_immutable_verified=True</code>）；
+          自动重构执行 <strong>13 条增量补丁</strong>，仅 <strong>1 轮</strong>即通过 SPICE + 红队 + 视觉 + <code>lceda-pro 4.1.126 format validate</code> 四重门禁。
+        </div>
+        
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>存量 .eprj3 重构前后实测波形 &amp; 三重评分对比</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="audit_before_after.png" alt="存量 .eprj3 重构前后实测波形 &amp; 三重评分对比" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>左图：ngspice-47 瞬态输出（红=LM358 3.50V 削波 THD 22.0%，绿=MCP6002 洁净轨到轨 THD 0.11%）；右图：红队/视觉/良率/线性度/校准精度全面拉满。</figcaption>
+    </figure>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>修复前后 12 维实测指标对比</h3>
+          <table>
+            <thead><tr><th>检查维度</th><th>修复前 (Before)</th><th>修复后 (After)</th><th>说明</th></tr></thead>
+            <tbody><tr><td><strong>综合体检状态</strong></td><td><span class="badge badge-fail">FAIL (14 缺陷)</span></td><td><span class="badge badge-pass">PASS (0 缺陷)</span></td><td class='muted'>三重门禁全清零</td></tr><tr><td><strong>主运放器件</strong></td><td><code>LM358</code></td><td><code>MCP6002</code></td><td class='muted'>轨到轨替换消除顶轨削波</td></tr><tr><td><strong>滤波电容材质 (C_SK1 / C_SK2)</strong></td><td><code>X7R</code> / <code>X7R</code></td><td><code>C0G</code> / <code>C0G</code></td><td class='muted'>Class-II X7R → Class-I C0G/NP0</td></tr><tr><td><strong>测试点位号 (TP_*)</strong></td><td><code>[&#x27;U?&#x27;]</code></td><td><code>[&#x27;TP_GND&#x27;, &#x27;TP_S1&#x27;, &#x27;TP_VBIAS&#x27;, &#x27;TP_VOUT&#x27;]</code></td><td class='muted'>强制覆写 U? 并补全 4 关键测试点</td></tr><tr><td><strong>瞬态 THD / 削波</strong></td><td>22.04%（顶轨削波）</td><td><strong>0.108%</strong>（无削波）</td><td class='muted'>失真压降 &gt; 200×</td></tr><tr><td><strong>通带 SNR</strong></td><td>84.98 dB</td><td><strong>90.65 dB</strong></td><td class='muted'>底噪显著改善</td></tr><tr><td><strong>蒙特卡洛良率</strong></td><td>56.0%</td><td><strong>100.0%</strong></td><td class='muted'>满足工业量产 &gt;= 95% 门槛</td></tr><tr><td><strong>软硬联合校准最大误差</strong></td><td>1.081%（未校准）</td><td><strong>0.01514%</strong></td><td class='muted'>稳压至 &lt; 0.05%</td></tr><tr><td><strong>红队规则评分</strong></td><td>0/100 (REJECT)</td><td><strong>100/100 (PASS)</strong></td><td class='muted'>隐蔽模拟硬伤清零</td></tr><tr><td><strong>视觉/版图体检</strong></td><td>10/100 (FAIL)</td><td><strong>100/100 (PASS)</strong></td><td class='muted'>零重叠、零 U?、TP 齐全</td></tr><tr><td><strong>嘉立创 CLI format validate</strong></td><td>ok=True</td><td><strong>ok=True</strong></td><td class='muted'>lceda-pro 4.1.126 0 错误</td></tr><tr><td><strong>板级 BOM 参考成本</strong></td><td>¥1.14</td><td>¥4.03</td><td class='muted'>含 1% 关键阻容、C0G 与 4 颗 SMD TP</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>增量修板补丁清单（13 项）</h3>
+          <ol class="patch-list"><li><code>REPLACE_OPAMP</code> — Replace LM358 with R2R MCP6002 (C116706, subPart=MCP6002-I/SN.2) to eliminate rail clipping/supply violation.</li><li><code>REPLACE_OPAMP</code> — Replace LM358 with R2R MCP6002 (C116706, subPart=MCP6002-I/SN.1) to eliminate rail clipping/supply violation.</li><li><code>UPGRADE_FILTER_DIELECTRIC</code> — Upgrade active filter cap C_SK1 from X7R to 0805 C0G/NP0 (C49326666).</li><li><code>UPGRADE_FILTER_DIELECTRIC</code> — Upgrade active filter cap C_SK2 from X7R to 0805 C0G/NP0 (C49326666).</li><li><code>UPGRADE_CRITICAL_RESISTOR</code> — Upgrade critical resistor R_F from 5% to 0805 1% Basic Part (C17414).</li><li><code>UPGRADE_CRITICAL_RESISTOR</code> — Upgrade critical resistor R_G from 5% to 0805 1% Basic Part (C17414).</li><li><code>UPGRADE_CRITICAL_RESISTOR</code> — Upgrade critical resistor R_SK1 from 5% to 0805 1% Basic Part (C17414).</li><li><code>UPGRADE_CRITICAL_RESISTOR</code> — Upgrade critical resistor R_SK2 from 5% to 0805 1% Basic Part (C17414).</li><li><code>RENAME_TEST_POINT</code> — Force-rewrite illegal TP_SMD_5015 designator &#x27;U?&#x27; -&gt; &#x27;TP_VOUT&#x27;.</li><li><code>ADD_TEST_POINT</code> — Add missing bench test point TP_VBIAS (C2906768) on net VBIAS.</li><li><code>ADD_TEST_POINT</code> — Add missing bench test point TP_S1 (C2906768) on net S1_OUT.</li><li><code>ADD_TEST_POINT</code> — Add missing bench test point TP_GND (C2906768) on net GND.</li><li><code>GENERATE_CALIBRATION</code> — Generate ADS1115 C/Python joint calibration driver (error &lt; 0.05%) and update debug manual.</li></ol>
+          <h3>v1.0/v2.0 SPICE 削波自愈对照波形</h3>
+          <div class="two-col" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+            
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>Iter 1: LM358 削波 (FAIL)</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="iter01_fail_transient_plot.png" alt="Iter 1: LM358 削波 (FAIL)" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>正半周顶轨平顶失真</figcaption>
+    </figure>
+            
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>Iter 2: MCP6002 自愈 (PASS)</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="transient_plot.png" alt="Iter 2: MCP6002 自愈 (PASS)" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>自动切换轨到轨后恢复线性</figcaption>
+    </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Pareto & Monte Carlo -->
+    <section id="tab-pareto" class="panel">
+      <div class="card">
+        <h2>多分支帕累托成本-性能博弈寻优（Phase 2）</h2>
+        <div class="callout">
+          <strong>推荐结论</strong>：Best mass-production balance on Pareto frontier: achieves 96.0% yield (&gt;=95%) with 0 clipping and 87.7 dB SNR at lowest passing BOM (¥2.14).
+        </div>
+        <table>
+          <thead><tr><th>方案分支</th><th>主运放 (LCSC)</th><th>总板级 BOM</th><th>削波 / THD</th><th>通带 SNR</th><th>蒙特卡洛良率</th><th>帕累托判定</th></tr></thead>
+          <tbody><tr><td><strong>分支1: 低成本极简</strong><br><span class='muted small'>5% R + 10% X7R C (Divider Vbias)</span></td><td><code>LM358</code><br><span class='muted small'>C5145450</span></td><td><strong>¥0.69</strong></td><td><span class="badge badge-fail">CLIPPING</span> / 12.372%</td><td>83.28 dB</td><td><strong>58.0%</strong></td><td><span class="badge badge-fail">ELIMINATED</span></td></tr><tr><td><strong>分支2: 量产均衡</strong><br><span class='muted small'>Selective 1% (C_sk2,R_f,R_sk1,R_sk2) + C0G filter</span></td><td><code>MCP6002</code><br><span class='muted small'>C116706</span></td><td><strong>¥2.14</strong></td><td><span class="badge badge-pass">CLEAN</span> / 0.017%</td><td>87.69 dB</td><td><strong>96.0%</strong></td><td><span class="badge badge-pass">RECOMMENDED</span></td></tr><tr><td><strong>分支3: 精密低噪</strong><br><span class='muted small'>All 1% R + 1% C0G filter + REF3025</span></td><td><code>OPA2376</code><br><span class='muted small'>C46316</span></td><td><strong>¥13.89</strong></td><td><span class="badge badge-pass">CLEAN</span> / 0.017%</td><td>94.98 dB</td><td><strong>100.0%</strong></td><td><span class="badge badge-info">PARETO OPTIMAL</span></td></tr></tbody>
+        </table>
+        <h3>供电轨硬约束自动排除记录</h3>
+        <ul class="patch-list"><li><code>NE5532</code> (low_noise_wideband_bipolar) — Supply Vcc=5.0V &lt; vcc_min_v=10.0V</li></ul>
+      </div>
+      <div class="two-col">
+        
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>帕累托前沿：BOM 成本 vs SNR / 量产良率</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="pareto_frontier.png" alt="帕累托前沿：BOM 成本 vs SNR / 量产良率" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>真实 ngspice-47 + 蒙特卡洛评估，清晰区分淘汰点、推荐均衡点与精密低噪点。</figcaption>
+    </figure>
+        
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>100 次蒙特卡洛定向升级良率直方图</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="mc_yield_hist.png" alt="100 次蒙特卡洛定向升级良率直方图" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>基于 R² 敏感度排序仅定向升级 4 颗关键滤波/反馈件，良率从 60%–65% 跃升至 98%。</figcaption>
+    </figure>
+      </div>
+    </section>
+
+    <!-- TAB 3: Calibration & Debug Manual -->
+    <section id="tab-cal" class="panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>ADS1115 软硬联合校准引擎（Phase 3）</h2>
+          <div class="callout">
+            将 SPICE 实测增益 <code>49.4396×</code>（原始 E24 偏差 <code>-1.1208%</code>）反向注入 C99 / Python 驱动，6 点闭环还原最大误差压降至 <strong>0.01028%</strong>（远低于 <code>0.05%</code> 门槛）。
+          </div>
+          <table>
+            <tbody>
+              <tr><th>ADC 型号 / 料号</th><td><code>ADS1115IDGSR</code> / <code>C37593</code> (MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL)</td></tr>
+              <tr><th>I2C 地址 / 配置字</th><td><code>0x48</code> / <code>0xC0E3</code>（PGA_6P144V, 860 SPS）</td></tr>
+              <tr><th>ADC 分辨率 (LSB)</th><td><code>187.50 µV</code>（FSR ±6.144 V）</td></tr>
+              <tr><th>增益修正系数</th><td><code>1.011335</code> · Vbias 实测 <code>2.5000 V</code></td></tr>
+            </tbody>
+          </table>
+          <h3>自动生成的固件与报告索引</h3>
+          <ul class="patch-list"><li><strong>C 头文件</strong>：<code>outputs/firmware/afe_cal_driver.h</code></li><li><strong>C 驱动实现</strong>：<code>outputs/firmware/afe_cal_driver.c</code></li><li><strong>Python 校准模块</strong>：<code>outputs/firmware/afe_cal_driver.py</code></li><li><strong>校准自验报告</strong>：<code>outputs/calibration_report.json</code></li></ul>
+        </div>
+        <div class="card">
+          <h3>6 点全摆幅软硬联合校准闭环验证</h3>
+          <table>
+            <thead><tr><th>真实输入 Vin</th><th>硬件输出 Vout</th><th>ADS1115 码值</th><th>未校准还原（误差）</th><th>联合校准还原（误差）</th></tr></thead>
+            <tbody><tr><td>-37.8 mV</td><td>0.6312 V</td><td><code>3366</code></td><td>-37.3775 mV (1.118%)</td><td><strong>-37.8012 mV (0.00310%)</strong></td></tr><tr><td>-21.0 mV</td><td>1.4618 V</td><td><code>7796</code></td><td>-20.7650 mV (1.119%)</td><td><strong>-21.0004 mV (0.00176%)</strong></td></tr><tr><td>-10.5 mV</td><td>1.9809 V</td><td><code>10565</code></td><td>-10.3812 mV (1.131%)</td><td><strong>-10.4989 mV (0.01028%)</strong></td></tr><tr><td>+10.5 mV</td><td>3.0191 V</td><td><code>16102</code></td><td>+10.3825 mV (1.119%)</td><td><strong>+10.5002 mV (0.00176%)</strong></td></tr><tr><td>+21.0 mV</td><td>3.5382 V</td><td><code>18871</code></td><td>+20.7662 mV (1.113%)</td><td><strong>+21.0016 mV (0.00778%)</strong></td></tr><tr><td>+37.8 mV</td><td>4.3688 V</td><td><code>23300</code></td><td>+37.3750 mV (1.124%)</td><td><strong>+37.7986 mV (0.00359%)</strong></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>上电调试与排错手册关键测试点速查（<code>outputs/debug_manual.md</code>）</h2>
+        <p class="muted small">全部贴片测试点采用立创白名单 <code>TP_SMD_5015 (C2906768)</code>，且强制覆写默认 <code>U?</code> 位号为规范 <code>TP_*</code>。</p>
+        <table>
+          <thead><tr><th>测试点位号</th><th>绑定网络</th><th>静态直流预期</th><th>满幅交流峰峰值</th><th>探头建议</th><th>判据与说明</th></tr></thead>
+          <tbody><tr><td><code>TP_GND</code></td><td><code>GND</code></td><td>0.000 V ± 5 mV</td><td><strong>0 V（地参考）</strong></td><td>鳄鱼夹地线参考端 (0V)</td><td class='muted small'>所有示波器探头地夹与万用表黑表笔统一接此处，避免长地线环路引入 50Hz 工频干扰。</td></tr><tr><td><code>TP_VBIAS</code></td><td><code>VBIAS</code></td><td>2.500 V ± 50 mV</td><td><strong>&lt; 5 mVpp</strong></td><td>DC 耦合 / 10× 探头</td><td class='muted small'>虚地分压节点（R_BIAS1=10kΩ / R_BIAS2=10kΩ + C_BIAS=10uF），交流纹波应 &lt; 5 mVpp。</td></tr><tr><td><code>TP_S1</code></td><td><code>S1_OUT</code></td><td>2.500 V ± 60 mV</td><td><strong>4.160 Vpp</strong></td><td>DC/AC 耦合 / 10× 探头</td><td class='muted small'>第一级同相放大输出（理论增益 49.53×，满幅输入 84.0 mVpp @ 100 Hz 时应见 ~4.16 Vpp 干净正弦波）。</td></tr><tr><td><code>TP_VOUT</code></td><td><code>VOUT</code></td><td>2.500 V ± 60 mV</td><td><strong>4.183 Vpp</strong></td><td>DC 耦合 / 10× 探头</td><td class='muted small'>最终 Sallen-Key 滤波输出（实测增益 49.44×，fc=997.7 Hz，满幅摆幅 [0.39V, 4.57V]，距离轨上限 4.97V / 下限 0.03V 留有安全余量）。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: Visual Audit & Memory -->
+    <section id="tab-visual" class="panel">
+      <div class="card">
+        <h2>超越原生 DRC 的多模态视觉审板自愈（PCB 50mm × 40mm）</h2>
+        <div class="callout">
+          在原生 <code>DRC=0 / 飞线=0</code> 基础上，融合亚毫米几何判据与真实 Pad/Via ROI 掩码像素核验：缺陷数由 <strong>14 → 0</strong>，评分 <strong>0 → 100/100</strong>，丝印压焊盘/过孔/重叠/去耦电容过远全部清零。
+        </div>
+        
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>PCB 多模态视觉审板修复前后 2D 渲染对比</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="afe_mcp6002_5v_g50_fc1k/visual_audit/before_after_comparison.png" alt="PCB 多模态视觉审板修复前后 2D 渲染对比" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>自动纠正去耦电容 C_DEC 位置（紧贴 U1 电源脚 &lt;= 3.5mm）、消除丝印压焊盘并补齐极性/端口丝印，随后自动重布线复核 DRC=0。</figcaption>
+    </figure>
+      </div>
+      <div class="card">
+        <h2>跨任务长期避坑记忆库（<code>memory/lessons_learned.json</code> · 共 5 条）</h2>
+        <p class="muted small">SPICE 自愈、红队审查与存量重构捕获到的真实缺陷均沉淀为结构化规则，新任务算参前自动预检索注入，实现 2 轮试错 → 1 轮直通。</p>
+        <div class="lesson-grid">
+        <div class="lesson-card">
+          <div class="lesson-head">
+            <code>red_team_filter_cap_must_be_c0g</code>
+            <span class="badge badge-info">Source: red_team_critic | Hits: 5</span>
+          </div>
+          <p class="small"><strong>触发症状：</strong><code>FILTER_CAP_DIELECTRIC_X7R</code></p>
+          <p class="small"><strong>根因沉淀：</strong>Active Sallen-Key filter capacitor C_SK1 (10nF) uses Class-II dielectric &#x27;X7R&#x27; instead of Class-I C0G/NP0; DC bias &amp; thermal drift will shift fc and Q.</p>
+          <p class="small"><strong>自动避坑动作：</strong><code>{&quot;enforce_filter_dielectric&quot;: &quot;C0G&quot;}</code></p>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-head">
+            <code>spice_self_heal_avoid_lm358_single_supply_large_swing</code>
+            <span class="badge badge-info">Source: spice_self_heal | Hits: 5</span>
+          </div>
+          <p class="small"><strong>触发症状：</strong><code>CLIPPING_HIGH_RAIL,THD_EXCESSIVE</code></p>
+          <p class="small"><strong>根因沉淀：</strong>LM358 clips near Vcc-1.5V (~3.5V on 5V rail) under large single-supply swings; MCP6002 resolves clipping.</p>
+          <p class="small"><strong>自动避坑动作：</strong><code>{&quot;avoid_opamps&quot;: [&quot;LM358&quot;], &quot;prefer_opamp&quot;: &quot;MCP6002&quot;}</code></p>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-head">
+            <code>audit_refactor_avoid_lm358_single_supply_large_swing</code>
+            <span class="badge badge-info">Source: audit_refactor | Hits: 2</span>
+          </div>
+          <p class="small"><strong>触发症状：</strong><code>CLIPPING_HIGH_RAIL,NON_R2R_LARGE_SWING_RISK</code></p>
+          <p class="small"><strong>根因沉淀：</strong>Legacy .eprj3 audit found LM358 clipping on single supply; refactored to R2R MCP6002.</p>
+          <p class="small"><strong>自动避坑动作：</strong><code>{&quot;avoid_opamps&quot;: [&quot;LM358&quot;], &quot;prefer_opamp&quot;: &quot;MCP6002&quot;}</code></p>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-head">
+            <code>audit_refactor_filter_cap_must_be_c0g</code>
+            <span class="badge badge-info">Source: audit_refactor | Hits: 2</span>
+          </div>
+          <p class="small"><strong>触发症状：</strong><code>FILTER_CAP_DIELECTRIC_X7R</code></p>
+          <p class="small"><strong>根因沉淀：</strong>Legacy .eprj3 used X7R ceramic capacitors in Sallen-Key filter; upgraded to C0G/NP0 (C49326666).</p>
+          <p class="small"><strong>自动避坑动作：</strong><code>{&quot;enforce_filter_dielectric&quot;: &quot;C0G&quot;}</code></p>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-head">
+            <code>audit_refactor_force_tp_designator_prefix</code>
+            <span class="badge badge-info">Source: audit_refactor | Hits: 2</span>
+          </div>
+          <p class="small"><strong>触发症状：</strong><code>TEST_POINT_BAD_DESIGNATOR,MISSING_TEST_POINTS</code></p>
+          <p class="small"><strong>根因沉淀：</strong>TP_SMD_5015 (C2906768) defaults to &#x27;U?&#x27; prefix; must force-rewrite to TP_GND/TP_VBIAS/TP_S1/TP_VOUT.</p>
+          <p class="small"><strong>自动避坑动作：</strong><code>{&quot;enforce_tp_designators&quot;: [&quot;TP_VBIAS&quot;, &quot;TP_S1&quot;, &quot;TP_VOUT&quot;, &quot;TP_GND&quot;]}</code></p>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Benchmarks & Regression -->
+    <section id="tab-bench" class="panel">
+      <div class="card">
+        <h2>多厂商模型兼容性实测档案（<code>COMPATIBILITY.md</code>）</h2>
+        <p class="muted small">严格仅从 <code>outputs/benchmarks/bench_*.json</code> 真实实测日志汇聚，未在对应厂商真机跑通的模型一律标注 <code>PENDING (待实测)</code>，杜绝任何虚构数据。</p>
+        <table>
+          <thead><tr><th>厂商</th><th>模型 / 环境</th><th>套件</th><th>状态</th><th>仿真 / v2.0 实测指标</th><th>EDA / 格式门禁</th><th>总耗时</th><th>证据 JSON</th></tr></thead>
+          <tbody><tr><td><strong>Google</strong></td><td><code>Gemini-Pro-Antigravity</code><br><span class='muted small'>Windows 11 / JLCEDA Pro 4.1.126 / ngspice-47</span></td><td><code>v1_case_a</code></td><td><span class="badge badge-pass">PASS</span></td><td class='small'>20.043× (0.213%) / 998.38 Hz / THD 0.1229% / SNR 86.318 dB</td><td class='small'>ERC=0 / DRC=0 / Rat=0</td><td><strong>85.21 s</strong></td><td><code class='small'>outputs/benchmarks/bench_google_gemini-pro-antigravity_20261209_190813.json</code></td></tr><tr><td><strong>Anthropic</strong></td><td><code>Claude-Sonnet-4</code></td><td><code>v1_case_a / v2_showcase</code></td><td><span class="badge badge-warn">PENDING (待实测)</span></td><td class='muted'>—</td><td class='muted'>—</td><td class='muted'>—</td><td class='muted small'>待运行 run_benchmark_case.py</td></tr><tr><td><strong>OpenAI</strong></td><td><code>GPT-5 / o3</code></td><td><code>v1_case_a / v2_showcase</code></td><td><span class="badge badge-warn">PENDING (待实测)</span></td><td class='muted'>—</td><td class='muted'>—</td><td class='muted'>—</td><td class='muted small'>待运行 run_benchmark_case.py</td></tr><tr><td><strong>DeepSeek</strong></td><td><code>DeepSeek-R1 / V3</code></td><td><code>v1_case_a / v2_showcase</code></td><td><span class="badge badge-warn">PENDING (待实测)</span></td><td class='muted'>—</td><td class='muted'>—</td><td class='muted'>—</td><td class='muted small'>待运行 run_benchmark_case.py</td></tr><tr><td><strong>Alibaba (Qwen)</strong></td><td><code>Qwen3-Coder / Qwen-Max</code></td><td><code>v1_case_a / v2_showcase</code></td><td><span class="badge badge-warn">PENDING (待实测)</span></td><td class='muted'>—</td><td class='muted'>—</td><td class='muted'>—</td><td class='muted small'>待运行 run_benchmark_case.py</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>3 组差异化端到端回归实测（<code>outputs/regression/regression_summary.json</code>）</h2>
+        <table>
+          <thead><tr><th>回归用例</th><th>运放与自愈轮次</th><th>实测增益</th><th>实测 fc</th><th>THD / SNR</th><th>蒙特卡洛良率</th><th>原理图 / PCB</th><th>状态</th></tr></thead>
+          <tbody><tr><td><strong>Case A (常规基准): 5V 单电源 / 20x / 1kHz 巴特沃斯低通</strong></td><td><code>MCP6002 → MCP6002</code> (1轮)</td><td>20.043× (0.213%)</td><td>998.38 Hz (-0.162%)</td><td>0.1229% / 86.318 dB</td><td>—</td><td>ERC=0 / DRC=0</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td><strong>Case B (物理自愈高光): 5V 单电源 / 50x / 1kHz / 大摆幅 LM358-&gt;MCP6002</strong></td><td><code>LM358 → MCP6002</code> (2轮)</td><td>49.44× (-1.121%)</td><td>997.67 Hz (-0.233%)</td><td>0.1293% / 90.658 dB</td><td>—</td><td>ERC=0 / DRC=0</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td><strong>Case C (量产优化): 3.3V 单电源 / 50x / 5kHz + 100次蒙特卡洛 &amp; 噪声优化</strong></td><td><code>MCP6002 → MCP6002</code> (1轮)</td><td>49.483× (-1.033%)</td><td>4856.5 Hz (-2.87%)</td><td>0.1139% / 77.354 dB</td><td>60.0% → 98.0%</td><td>ERC=0 / DRC=0</td><td><span class="badge badge-pass">PASS</span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div>AFE-Pilot v2.0 · Built with ngspice-47 &amp; JLCEDA Pro 4.1.126 CLI</div>
+      <div>离线单文件看板：双击 <code>outputs/dashboard.html</code> 即可查看（点击任意图表支持高清缩放）</div>
+    </footer>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="" />
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </div>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    function openLightbox(src, alt) {
+      const lb = document.getElementById('lightbox');
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-cap').textContent = alt || '';
+      lb.classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+</body>
+</html>

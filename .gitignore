@@ -16,6 +16,7 @@ __pycache__/
 *.key
 
 # Transient SPICE / CLI scratch workspace files (keep outputs/ deliverables!)
+workspace/
 workspace/_cli_tmp/
 workspace/demo_self_heal/
 workspace/regression/
