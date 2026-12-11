@@ -753,8 +753,65 @@ def _tool_design_adc_kickback_filter(args: dict[str, Any]) -> dict[str, Any]:
     return rep
 
 
+def _tool_diagnose_oscilloscope_csv(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.bench_debugger import DEFAULT_PARAMS_PATH, diagnose_from_oscilloscope_csv
+
+    csv_raw = args.get("csv_path")
+    probe_csvs_raw = args.get("probe_csvs")
+    if not csv_raw and not (isinstance(probe_csvs_raw, dict) and probe_csvs_raw):
+        raise InvalidParamsError("Provide either 'csv_path' (single multi-channel CSV) or non-empty 'probe_csvs' object.")
+
+    csv_p = Path(str(csv_raw)).expanduser().resolve() if csv_raw else None
+    if csv_p is not None and not csv_p.exists():
+        raise InvalidParamsError(f"csv_path not found: {csv_p}")
+
+    probe_csvs: dict[str, Path] | None = None
+    if isinstance(probe_csvs_raw, dict) and probe_csvs_raw:
+        probe_csvs = {}
+        for k, v in probe_csvs_raw.items():
+            vp = Path(str(v)).expanduser().resolve()
+            if not vp.exists():
+                raise InvalidParamsError(f"probe_csvs[{k!r}] file not found: {vp}")
+            probe_csvs[str(k)] = vp
+
+    cmap = args.get("channel_map")
+    if cmap is not None and not isinstance(cmap, dict):
+        raise InvalidParamsError("Parameter 'channel_map' must be an object mapping CSV column names to probe names.")
+
+    params_p = Path(str(args["params_path"])).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
+    if not params_p.exists():
+        raise InvalidParamsError(f"params_path not found: {params_p}")
+
+    top_k = _opt_int(args, "top_k", 3)
+    if top_k < 1 or top_k > 9:
+        raise InvalidParamsError("Parameter 'top_k' must be in [1, 9].")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "bench_csv_debug")
+    out_json = out_dir / "bench_csv_diagnosis_report.json"
+    out_png = out_dir / "bench_csv_diagnosis_plot.png"
+
+    res = diagnose_from_oscilloscope_csv(
+        csv_path=csv_p,
+        probe_csvs=probe_csvs,
+        channel_map=cmap,
+        vcc_v=_opt_float(args, "vcc_v", 5.0),
+        vin_pp_v=_opt_float(args, "vin_pp_v", 0.084),
+        freq_hz=_opt_float(args, "freq_hz", 100.0),
+        params_path=params_p,
+        top_k=top_k,
+        work_dir=out_dir / "work",
+        out_json=out_json,
+        out_png=out_png,
+    )
+    res["artifacts"] = {
+        "report_json": _rel_or_name(out_json),
+        "diagnosis_plot_png": _rel_or_name(out_png),
+    }
+    return res
+
+
 # ============================================================================
-# Tool Registry (12 Cohesive MCP Tools)
+# Tool Registry (13 Cohesive MCP Tools)
 # ============================================================================
 
 TOOLS_REGISTRY: list[dict[str, Any]] = [
@@ -985,6 +1042,26 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
         "handler": _tool_design_adc_kickback_filter,
+    },
+    {
+        "name": "diagnose_oscilloscope_csv",
+        "description": "Parse raw laboratory oscilloscope CSV waveforms (Rigol, Tektronix, Keysight, or generic multi-column CSV), extract DC/Vpp/fundamental frequency/Hann-window FFT THD%/clipping/HF-oscillation flags, invert against 9 real ngspice-47 physical fault hypotheses, and render a dual-panel time+FFT diagnostic plot.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "csv_path": {"type": "string", "description": "Path to a single multi-channel oscilloscope CSV file."},
+                "probe_csvs": {"type": "object", "description": "Optional dict mapping probe names (TP_VBIAS/TP_S1/TP_VOUT) to individual CSV paths."},
+                "channel_map": {"type": "object", "description": "Optional dict mapping CSV column headers (e.g. CH1/CH2/CH3) to probe names (TP_VBIAS/TP_S1/TP_VOUT)."},
+                "vcc_v": {"type": "number", "description": "Supply rail voltage in Volts (default 5.0)."},
+                "vin_pp_v": {"type": "number", "description": "Input sine peak-to-peak stimulus in Volts (default 0.084)."},
+                "freq_hz": {"type": "number", "description": "Input stimulus frequency in Hz (default 100.0)."},
+                "params_path": {"type": "string", "description": "Optional path to circuit_params.json."},
+                "top_k": {"type": "integer", "description": "Number of ranked root causes to return, 1-9 (default 3)."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory for JSON report and diagnostic plot."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_diagnose_oscilloscope_csv,
     },
 ]
 

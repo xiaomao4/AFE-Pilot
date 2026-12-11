@@ -25,6 +25,7 @@ EXPECTED_MCP_TOOLS = {
     "back_annotate_pcb_parasitics",
     "diagnose_bench_measurements",
     "design_adc_kickback_filter",
+    "diagnose_oscilloscope_csv",
 }
 
 LOCAL_ABS_LEAK_PATTERNS = [
