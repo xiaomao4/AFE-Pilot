@@ -1,0 +1,19 @@
+Comment,Designator,Footprint,LCSC Part #,Tolerance,Dielectric,JLC Tier,Quantity,Notes
+10uF,C_BIAS,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+100nF,C_DEC,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+4.7uF,C_G,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+470nF,C_IN,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+10nF,C_SK1,C0805,C49678,10%,X7R,BASIC,1,Injected X7R filter cap (Board A control)
+4.7nF,C_SK2,C0805,C49678,10%,X7R,BASIC,1,Injected X7R filter cap (Board A control)
+VIN_PORT,J_IN,HDR-TH_2P-P2.54-V-M,C3202445,—,—,EXTENDED,1,2.54mm pitch vertical 2P lab bench header
+VOUT_PORT,J_OUT,HDR-TH_2P-P2.54-V-M,C3202445,—,—,EXTENDED,1,2.54mm pitch vertical 2P lab bench header
+PWR_5V,J_PWR,HDR-TH_2P-P2.54-V-M,C3202445,—,—,EXTENDED,1,2.54mm pitch vertical 2P lab bench header
+10kΩ,R_BIAS1,R0805,C17414,5%,Thick-Film,EXTENDED,1,0805 5% resistor (10kΩ)
+10kΩ,R_BIAS2,R0805,C17414,5%,Thick-Film,EXTENDED,1,0805 5% resistor (10kΩ)
+330kΩ,R_F,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (330kΩ)
+6.8kΩ,R_G,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (6.8kΩ)
+100kΩ,R_IN_BIAS,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (100kΩ)
+100kΩ,R_LOAD,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (100kΩ)
+30kΩ,R_SK1,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (30kΩ)
+18kΩ,R_SK2,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (18kΩ)
+LM358,U1,SOP-8_L4.9-W3.9-P1.27-LS6.0-BL,C5145450,—,—,EXTENDED,1,HGC(深圳汉芯) LM358 (Non-R2R control)

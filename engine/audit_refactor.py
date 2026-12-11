@@ -42,6 +42,7 @@ from engine.project_auditor import (
     audit_project,
     clone_project_isolated,
     compute_project_tree_hashes,
+    compute_source_hashes,
     parse_esch2_components,
 )
 from engine.red_team_critic import REQUIRED_TEST_POINTS
@@ -870,12 +871,12 @@ def run_audit_and_refactor(
 ) -> dict[str, Any]:
     """Execute full isolated reverse-audit -> incremental refactor -> re-audit -> memory feedback loop."""
     src_eprj3 = source_eprj3.resolve()
-    src_dir = src_eprj3.parent
-    source_hashes_before = compute_project_tree_hashes(src_dir)
+    src_label = src_eprj3.stem if src_eprj3.is_file() else src_eprj3.name
+    source_hashes_before = compute_source_hashes(src_eprj3)
 
     wroot = work_root if work_root is not None else (PROJECT_ROOT / "workspace" / "audit_refactor")
     wroot.mkdir(parents=True, exist_ok=True)
-    cloned_eprj3 = clone_project_isolated(src_eprj3, wroot, clone_prefix=f"refactored-{src_dir.name}")
+    cloned_eprj3 = clone_project_isolated(src_eprj3, wroot, clone_prefix=f"refactored-{src_label}")
     run_dir = cloned_eprj3.parent / "_audit_artifacts"
     run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -968,8 +969,8 @@ def run_audit_and_refactor(
         else:
             current_audit = mid_audit
 
-    # 3. Verify 100% source `.eprj3` immutability via full-tree SHA-256 comparison
-    source_hashes_after = compute_project_tree_hashes(src_dir)
+    # 3. Verify 100% source `.eprj3` immutability via full-tree / archive SHA-256 comparison
+    source_hashes_after = compute_source_hashes(src_eprj3)
     source_immutable = source_hashes_before == source_hashes_after
     if not source_immutable:
         raise RuntimeError("CRITICAL ISOLATION VIOLATION: Source .eprj3 files changed during audit/refactor!")

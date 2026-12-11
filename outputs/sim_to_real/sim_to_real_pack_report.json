@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T09:34:26+00:00",
+  "mode": "verify",
+  "overall_status": "PASS",
+  "board_a_before": {
+    "role": "Before / Defect Control (LM358 + X7R + 5% R, no TP)",
+    "spice_benchmark": {
+      "opamp": "LM358",
+      "opamp_lcsc": "",
+      "status": "FAIL",
+      "failure_codes": [
+        "CLIPPING_HIGH_RAIL",
+        "VOUT_PP_COMPRESSED",
+        "THD_EXCESSIVE"
+      ],
+      "gain_measured_vv": 49.418,
+      "gain_error_pct": -1.164,
+      "fc_measured_hz": 997.61,
+      "fc_error_pct": -0.239,
+      "thd_pct": 23.9612,
+      "snr_passband_db": 84.75,
+      "clipping_top": true,
+      "probes": {
+        "TP_GND": {
+          "dc_v": 0.0,
+          "vpp_v": 0.0,
+          "vmax_v": 0.0,
+          "vmin_v": 0.0
+        },
+        "TP_VBIAS": {
+          "dc_v": 2.5,
+          "vpp_v": 0.001,
+          "vmax_v": 2.5,
+          "vmin_v": 2.5
+        },
+        "TP_S1": {
+          "dc_v": 2.5,
+          "vpp_v": 2.9359,
+          "vmax_v": 3.4981,
+          "vmin_v": 0.5622,
+          "clipping_top": true,
+          "clipping_bottom": false
+        },
+        "TP_VOUT": {
+          "dc_v": 2.5,
+          "vpp_v": 2.9359,
+          "vmax_v": 3.4981,
+          "vmin_v": 0.5622,
+          "clipping_top": true,
+          "clipping_bottom": false
+        }
+      }
+    },
+    "manufacturing_validation": {
+      "status": "PASS",
+      "board_dir": "outputs/sim_to_real/board_a_before_lm358_x7r",
+      "board_mm": [
+        50.0,
+        40.0
+      ],
+      "expected_opamp": "LM358",
+      "expected_opamp_lcsc": "C5145450",
+      "expected_filter_dielectric": "X7R",
+      "require_test_points": false,
+      "checks": {
+        "gerber_zip_valid": true,
+        "bom_valid": true,
+        "cpl_valid": true,
+        "bom_cpl_consistent": true,
+        "eda_gates_valid": true
+      },
+      "counts": {
+        "gerber_files": 14,
+        "bom_components": 18,
+        "cpl_components": 18,
+        "test_points": 0
+      },
+      "eda_gates": {
+        "erc_error_count": 0,
+        "netlist_match": true,
+        "pcb_drc_total_count": 0,
+        "unrouted_ratlines": 0
+      },
+      "gerber_entries": [
+        "Drill_PTH_Through.DRL",
+        "Drill_PTH_Through_Via.DRL",
+        "FlyingProbeTesting.json",
+        "Gerber_BoardOutlineLayer.GKO",
+        "Gerber_BottomLayer.GBL",
+        "Gerber_BottomSilkscreenLayer.GBO",
+        "Gerber_BottomSolderMaskLayer.GBS",
+        "Gerber_DocumentLayer.GDL",
+        "Gerber_DrillDrawingLayer.GDD",
+        "Gerber_TopLayer.GTL",
+        "Gerber_TopPasteMaskLayer.GTP",
+        "Gerber_TopSilkscreenLayer.GTO",
+        "Gerber_TopSolderMaskLayer.GTS",
+        "PCB下单必读.txt"
+      ],
+      "errors": []
+    }
+  },
+  "board_b_after": {
+    "role": "After / Auto-Refactored (MCP6002 + C0G + selective 1% + 4x TP_*)",
+    "domestic_alt_option": {
+      "opamp": "TP5552",
+      "lcsc_part_id": "C139523",
+      "bom_csv": "bom_jlc_smt_domestic_tp5552.csv"
+    },
+    "spice_benchmark": {
+      "opamp": "MCP6002",
+      "opamp_lcsc": "",
+      "status": "PASS",
+      "failure_codes": [],
+      "gain_measured_vv": 49.44,
+      "gain_error_pct": -1.121,
+      "fc_measured_hz": 997.67,
+      "fc_error_pct": -0.233,
+      "thd_pct": 0.1293,
+      "snr_passband_db": 90.66,
+      "clipping_top": false,
+      "probes": {
+        "TP_GND": {
+          "dc_v": 0.0,
+          "vpp_v": 0.0,
+          "vmax_v": 0.0,
+          "vmin_v": 0.0
+        },
+        "TP_VBIAS": {
+          "dc_v": 2.5,
+          "vpp_v": 0.001,
+          "vmax_v": 2.5,
+          "vmin_v": 2.5
+        },
+        "TP_S1": {
+          "dc_v": 2.5,
+          "vpp_v": 4.1833,
+          "vmax_v": 4.5744,
+          "vmin_v": 0.3911,
+          "clipping_top": false,
+          "clipping_bottom": false
+        },
+        "TP_VOUT": {
+          "dc_v": 2.5,
+          "vpp_v": 4.1833,
+          "vmax_v": 4.5744,
+          "vmin_v": 0.3911,
+          "clipping_top": false,
+          "clipping_bottom": false
+        }
+      }
+    },
+    "manufacturing_validation": {
+      "status": "PASS",
+      "board_dir": "outputs/sim_to_real/board_b_after_mcp6002_c0g_tp",
+      "board_mm": [
+        50.0,
+        40.0
+      ],
+      "expected_opamp": "MCP6002",
+      "expected_opamp_lcsc": "C116706",
+      "expected_filter_dielectric": "C0G",
+      "require_test_points": true,
+      "checks": {
+        "gerber_zip_valid": true,
+        "bom_valid": true,
+        "cpl_valid": true,
+        "bom_cpl_consistent": true,
+        "eda_gates_valid": true
+      },
+      "counts": {
+        "gerber_files": 14,
+        "bom_components": 22,
+        "cpl_components": 22,
+        "test_points": 4
+      },
+      "eda_gates": {
+        "erc_error_count": 0,
+        "netlist_match": true,
+        "pcb_drc_total_count": 0,
+        "unrouted_ratlines": 0
+      },
+      "gerber_entries": [
+        "Drill_PTH_Through.DRL",
+        "Drill_PTH_Through_Via.DRL",
+        "FlyingProbeTesting.json",
+        "Gerber_BoardOutlineLayer.GKO",
+        "Gerber_BottomLayer.GBL",
+        "Gerber_BottomSilkscreenLayer.GBO",
+        "Gerber_BottomSolderMaskLayer.GBS",
+        "Gerber_DocumentLayer.GDL",
+        "Gerber_DrillDrawingLayer.GDD",
+        "Gerber_TopLayer.GTL",
+        "Gerber_TopPasteMaskLayer.GTP",
+        "Gerber_TopSilkscreenLayer.GTO",
+        "Gerber_TopSolderMaskLayer.GTS",
+        "PCB下单必读.txt"
+      ],
+      "errors": []
+    }
+  },
+  "artifacts": {
+    "report_json": "outputs/sim_to_real/sim_to_real_pack_report.json",
+    "bench_checklist_md": "outputs/sim_to_real_bench_checklist.md",
+    "board_a_dir": "outputs/sim_to_real/board_a_before_lm358_x7r",
+    "board_b_dir": "outputs/sim_to_real/board_b_after_mcp6002_c0g_tp"
+  }
+}

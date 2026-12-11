@@ -26,6 +26,7 @@ import math
 import re
 import shutil
 import tempfile
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -129,25 +130,77 @@ def compute_project_tree_hashes(project_dir: Path) -> dict[str, str]:
     return hashes
 
 
+def compute_source_hashes(source_eprj3: Path) -> dict[str, str]:
+    """Compute SHA-256 hashes of either a ZIP-archived `.eprj3`/`.epro` file or a folder-based `.eprj3` project."""
+    src = source_eprj3.resolve()
+    if not src.exists():
+        raise FileNotFoundError(f"Source .eprj3 path not found: {src}")
+    if src.is_file() and zipfile.is_zipfile(src):
+        return {src.name: hashlib.sha256(src.read_bytes()).hexdigest()}
+    if src.is_dir():
+        return compute_project_tree_hashes(src)
+    return compute_project_tree_hashes(src.parent)
+
+
+def _safe_extract_zip(zip_path: Path, dst_dir: Path) -> None:
+    """Safely extract a `.eprj3`/`.epro` ZIP archive with Zip-Slip path traversal protection."""
+    dst_root = dst_dir.resolve()
+    dst_root.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        for member in zf.infolist():
+            member_path = Path(member.filename)
+            if member_path.is_absolute() or ".." in member_path.parts:
+                raise ValueError(f"Unsafe ZIP entry path rejected: {member.filename!r}")
+            target = (dst_root / member_path).resolve()
+            if dst_root != target and dst_root not in target.parents:
+                raise ValueError(f"Zip-Slip path traversal rejected: {member.filename!r}")
+            if member.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(member, "r") as fin, target.open("wb") as fout:
+                    shutil.copyfileobj(fin, fout)
+
+
 def clone_project_isolated(
     source_eprj3: Path,
     target_root: Path,
     *,
     clone_prefix: str = "audit-clone",
 ) -> Path:
-    """Clone an entire `.eprj3` project folder into an isolated directory without touching source."""
+    """Clone an entire `.eprj3` project (folder OR ZIP archive) into an isolated directory without touching source."""
     src_file = source_eprj3.resolve()
-    src_dir = src_file.parent
-    if not src_file.exists() or not src_dir.is_dir():
+    if not src_file.exists():
         raise FileNotFoundError(f"Source .eprj3 not found: {src_file}")
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     dst_name = f"{clone_prefix}-{stamp}"
     dst_dir = target_root.resolve() / dst_name
     dst_dir.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(src_dir, dst_dir)
 
-    old_manifest = dst_dir / src_file.name
+    if src_file.is_file() and zipfile.is_zipfile(src_file):
+        extract_tmp = target_root.resolve() / f"_unpack-{stamp}"
+        try:
+            _safe_extract_zip(src_file, extract_tmp)
+            manifests = sorted(extract_tmp.rglob("*.eprj3"))
+            if not manifests:
+                raise FileNotFoundError(f"No .eprj3 manifest found inside ZIP archive: {src_file.name}")
+            src_manifest = manifests[0]
+            shutil.copytree(src_manifest.parent, dst_dir)
+            old_manifest = dst_dir / src_manifest.name
+        finally:
+            if extract_tmp.exists():
+                shutil.rmtree(extract_tmp, ignore_errors=True)
+    else:
+        if src_file.is_dir():
+            manifests = sorted(src_file.glob("*.eprj3"))
+            if not manifests:
+                raise FileNotFoundError(f"No .eprj3 manifest found in folder: {src_file}")
+            src_file = manifests[0]
+        src_dir = src_file.parent
+        shutil.copytree(src_dir, dst_dir)
+        old_manifest = dst_dir / src_file.name
+
     new_manifest = dst_dir / f"{dst_name}.eprj3"
     if old_manifest.exists() and old_manifest != new_manifest:
         old_manifest.rename(new_manifest)

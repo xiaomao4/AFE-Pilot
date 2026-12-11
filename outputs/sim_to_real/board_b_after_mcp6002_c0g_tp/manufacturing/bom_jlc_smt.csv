@@ -1,0 +1,23 @@
+Comment,Designator,Footprint,LCSC Part #,Tolerance,Dielectric,JLC Tier,Quantity,Notes
+10uF,C_BIAS,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+100nF,C_DEC,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+4.7uF,C_G,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+470nF,C_IN,C0805,C49678,10%,X7R,BASIC,1,0805 X7R decoupling/coupling cap
+10nF,C_SK1,C0805,C49326666,5%,C0G/NP0,EXTENDED,1,Class-I C0G/NP0 Sallen-Key filter capacitor (zero DC-bias drift)
+4.7nF,C_SK2,C0805,C49326666,1%,C0G/NP0,EXTENDED,1,Class-I C0G/NP0 Sallen-Key filter capacitor (zero DC-bias drift)
+VIN_PORT,J_IN,HDR-TH_2P-P2.54-V-M,C3202445,—,—,EXTENDED,1,2.54mm pitch vertical 2P lab bench header
+VOUT_PORT,J_OUT,HDR-TH_2P-P2.54-V-M,C3202445,—,—,EXTENDED,1,2.54mm pitch vertical 2P lab bench header
+PWR_5V,J_PWR,HDR-TH_2P-P2.54-V-M,C3202445,—,—,EXTENDED,1,2.54mm pitch vertical 2P lab bench header
+10kΩ,R_BIAS1,R0805,C17414,5%,Thick-Film,EXTENDED,1,0805 5% resistor (10kΩ)
+10kΩ,R_BIAS2,R0805,C17414,5%,Thick-Film,EXTENDED,1,0805 5% resistor (10kΩ)
+330kΩ,R_F,R0805,C17414,1%,Thick-Film,BASIC,1,Selective 1% critical gain/filter resistor
+6.8kΩ,R_G,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (6.8kΩ)
+100kΩ,R_IN_BIAS,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (100kΩ)
+100kΩ,R_LOAD,R0805,C25612,5%,Thick-Film,EXTENDED,1,0805 5% resistor (100kΩ)
+30kΩ,R_SK1,R0805,C17414,1%,Thick-Film,BASIC,1,Selective 1% critical gain/filter resistor
+18kΩ,R_SK2,R0805,C17414,1%,Thick-Film,BASIC,1,Selective 1% critical gain/filter resistor
+TP_GND,TP_GND,TEST-SMD_L2.7-W1.0,C2906768,—,—,EXTENDED,1,"SMD Test Point (5015, forced TP_* designator)"
+TP_S1,TP_S1,TEST-SMD_L2.7-W1.0,C2906768,—,—,EXTENDED,1,"SMD Test Point (5015, forced TP_* designator)"
+TP_VBIAS,TP_VBIAS,TEST-SMD_L2.7-W1.0,C2906768,—,—,EXTENDED,1,"SMD Test Point (5015, forced TP_* designator)"
+TP_VOUT,TP_VOUT,TEST-SMD_L2.7-W1.0,C2906768,—,—,EXTENDED,1,"SMD Test Point (5015, forced TP_* designator)"
+MCP6002,U1,SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL,C116706,—,—,EXTENDED,1,MICROCHIP(美国微芯) MCP6002 (R2R refactored)
