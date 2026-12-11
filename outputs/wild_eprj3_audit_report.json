@@ -1,0 +1,211 @@
+{
+  "schema_version": "2.0.0",
+  "phase": "9C",
+  "generated_at_utc": "2026-12-11T10:52:28.279088+00:00",
+  "mode": "builtin_wild_suite",
+  "summary": {
+    "total_cases": 3,
+    "passed_assertions": 3,
+    "all_source_immutable": true,
+    "all_format_valid": true,
+    "zero_false_positive_verified": true
+  },
+  "cases": [
+    {
+      "case_id": "W1",
+      "title": "多页 MCU + 传感器混合信号板",
+      "source_name": "w1_multipage_mcu_sensor_mixed.eprj3",
+      "source_immutable_verified": true,
+      "format_validate_ok": true,
+      "page_count": 2,
+      "pages": [
+        {
+          "sheet_name": "Page1.esch2",
+          "rel_path": "sch/Schematic1/Page1.esch2",
+          "component_count": 7,
+          "analog_count": 2,
+          "digital_ignored_count": 5
+        },
+        {
+          "sheet_name": "Page2.esch2",
+          "rel_path": "sch/Schematic1/Page2.esch2",
+          "component_count": 19,
+          "analog_count": 19,
+          "digital_ignored_count": 0
+        }
+      ],
+      "inferred_vcc_pos_v": 5.0,
+      "inferred_vcc_neg_v": 0.0,
+      "is_dual_supply": false,
+      "ground_aliases": [
+        "AGND",
+        "DGND"
+      ],
+      "primary_opamp": "LM358_BASIC",
+      "detected_aux_analog_parts": [],
+      "ignored_digital_count": 5,
+      "ignored_digital_components": [
+        "J_USB:USB-TYPE-C-16P",
+        "LED1:LED-0805-GREEN",
+        "U_LDO:AMS1117-3.3",
+        "U_MCU:STM32F103C8T6",
+        "Y1:CRYSTAL-8MHZ-3225"
+      ],
+      "filter_cap_dielectrics": {
+        "C_SK1": "X7R",
+        "C_SK2": "X7R"
+      },
+      "test_point_designators": [
+        "TP_GND",
+        "TP_S1",
+        "TP_VBIAS",
+        "TP_VOUT"
+      ],
+      "overall_status": "FAIL",
+      "expected_status": "FAIL",
+      "defect_count": 7,
+      "found_defect_codes": [
+        "CLIPPING_HIGH_RAIL",
+        "FILTER_CAP_DIELECTRIC_X7R",
+        "MC_YIELD_LOW",
+        "NON_R2R_LARGE_SWING_RISK",
+        "THD_EXCESSIVE",
+        "VOUT_PP_COMPRESSED"
+      ],
+      "expected_defect_codes": [
+        "CLIPPING_HIGH_RAIL",
+        "FILTER_CAP_DIELECTRIC_X7R",
+        "NON_R2R_LARGE_SWING_RISK"
+      ],
+      "red_team_score_100": 0,
+      "visual_score_100": 100,
+      "spice_status": "FAIL",
+      "thd_pct": 22.0406,
+      "mc_yield_pct": 76.67,
+      "benchmark_assertion_pass": true
+    },
+    {
+      "case_id": "W2",
+      "title": "非标 5V0 电源 + NE5532DR 欠压 + 缺去耦 + U? 位号",
+      "source_name": "w2_nonstd_rail_ne5532_nodecap_badtp.eprj3",
+      "source_immutable_verified": true,
+      "format_validate_ok": true,
+      "page_count": 1,
+      "pages": [
+        {
+          "sheet_name": "Page1.esch2",
+          "rel_path": "sch/Schematic1/Page1.esch2",
+          "component_count": 15,
+          "analog_count": 15,
+          "digital_ignored_count": 0
+        }
+      ],
+      "inferred_vcc_pos_v": 5.0,
+      "inferred_vcc_neg_v": 0.0,
+      "is_dual_supply": false,
+      "ground_aliases": [
+        "AGND"
+      ],
+      "primary_opamp": "NE5532",
+      "detected_aux_analog_parts": [],
+      "ignored_digital_count": 0,
+      "ignored_digital_components": [],
+      "filter_cap_dielectrics": {
+        "C_SK1": "C0G",
+        "C_SK2": "C0G"
+      },
+      "test_point_designators": [
+        "U?"
+      ],
+      "overall_status": "FAIL",
+      "expected_status": "FAIL",
+      "defect_count": 13,
+      "found_defect_codes": [
+        "CLIPPING_HIGH_RAIL",
+        "CLIPPING_LOW_RAIL",
+        "MISSING_DECOUPLING_CAP",
+        "MISSING_TEST_POINTS",
+        "NON_R2R_LARGE_SWING_RISK",
+        "OPAMP_SUPPLY_VIOLATION",
+        "PRECISION_RESISTOR_MISSING",
+        "TEST_POINT_BAD_DESIGNATOR",
+        "TEST_POINT_BAD_SILKSCREEN_REF",
+        "THD_EXCESSIVE",
+        "UNANNOTATED_DESIGNATOR",
+        "VISUAL_MISSING_TEST_POINTS",
+        "VOUT_PP_COMPRESSED"
+      ],
+      "expected_defect_codes": [
+        "OPAMP_SUPPLY_VIOLATION",
+        "MISSING_DECOUPLING_CAP",
+        "UNANNOTATED_DESIGNATOR",
+        "TEST_POINT_BAD_SILKSCREEN_REF"
+      ],
+      "red_team_score_100": 0,
+      "visual_score_100": 0,
+      "spice_status": "FAIL",
+      "thd_pct": 3.7804,
+      "mc_yield_pct": 93.33,
+      "benchmark_assertion_pass": true
+    },
+    {
+      "case_id": "W3",
+      "title": "工业双电源精密采集板（TPS60403 + INA199B1 + OPA2333 + C0G — 0 误报基线）",
+      "source_name": "w3_industrial_dual_rail_zero_fp.eprj3",
+      "source_immutable_verified": true,
+      "format_validate_ok": true,
+      "page_count": 2,
+      "pages": [
+        {
+          "sheet_name": "Page1.esch2",
+          "rel_path": "sch/Schematic1/Page1.esch2",
+          "component_count": 7,
+          "analog_count": 7,
+          "digital_ignored_count": 0
+        },
+        {
+          "sheet_name": "Page2.esch2",
+          "rel_path": "sch/Schematic1/Page2.esch2",
+          "component_count": 19,
+          "analog_count": 19,
+          "digital_ignored_count": 0
+        }
+      ],
+      "inferred_vcc_pos_v": 5.0,
+      "inferred_vcc_neg_v": -5.0,
+      "is_dual_supply": true,
+      "ground_aliases": [
+        "AGND"
+      ],
+      "primary_opamp": "OPA2333",
+      "detected_aux_analog_parts": [
+        "D_ESD1:USBLC6_2SC6",
+        "U_CP:TPS60403",
+        "U_CSA:INA199B1"
+      ],
+      "ignored_digital_count": 0,
+      "ignored_digital_components": [],
+      "filter_cap_dielectrics": {
+        "C_SK1": "C0G",
+        "C_SK2": "C0G"
+      },
+      "test_point_designators": [
+        "TP_GND",
+        "TP_S1",
+        "TP_VBIAS",
+        "TP_VOUT"
+      ],
+      "overall_status": "PASS",
+      "expected_status": "PASS",
+      "defect_count": 0,
+      "found_defect_codes": [],
+      "expected_defect_codes": [],
+      "red_team_score_100": 100,
+      "visual_score_100": 100,
+      "spice_status": "PASS",
+      "thd_pct": 0.1146,
+      "mc_yield_pct": 100.0,
+      "benchmark_assertion_pass": true
+    }
+  ]
+}

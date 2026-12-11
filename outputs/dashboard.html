@@ -149,15 +149,15 @@
       </div>
       <div class="meta-right">
         <div>分支：<code>dev/v2.0</code> · 零外部依赖离线看板</div>
-        <div>生成时间：2026-12-11 08:38:55 UTC</div>
+        <div>生成时间：2026-12-11 10:53:53 UTC</div>
       </div>
     </header>
 
     <section class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">自动化回归测试</div>
-        <div class="kpi-val green">73 / 73 PASS</div>
-        <div class="kpi-sub">Phase 1–8A 全栈离线可复现</div>
+        <div class="kpi-val green">92 / 92 PASS</div>
+        <div class="kpi-sub">Phase 1–9C 全栈离线可复现</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">24 变异体召回压测</div>
@@ -191,18 +191,18 @@
       </div>
       <div class="kpi">
         <div class="kpi-label">立创白名单 &amp; MCP 生态</div>
-        <div class="kpi-val blue">40 料号 · 12 工具</div>
+        <div class="kpi-val blue">40 料号 · 14 工具</div>
         <div class="kpi-sub">v4.0.0 全实测 · 零依赖 stdio JSON-RPC</div>
       </div>
     </section>
 
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" onclick="switchTab('tab-audit', this)">1. 存量 .eprj3 重构</button>
+      <button class="tab-btn active" onclick="switchTab('tab-audit', this)">1. 存量 .eprj3 重构 &amp; 野生体检</button>
       <button class="tab-btn" onclick="switchTab('tab-pareto', this)">2. 帕累托 &amp; 国产平替 SMT</button>
-      <button class="tab-btn" onclick="switchTab('tab-phys', this)">3. 寄生反标 / 实板排错 / ADC</button>
+      <button class="tab-btn" onclick="switchTab('tab-phys', this)">3. 寄生 / 示波器 / 噪声温漂 / ADC</button>
       <button class="tab-btn" onclick="switchTab('tab-mut', this)">4. 24 变异体召回 &amp; MCP 生态</button>
       <button class="tab-btn" onclick="switchTab('tab-cal', this)">5. 软硬校准 &amp; 调试手册</button>
-      <button class="tab-btn" onclick="switchTab('tab-visual', this)">6. 视觉审板 &amp; 记忆库</button>
+      <button class="tab-btn" onclick="switchTab('tab-visual', this)">6. 视觉审板 / 双板打样 &amp; 记忆库</button>
       <button class="tab-btn" onclick="switchTab('tab-bench', this)">7. 回归 &amp; 多模型兼容</button>
     </nav>
 
@@ -257,6 +257,17 @@
     </figure>
           </div>
         </div>
+      </div>
+      <div class="card">
+        <h2>Phase 9C：野生 <code>.eprj3</code> 多页 / 非标电源 / 混合信号实战体检（<code>outputs/wild_eprj3_audit_report.json</code>）</h2>
+        <div class="callout">
+          支持跨页聚合（<code>sch/**/*.esch2</code>）、欧标阻容（<code>4k7/4n7/0.1u</code>）、野生电源别名（<code>+5V/5V0/AVCC/VEE/AGND</code>）与数字外围（STM32/USB/LDO/晶振）安全隔离：
+          <strong>3/3 精准判别</strong> · 源工程 SHA-256 全部不变=<code>True</code> · 工业双电源健康板 <strong>0 误报=True</strong>。
+        </div>
+        <table>
+          <thead><tr><th>野生用例</th><th>页数 / 数字隔离</th><th>推断供电轨 / 地</th><th>主运放 &amp; 扩展模拟件</th><th>实测结论</th><th>检出缺陷码</th><th>红队 / 视觉</th></tr></thead>
+          <tbody><tr><td><strong>W1</strong><br><span class='muted small'>多页 MCU + 传感器混合信号板</span></td><td>2 页 · 隔离数字件 5</td><td><code>+5.0V</code><br><span class='muted small'>AGND/DGND</span></td><td><code>LM358_BASIC</code><br><span class='muted small'>—</span></td><td><span class="badge badge-fail">FAIL</span> <span class='muted small'>(预期 FAIL)</span></td><td class='small'><code>CLIPPING_HIGH_RAIL, FILTER_CAP_DIELECTRIC_X7R, MC_YIELD_LOW, NON_R2R_LARGE_SWING_RISK, THD_EXCESSIVE, VOUT_PP_COMPRESSED</code></td><td>0 / 100</td></tr><tr><td><strong>W2</strong><br><span class='muted small'>非标 5V0 电源 + NE5532DR 欠压 + 缺去耦 + U? 位号</span></td><td>1 页 · 隔离数字件 0</td><td><code>+5.0V</code><br><span class='muted small'>AGND</span></td><td><code>NE5532</code><br><span class='muted small'>—</span></td><td><span class="badge badge-fail">FAIL</span> <span class='muted small'>(预期 FAIL)</span></td><td class='small'><code>CLIPPING_HIGH_RAIL, CLIPPING_LOW_RAIL, MISSING_DECOUPLING_CAP, MISSING_TEST_POINTS, NON_R2R_LARGE_SWING_RISK, OPAMP_SUPPLY_VIOLATION, PRECISION_RESISTOR_MISSING, TEST_POINT_BAD_DESIGNATOR, TEST_POINT_BAD_SILKSCREEN_REF, THD_EXCESSIVE, UNANNOTATED_DESIGNATOR, VISUAL_MISSING_TEST_POINTS, VOUT_PP_COMPRESSED</code></td><td>0 / 0</td></tr><tr><td><strong>W3</strong><br><span class='muted small'>工业双电源精密采集板（TPS60403 + INA199B1 + OPA2333 + C0G — 0 误报基线）</span></td><td>2 页 · 隔离数字件 0</td><td><code>+5.0V / -5.0V</code><br><span class='muted small'>AGND</span></td><td><code>OPA2333</code><br><span class='muted small'>D_ESD1:USBLC6_2SC6, U_CP:TPS60403, U_CSA:INA199B1</span></td><td><span class="badge badge-pass">PASS</span> <span class='muted small'>(预期 PASS)</span></td><td class='small'><code>无（0 缺陷 / 0 误报）</code></td><td>100 / 100</td></tr></tbody>
+        </table>
       </div>
     </section>
 
@@ -344,6 +355,54 @@
         </table>
       </div>
       <div class="card">
+        <h2>Phase 9A：示波器 <code>.csv</code> 原始波形直连 FFT 解析 &amp; Bench-to-SPICE 自动反演（MCP #13）</h2>
+        <div class="callout">
+          兼容 Rigol / Tektronix / Keysight / 通用 CSV：实测文件 <code>rigol_board_a_lm358_capture.csv</code>（识别格式 <code>rigol</code>，<code>1600</code> 点），自动提取 <code>TP_VOUT</code> 基频 <code>99.99 Hz</code>、THD <strong>24.98%</strong>、平顶削波 <code>clipping_top=True</code> → 直驱 9 组 <code>ngspice-47</code> 假设 <strong>Top-1 命中 <code>WRONG_OPAMP_NON_R2R_CLIPPING</code></strong>（残差 <code>0.0153</code>）。
+        </div>
+        
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>示波器 .csv 时域削波标注 + Hann 窗 FFT 谐波频谱反演图</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="bench_csv_diagnosis_plot.png" alt="示波器 .csv 时域削波标注 + Hann 窗 FFT 谐波频谱反演图" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>左图：实测通道时域平顶削波自动检出；右图：Hann 窗 rfft 谐波失真 dBc 分布与 Top-1 根因/返修结论。</figcaption>
+    </figure>
+      </div>
+      <div class="card">
+        <h2>Phase 9B：逐级精密噪声拆解 &amp; -20°C ~ +85°C 全温区温漂误差预算（MCP #14）</h2>
+        <div class="callout">
+          <strong>解析 RSS vs <code>ngspice-47 .noise</code> 交叉校验</strong>：合成输出噪声 <code>49.922 µVrms</code> vs 实测 <code>49.911 µVrms</code>（<strong>偏差仅 0.02%</strong>）；主噪源 <code>opamp_voltage_noise_en</code>；全温区直流精度最优推荐 <code>OPA2376</code>。
+        </div>
+        <div class="two-col">
+          <div>
+            <h3>4 源逐级输出噪声功率贡献拆解</h3>
+            <table>
+              <thead><tr><th>噪声贡献源</th><th>输出 RMS 噪声</th><th>功率占比</th></tr></thead>
+              <tbody><tr><td><strong>运放电压噪声 (e_n)</strong></td><td><code>46.7930 µVrms</code></td><td><strong>87.86%</strong></td></tr><tr><td><strong>运放电流噪声 (i_n)</strong></td><td><code>0.0073 µVrms</code></td><td><strong>0.00%</strong></td></tr><tr><td><strong>增益网络电阻热噪声 (R_F/R_G/R_IN)</strong></td><td><code>17.3350 µVrms</code></td><td><strong>12.06%</strong></td></tr><tr><td><strong>滤波网络电阻热噪声 (R_SK1/R_SK2)</strong></td><td><code>1.4270 µVrms</code></td><td><strong>0.08%</strong></td></tr></tbody>
+            </table>
+          </div>
+          <div>
+            <h3>-20°C ~ +85°C 全温区直流折合输入误差对比</h3>
+            <table>
+              <thead><tr><th>运放</th><th>Vos / 温漂</th><th>最劣 RTI 误差</th><th>满量程占比</th><th>16-bit ENOB 损失</th></tr></thead>
+              <tbody><tr><td><code>MCP6002</code></td><td>4500.0 µV / 2.00 µV/°C</td><td><strong>5075.69 µV</strong></td><td>6.0425%</td><td>11.69 bits</td></tr><tr><td><code>OPA2333</code></td><td>10.0 µV / 0.05 µV/°C</td><td><strong>524.85 µV</strong></td><td>0.6248%</td><td>8.41 bits</td></tr><tr><td><code>GS8552</code></td><td>15.0 µV / 0.05 µV/°C</td><td><strong>409.24 µV</strong></td><td>0.4872%</td><td>8.05 bits</td></tr><tr><td><code>TP5552</code></td><td>5.0 µV / 0.05 µV/°C</td><td><strong>278.32 µV</strong></td><td>0.3313%</td><td>7.50 bits</td></tr><tr><td><code>OPA2376</code></td><td>25.0 µV / 0.30 µV/°C</td><td><strong>134.17 µV</strong></td><td>0.1597%</td><td>6.44 bits</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="margin-top: 14px;">
+          
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>逐级噪声功率拆解 + 全温区失调漂移对比图（MCP6002 vs OPA2333 vs GS8552 vs OPA2376）</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="precision_error_budget_chart.png" alt="逐级噪声功率拆解 + 全温区失调漂移对比图（MCP6002 vs OPA2333 vs GS8552 vs OPA2376）" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>左图：4 源噪声占比与 ngspice-47 0.02% 对齐；右图：-20°C 到 +85°C 全温区零漂移运放压制直流误差。</figcaption>
+    </figure>
+        </div>
+      </div>
+      <div class="card">
         <h2>Phase 7B：ADC 采样电荷反冲（Kickback）开关电容 RC 驱动闭环</h2>
         <div class="callout">
           基于 <code>ngspice-47</code> 两相先断后通（Break-Before-Make）开关电容瞬态模型，实测检出直连 ADC 的采样跌落与建立超标（&gt; 0.5 LSB），自动搜索 E24/0805 <code>C0G</code> 阻容组合压降至 <strong>&lt; 0.5 LSB</strong>。
@@ -391,20 +450,21 @@
       </div>
       <div class="two-col">
         <div class="card">
-          <h3>零依赖标准 MCP Server（共 12 个工程工具）</h3>
+          <h3>零依赖标准 MCP Server（共 14 个工程工具）</h3>
           <p class="muted small">纯 Python 标准库 stdio JSON-RPC 2.0 实现（<code>engine/mcp_server.py</code>），支持 Claude Code / Antigravity / Trae / Cline 即插即用。</p>
-          <ul class="patch-list"><li><code>#1 query_engineering_memory</code> — <span class='muted small'>Query AFE-Pilot&#x27;s long-term engineering pitfall memory (`memory/lessons_learned.json`) before designing to avoid known failure modes (e.g., LM358 single-supply rail clipping, X7R filter capacitors, illegal TP designators).</span></li><li><code>#2 parse_afe_spec</code> — <span class='muted small'>Parse a natural-language analog front-end requirement (bridge sensor, photodiode TIA, biopotential 50Hz notch, general AFE) into structured specs, missing electrical boundaries, clarifying questions, and engineering defaults.</span></li><li><code>#3 explore_pareto_candidates</code> — <span class='muted small'>Run 3-branch parallel Pareto cost-vs-SNR-vs-yield exploration with real ngspice-47 &amp; Monte Carlo evaluation, automatically filtering supply-rail violations (e.g., excluding NE5532 on 5V/3.3V).</span></li><li><code>#4 simulate_and_heal_afe</code> — <span class='muted small'>Synthesize E24/0805 parameters and run real ngspice-47 closed-loop simulation &amp; self-healing for standard AFE or specialized topologies (`ina_afe`, `tia_afe`, `notch_50hz`).</span></li><li><code>#5 run_red_team_audit</code> — <span class='muted small'>Execute AFE-Pilot&#x27;s red-team hardware critic to catch defects missed by native ERC/DRC: X7R filter caps, op-amp supply violations, non-R2R large-swing clipping risks, missing 1% precision parts, missing calibration, and bad/missing TP_* test points.</span></li><li><code>#6 audit_and_refactor_eprj3</code> — <span class='muted small'>Perform read-only SHA-256 isolated reverse audit (SPICE + Red-Team + Visual + lceda-pro format validate) and memory-guided incremental auto-refactor on a legacy `.eprj3` project.</span></li><li><code>#7 generate_firmware_calibration</code> — <span class='muted small'>Generate ADS1115 joint hardware-software calibration drivers (C99 `.h`/`.c` + Python) achieving &lt;0.05% error and an automated bench power-up debug manual with TP_* targets.</span></li><li><code>#8 build_afe_in_jlceda</code> — <span class='muted small'>Plan and optionally execute JLCEDA Pro CLI schematic/PCB generation, ERC/netlist/DRC verification, and manufacturing export. Defaults to safe `dry_run=true` offline layout/TP validation to avoid accidental long desktop sessions.</span></li><li><code>#9 onboard_custom_part</code> — <span class='muted small'>Safely onboard an external op-amp, INA, or current-sense amplifier outside the built-in whitelist via a 4-gate pipeline: static spec/pin_map check, offline or live lceda-pro CLI metadata check, physical ngspice-47 .subckt synthesis, and real .op/.ac/.noise/rail-clamp smoke verification. Registers into an isolated custom registry only if all 4 gates PASS.</span></li><li><code>#10 back_annotate_pcb_parasitics</code> — <span class='muted small'>Extract high-Z PCB trace &amp; pad parasitic capacitances from `pcb_layout_meta.json`, back-annotate them into real `ngspice-47` post-layout simulations (`standard_afe` and/or `tia_afe`), detect peaking or cutoff drift, and automatically compute &amp; verify C_f compensation and layout trace-length limits.</span></li><li><code>#11 diagnose_bench_measurements</code> — <span class='muted small'>Bench-to-SPICE physical fault inversion engine: takes real multimeter/oscilloscope probe readings on TP_VBIAS, TP_S1, and TP_VOUT, simulates 9 physical hypotheses (1 healthy + 8 real hardware faults) in ngspice-47 under exact bench stimulus, and returns Top-K ranked root causes with confidence scores, next probe checks, and SMD rework actions.</span></li><li><code>#12 design_adc_kickback_filter</code> — <span class='muted small'>Synthesize and verify an E24/C0G RC charge-bucket filter (R_kick + C_kick) between an AFE op-amp output and a SAR or Delta-Sigma ADC input (including ADS1115 C37593) using real ngspice-47 switched-capacitor transient simulation until settling error converges to &lt; 0.5 LSB.</span></li></ul>
+          <ul class="patch-list"><li><code>#1 query_engineering_memory</code> — <span class='muted small'>Query AFE-Pilot&#x27;s long-term engineering pitfall memory (`memory/lessons_learned.json`) before designing to avoid known failure modes (e.g., LM358 single-supply rail clipping, X7R filter capacitors, illegal TP designators).</span></li><li><code>#2 parse_afe_spec</code> — <span class='muted small'>Parse a natural-language analog front-end requirement (bridge sensor, photodiode TIA, biopotential 50Hz notch, general AFE) into structured specs, missing electrical boundaries, clarifying questions, and engineering defaults.</span></li><li><code>#3 explore_pareto_candidates</code> — <span class='muted small'>Run 3-branch parallel Pareto cost-vs-SNR-vs-yield exploration with real ngspice-47 &amp; Monte Carlo evaluation, automatically filtering supply-rail violations (e.g., excluding NE5532 on 5V/3.3V).</span></li><li><code>#4 simulate_and_heal_afe</code> — <span class='muted small'>Synthesize E24/0805 parameters and run real ngspice-47 closed-loop simulation &amp; self-healing for standard AFE or specialized topologies (`ina_afe`, `tia_afe`, `notch_50hz`).</span></li><li><code>#5 run_red_team_audit</code> — <span class='muted small'>Execute AFE-Pilot&#x27;s red-team hardware critic to catch defects missed by native ERC/DRC: X7R filter caps, op-amp supply violations, non-R2R large-swing clipping risks, missing 1% precision parts, missing calibration, and bad/missing TP_* test points.</span></li><li><code>#6 audit_and_refactor_eprj3</code> — <span class='muted small'>Perform read-only SHA-256 isolated reverse audit (SPICE + Red-Team + Visual + lceda-pro format validate) and memory-guided incremental auto-refactor on a legacy `.eprj3` project.</span></li><li><code>#7 generate_firmware_calibration</code> — <span class='muted small'>Generate ADS1115 joint hardware-software calibration drivers (C99 `.h`/`.c` + Python) achieving &lt;0.05% error and an automated bench power-up debug manual with TP_* targets.</span></li><li><code>#8 build_afe_in_jlceda</code> — <span class='muted small'>Plan and optionally execute JLCEDA Pro CLI schematic/PCB generation, ERC/netlist/DRC verification, and manufacturing export. Defaults to safe `dry_run=true` offline layout/TP validation to avoid accidental long desktop sessions.</span></li><li><code>#9 onboard_custom_part</code> — <span class='muted small'>Safely onboard an external op-amp, INA, or current-sense amplifier outside the built-in whitelist via a 4-gate pipeline: static spec/pin_map check, offline or live lceda-pro CLI metadata check, physical ngspice-47 .subckt synthesis, and real .op/.ac/.noise/rail-clamp smoke verification. Registers into an isolated custom registry only if all 4 gates PASS.</span></li><li><code>#10 back_annotate_pcb_parasitics</code> — <span class='muted small'>Extract high-Z PCB trace &amp; pad parasitic capacitances from `pcb_layout_meta.json`, back-annotate them into real `ngspice-47` post-layout simulations (`standard_afe` and/or `tia_afe`), detect peaking or cutoff drift, and automatically compute &amp; verify C_f compensation and layout trace-length limits.</span></li><li><code>#11 diagnose_bench_measurements</code> — <span class='muted small'>Bench-to-SPICE physical fault inversion engine: takes real multimeter/oscilloscope probe readings on TP_VBIAS, TP_S1, and TP_VOUT, simulates 9 physical hypotheses (1 healthy + 8 real hardware faults) in ngspice-47 under exact bench stimulus, and returns Top-K ranked root causes with confidence scores, next probe checks, and SMD rework actions.</span></li><li><code>#12 design_adc_kickback_filter</code> — <span class='muted small'>Synthesize and verify an E24/C0G RC charge-bucket filter (R_kick + C_kick) between an AFE op-amp output and a SAR or Delta-Sigma ADC input (including ADS1115 C37593) using real ngspice-47 switched-capacitor transient simulation until settling error converges to &lt; 0.5 LSB.</span></li><li><code>#13 diagnose_oscilloscope_csv</code> — <span class='muted small'>Parse raw laboratory oscilloscope CSV waveforms (Rigol, Tektronix, Keysight, or generic multi-column CSV), extract DC/Vpp/fundamental frequency/Hann-window FFT THD%/clipping/HF-oscillation flags, invert against 9 real ngspice-47 physical fault hypotheses, and render a dual-panel time+FFT diagnostic plot.</span></li><li><code>#14 analyze_precision_error_budget</code> — <span class='muted small'>Compute stage-by-stage AFE noise budget (e_n, i_n, gain resistors, filter resistors) cross-checked against real ngspice-47 .noise simulation, plus full-temperature (-20C to +85C) DC offset &amp; thermal drift comparison across general and zero-drift op-amps (MCP6002, OPA2333, GS8552, TP5552, OPA2376).</span></li></ul>
         </div>
         <div class="card">
           <h3>立创硬件分层白名单 v4.0.0（共 40 颗实测料号）</h3>
           <p class="muted small">全部通过本地 <code>lceda-pro 4.1.126</code> 核验真实 LCSC 料号、封装、基础/扩展库属性与 <code>pin_map</code>，并支持 <code>engine/part_onboarder.py</code> 动态校验入库新器件。</p>
           <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;"><span class="badge badge-info">opamps: 12</span> <span class="badge badge-info">passives: 10</span> <span class="badge badge-info">headers_2p54mm: 4</span> <span class="badge badge-info">instrumentation_amps: 3</span> <span class="badge badge-info">references_and_protection: 5</span> <span class="badge badge-info">mixed_signal_and_test: 4</span> <span class="badge badge-info">current_sense_amps: 1</span> <span class="badge badge-info">power_inverters: 1</span></div>
-          <h3 style="margin-top: 16px;">多拓扑全链路原理图 / PCB 成板支持（Phase 7B）</h3>
+          <h3 style="margin-top: 16px;">多拓扑全链路原理图 / PCB 成板支持（Phase 7B &amp; 9B）</h3>
           <ul class="patch-list">
             <li><code>standard_afe</code> — 单电源同相放大 + 二阶 Sallen-Key 巴特沃斯低通</li>
             <li><code>ina_afe</code> — <code>INA333 (C19450)</code> 差分仪放（严格 <code>pin_map</code> 解耦）</li>
             <li><code>tia_afe</code> — 光电二极管跨阻放大（含 <code>C_f</code> 相位补偿）</li>
             <li><code>notch_50hz</code> — 50Hz 双 T 有源工频陷波（实测深度 &gt; 20 dB）</li>
+            <li><code>current_sense_afe</code> — <code>INA199B1 (C398920)</code> 电流检测 + <code>TPS60403</code> 负压泵 / <code>USBLC6</code> ESD</li>
           </ul>
         </div>
       </div>
@@ -465,13 +525,43 @@
     </figure>
       </div>
       <div class="card">
+        <h2>Phase 8B：双板 Sim-to-Real 嘉立创投板制造包（50mm × 40mm · Gerber / BOM / CPL 5 重门禁）</h2>
+        <div class="callout">
+          由本地 <code>lceda-pro 4.1.126</code> 实机导出并校验 <strong>Board A（LM358+X7R 缺陷对照组）</strong> 与 <strong>Board B（MCP6002+C0G+4×TP_* 自愈重构组，附国产平替 TP5552 BOM）</strong>，双板均实现 <strong>14 层 Gerber 齐备 / BOM-CPL 100% 对齐 / 50×40mm 零越界 / ERC=0 / DRC=0</strong>，并生成实验室点测核对表 <code>outputs/sim_to_real_bench_checklist.md</code>。
+        </div>
+        <table>
+          <thead><tr><th>投板分组</th><th>核心器件与滤波材质</th><th>制造包文件核验</th><th>SPICE 实测对照</th><th>EDA 电气门禁</th><th>5 重校验</th></tr></thead>
+          <tbody><tr><td><strong>Board A（重构前缺陷对照组）</strong></td><td><code>LM358</code> (C5145450) · 滤波 <code>X7R</code></td><td>14 层 Gerber · BOM/CPL 18 件 · TP 0 颗</td><td>THD <strong>23.961%</strong> · 削波=True</td><td>ERC=0 · DRC=0 · 飞线=0</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td><strong>Board B（AFE-Pilot 自愈重构组 + TP5552 平替 BOM）</strong></td><td><code>MCP6002</code> (C116706) · 滤波 <code>C0G</code></td><td>14 层 Gerber · BOM/CPL 22 件 · TP 4 颗</td><td>THD <strong>0.129%</strong> · 削波=False</td><td>ERC=0 · DRC=0 · 飞线=0</td><td><span class="badge badge-pass">PASS</span></td></tr></tbody>
+        </table>
+        <div class="two-col" style="margin-top: 14px;">
+          
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>Board A（重构前对照）：LM358 + X7R（无 TP）顶层 2D 渲染</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="sim_to_real/board_a_before_lm358_x7r/visual/pcb_top_2d.png" alt="Board A（重构前对照）：LM358 + X7R（无 TP）顶层 2D 渲染" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>保留 5V 顶轨削波对照基线（THD 23.96%），用于实板对比演示。</figcaption>
+    </figure>
+          
+    <figure class="img-card">
+      <div class="img-header">
+        <strong>Board B（自愈重构版）：MCP6002 + C0G + 4×TP_* 顶层 2D 渲染</strong>
+        <span class="zoom-hint">点击放大</span>
+      </div>
+      <img src="sim_to_real/board_b_after_mcp6002_c0g_tp/visual/pcb_top_2d.png" alt="Board B（自愈重构版）：MCP6002 + C0G + 4×TP_* 顶层 2D 渲染" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+      <figcaption>轨到轨无削波（THD 0.13%），配齐 TP_GND/TP_VBIAS/TP_S1/TP_VOUT 与 TP5552 替换 BOM。</figcaption>
+    </figure>
+        </div>
+      </div>
+      <div class="card">
         <h2>跨任务长期避坑记忆库（<code>memory/lessons_learned.json</code> · 共 5 条）</h2>
         <p class="muted small">SPICE 自愈、红队审查与存量重构捕获到的真实缺陷均沉淀为结构化规则，新任务算参前自动预检索注入，实现 2 轮试错 → 1 轮直通。</p>
         <div class="lesson-grid">
         <div class="lesson-card">
           <div class="lesson-head">
             <code>red_team_filter_cap_must_be_c0g</code>
-            <span class="badge badge-info">Source: red_team_critic | Hits: 6</span>
+            <span class="badge badge-info">Source: red_team_critic | Hits: 5</span>
           </div>
           <p class="small"><strong>触发症状：</strong><code>FILTER_CAP_DIELECTRIC_X7R</code></p>
           <p class="small"><strong>根因沉淀：</strong>Active Sallen-Key filter capacitor C_SK1 (10nF) uses Class-II dielectric &#x27;X7R&#x27; instead of Class-I C0G/NP0; DC bias &amp; thermal drift will shift fc and Q.</p>
@@ -480,7 +570,7 @@
         <div class="lesson-card">
           <div class="lesson-head">
             <code>spice_self_heal_avoid_lm358_single_supply_large_swing</code>
-            <span class="badge badge-info">Source: spice_self_heal | Hits: 6</span>
+            <span class="badge badge-info">Source: spice_self_heal | Hits: 5</span>
           </div>
           <p class="small"><strong>触发症状：</strong><code>CLIPPING_HIGH_RAIL,THD_EXCESSIVE</code></p>
           <p class="small"><strong>根因沉淀：</strong>LM358 clips near Vcc-1.5V (~3.5V on 5V rail) under large single-supply swings; MCP6002 resolves clipping.</p>

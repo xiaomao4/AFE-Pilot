@@ -250,19 +250,29 @@ def validate_esch2_files(project_dir: Path) -> dict[str, Any]:
 
 
 def parse_si_value(raw: str | None) -> float | None:
-    """Parse human-readable passive value strings like '330kΩ', '6.8k', '10nF', '4.7n', '10uF' into SI float."""
+    """Parse human-readable passive values including European shorthand & trailing specs.
+
+    Supported examples:
+      - Standard: '330kΩ', '6.8k', '10nF', '4.7n', '10uF', '0.1u', '100n'
+      - European shorthand: '4k7' (4700), '10k5' (10500), '1M2' (1.2e6), '47R' (47),
+        '0R1' (0.1), 'R10' (0.1), '4u7' (4.7e-6), '2n2' (2.2e-9), '4p7' (4.7e-12)
+      - Trailing ratings/dielectrics: '100n 50V X7R', '10nF C0G ±1%', '4k7 1% 0805'
+    """
     if not raw:
         return None
-    s = str(raw).strip().replace("Ω", "").replace("ohm", "").replace("OHM", "").replace("F", "").replace("f", "")
-    s = s.replace("µ", "u").replace("μ", "u").strip()
-    m = re.match(r"^([+-]?\d+(?:\.\d+)?)\s*(Meg|M|k|K|m|u|n|p)?$", s)
-    if not m:
+    text = str(raw).strip()
+    if not text:
         return None
-    num = float(m.group(1))
-    pref = m.group(2) or ""
-    scale = {
+    # Take the first whitespace-separated token that starts with a digit or R (e.g. '4k7 1% 0805' -> '4k7')
+    token = text.split()[0]
+    s = token.replace("Ω", "").replace("ohm", "").replace("OHM", "").replace("F", "").replace("f", "")
+    s = s.replace("µ", "u").replace("μ", "u").strip()
+    scale_map = {
         "": 1.0,
+        "R": 1.0,
+        "r": 1.0,
         "Meg": 1e6,
+        "MEG": 1e6,
         "M": 1e6,
         "k": 1e3,
         "K": 1e3,
@@ -270,8 +280,160 @@ def parse_si_value(raw: str | None) -> float | None:
         "u": 1e-6,
         "n": 1e-9,
         "p": 1e-12,
-    }.get(pref, 1.0)
-    return num * scale
+    }
+    # 1. Leading-R shorthand: 'R10' -> 0.1, 'R47' -> 0.47
+    m_lead_r = re.match(r"^[Rr](\d+)$", s)
+    if m_lead_r:
+        return float(f"0.{m_lead_r.group(1)}")
+
+    # 2. European infix shorthand: '4k7', '10k5', '4n7', '2u2', '47R5', '0R1'
+    m_eu = re.match(r"^([+-]?\d+)(Meg|MEG|M|k|K|m|u|n|p|R|r)(\d+)$", s)
+    if m_eu:
+        whole, pref, frac = m_eu.group(1), m_eu.group(2), m_eu.group(3)
+        return float(f"{whole}.{frac}") * scale_map[pref]
+
+    # 3. Standard numeric + optional SI prefix (including '47R' / '100R')
+    m = re.match(r"^([+-]?\d+(?:\.\d+)?)\s*(Meg|MEG|M|k|K|m|u|n|p|R|r)?$", s)
+    if not m:
+        return None
+    num = float(m.group(1))
+    pref = m.group(2) or ""
+    return num * scale_map.get(pref, 1.0)
+
+
+DIGITAL_OR_AUX_KEYWORDS = (
+    "STM32",
+    "ESP32",
+    "ATMEGA",
+    "RP2040",
+    "GD32",
+    "NRF52",
+    "MCU",
+    "CH340",
+    "CP2102",
+    "FT232",
+    "USB",
+    "TYPE-C",
+    "TYPE_C",
+    "AMS1117",
+    "XC6206",
+    "ME6211",
+    "LM1117",
+    "LDO",
+    "CRYSTAL",
+    "XTAL",
+    "OSCILLATOR",
+    "LED",
+    "TACT",
+    "SWITCH",
+    "BUTTON",
+    "KEY_",
+    "BOOT",
+    "RESET",
+)
+
+POSITIVE_RAIL_ALIASES: list[tuple[re.Pattern[str], float | None]] = [
+    # Explicit voltage in rail name: +5V, 5V0, VCC_5V, VDD_5V, +3V3, 3V3, 3.3V, +12V, +15V
+    (re.compile(r"^(?:\+)?(\d+)[Vv](\d+)$"), None),
+    (re.compile(r"^(?:\+)?(?:VCC|VDD|AVCC|AVDD|VCCA|VDDA|VBUS|VIN|PWR)[_\-]?(\d+(?:\.\d+)?)[Vv]$", re.I), None),
+    (re.compile(r"^(?:\+)?(?:VCC|VDD|AVCC|AVDD|VCCA|VDDA|VBUS|VIN|PWR)[_\-]?(\d+)[Vv](\d+)$", re.I), None),
+    (re.compile(r"^(?:\+)?(\d+(?:\.\d+)?)[Vv]$"), None),
+    # Generic analog positive rail aliases defaulting to 5.0V when no numeric suffix is given
+    (re.compile(r"^(?:VCC|AVCC|AVDD|VCCA|VDDA|V_ANA|VCC_ANA)$", re.I), 5.0),
+]
+
+NEGATIVE_RAIL_ALIASES: list[tuple[re.Pattern[str], float | None]] = [
+    (re.compile(r"^-(\d+)[Vv](\d+)$"), None),
+    (re.compile(r"^-(\d+(?:\.\d+)?)[Vv]$"), None),
+    (re.compile(r"^(?:VEE|AVEE|VSS_NEG|V_NEG|VNEG)[_\-]?(\d+(?:\.\d+)?)[Vv]$", re.I), None),
+    (re.compile(r"^(?:VEE|AVEE|VSS_NEG|V_NEG|VNEG)$", re.I), -5.0),
+]
+
+GROUND_ALIAS_RE = re.compile(r"^(?:GND|AGND|DGND|PGND|GND_ANA|GND_DIG|VSS|AVSS|COM|0V)$", re.I)
+
+
+def infer_power_rails(extracted: dict[str, Any]) -> dict[str, Any]:
+    """Normalize wild power/ground net aliases (e.g. +5V, 5V0, AVCC, +3V3, -5V, VEE, AGND)."""
+    raw_nets: list[str] = []
+    for nf in extracted.get("net_flags") or []:
+        n = str(nf.get("net") or "").strip()
+        if n:
+            raw_nets.append(n)
+    for n in extracted.get("nets") or []:
+        ns = str(n or "").strip()
+        if ns:
+            raw_nets.append(ns)
+    # Deduplicate preserving order
+    seen: set[str] = set()
+    unique_nets: list[str] = []
+    for n in raw_nets:
+        if n not in seen:
+            seen.add(n)
+            unique_nets.append(n)
+
+    pos_rails: list[dict[str, Any]] = []
+    neg_rails: list[dict[str, Any]] = []
+    gnd_aliases: list[str] = []
+
+    for net in unique_nets:
+        if GROUND_ALIAS_RE.match(net):
+            gnd_aliases.append(net)
+            continue
+
+        matched_neg = False
+        for pat, default_v in NEGATIVE_RAIL_ALIASES:
+            m = pat.match(net)
+            if m:
+                if default_v is not None:
+                    v_val = float(default_v)
+                elif len(m.groups()) == 2:
+                    v_val = -float(f"{m.group(1)}.{m.group(2)}")
+                else:
+                    v_val = -float(m.group(1))
+                neg_rails.append({"net": net, "voltage_v": round(v_val, 3)})
+                matched_neg = True
+                break
+        if matched_neg:
+            continue
+
+        for pat, default_v in POSITIVE_RAIL_ALIASES:
+            m = pat.match(net)
+            if m:
+                if default_v is not None:
+                    v_val = float(default_v)
+                elif len(m.groups()) == 2:
+                    v_val = float(f"{m.group(1)}.{m.group(2)}")
+                else:
+                    v_val = float(m.group(1))
+                pos_rails.append({"net": net, "voltage_v": round(v_val, 3)})
+                break
+
+    # Prefer explicit numeric analog/positive rails (e.g. +5V, 5V0, +3V3) over generic VCC default
+    explicit_pos = [r for r in pos_rails if re.search(r"\d", r["net"])]
+    analog_pos = [r for r in explicit_pos if r["voltage_v"] >= 4.5] or explicit_pos or pos_rails
+    vcc_pos_v = float(analog_pos[0]["voltage_v"]) if analog_pos else None
+    vcc_neg_v = float(neg_rails[0]["voltage_v"]) if neg_rails else 0.0
+
+    # If TPS60403 inverter is present without explicit numeric negative net, infer -vcc_pos_v
+    has_tps60403 = any(
+        c.get("catalog_key") == "TPS60403" for c in (extracted.get("components") or [])
+    )
+    if has_tps60403 and vcc_neg_v == 0.0 and vcc_pos_v is not None:
+        vcc_neg_v = -abs(vcc_pos_v)
+        neg_rails.append({"net": "VEE_INFERRED_TPS60403", "voltage_v": round(vcc_neg_v, 3)})
+
+    is_dual = vcc_neg_v < -0.1
+    span_v = (vcc_pos_v - vcc_neg_v) if (vcc_pos_v is not None) else None
+    return {
+        "positive_rails": pos_rails,
+        "negative_rails": neg_rails,
+        "ground_aliases": sorted(set(gnd_aliases)),
+        "vcc_pos_v": vcc_pos_v,
+        "vcc_neg_v": round(vcc_neg_v, 3),
+        "total_supply_span_v": round(span_v, 3) if span_v is not None else None,
+        "is_dual_supply": is_dual,
+        "has_charge_pump_tps60403": has_tps60403,
+    }
 
 
 def _infer_part_identity(
@@ -281,8 +443,9 @@ def _infer_part_identity(
     raw_tc: str | None,
     designator: str,
     catalog: dict[str, Any],
+    raw_value: str | None = None,
 ) -> dict[str, Any]:
-    """Match an extracted schematic component to the Phase 1 tiered whitelist.
+    """Match an extracted schematic component to the v4.0.0 tiered whitelist or isolate digital peripherals.
 
     Priority: explicit instance `Supplier Part` (LCSC) & `part_id` take precedence over
     embedded `device_title` so incremental component replacements resolve unambiguously.
@@ -290,46 +453,18 @@ def _infer_part_identity(
     wl = catalog["jlc_whitelist"]
     lcsc_up = (raw_lcsc or "").strip().upper()
     pid_up = (part_id or "").strip().upper()
+    val_up = (raw_value or "").strip().upper()
+    des_up = (designator or "").strip().upper()
     primary_blob = f"{lcsc_up} {pid_up}".strip()
-    full_blob = f"{primary_blob} {device_title}".upper()
+    full_blob = f"{primary_blob} {device_title} {val_up}".upper()
 
-    # 1. Dual op-amps (check exact instance LCSC / partId first, then fallback to full_blob)
-    for blob_check in (primary_blob, full_blob):
-        for op_key, op_wl in wl["opamps"].items():
-            if (
-                (lcsc_up and lcsc_up == op_wl["lcsc_part_id"].upper())
-                or op_key.upper() in blob_check
-                or op_wl["lcsc_part_id"].upper() in blob_check
-                or op_wl["device_name"].upper() in blob_check
-            ):
-                return {
-                    "category": "opamp",
-                    "catalog_key": op_key,
-                    "lcsc_part_id": op_wl["lcsc_part_id"],
-                    "footprint_name": op_wl["footprint_name"],
-                    "dielectric": None,
-                    "role": "opamp",
-                }
-
-    # 2. Instrumentation amplifiers
-    for ina_key, ina_wl in (wl.get("instrumentation_amps") or {}).items():
-        if ina_key.upper() in full_blob or ina_wl["lcsc_part_id"].upper() in full_blob:
-            return {
-                "category": "instrumentation_amp",
-                "catalog_key": ina_key,
-                "lcsc_part_id": ina_wl["lcsc_part_id"],
-                "footprint_name": ina_wl["footprint_name"],
-                "dielectric": None,
-                "role": "instrumentation_amp",
-            }
-
-    # 3. SMD Test Point TP_SMD_5015
+    # 0. SMD Test Point TP_SMD_5015 (check early so TP_* never gets misclassified)
     tp_wl = (wl.get("mixed_signal_and_test") or {}).get("TP_SMD_5015") or {}
     if (
         "5015" in full_blob
         or (tp_wl.get("lcsc_part_id") and tp_wl["lcsc_part_id"].upper() in full_blob)
         or "TEST-SMD" in full_blob
-        or designator.upper().startswith("TP_")
+        or des_up.startswith("TP_")
     ):
         return {
             "category": "test_point_smd",
@@ -340,16 +475,126 @@ def _infer_part_identity(
             "role": "test_point_smd",
         }
 
-    # 4. Capacitors (C0G/NP0 vs X7R — instance primary_blob + TC first)
-    if designator.upper().startswith("C") or "0805C0G" in full_blob or "CC0805" in full_blob or "C0805" in full_blob:
-        tc_upper = (raw_tc or "").upper()
+    # 1. Dual op-amps (check exact instance LCSC / partId first, longest key first to avoid LM358_BASIC vs LM358 collision)
+    op_items = sorted(wl["opamps"].items(), key=lambda kv: len(kv[0]), reverse=True)
+    for blob_check in (primary_blob, full_blob):
+        for op_key, op_wl in op_items:
+            lcsc_id = str(op_wl["lcsc_part_id"]).upper()
+            dev_name = str(op_wl["device_name"]).upper()
+            base_token = op_key.upper().replace("_BASIC", "")
+            if (
+                (lcsc_up and lcsc_up == lcsc_id)
+                or op_key.upper() in blob_check
+                or lcsc_id in blob_check
+                or dev_name in blob_check
+                or (base_token == op_key.upper() and base_token in blob_check)
+            ):
+                # Map LM358_BASIC to canonical LM358 if top-level catalog['opamps'] uses LM358_BASIC or LM358
+                resolved_key = op_key if op_key in catalog.get("opamps", {}) else base_token
+                return {
+                    "category": "opamp",
+                    "catalog_key": resolved_key,
+                    "lcsc_part_id": op_wl["lcsc_part_id"],
+                    "footprint_name": op_wl["footprint_name"],
+                    "dielectric": None,
+                    "role": "opamp",
+                }
+
+    # 2. Instrumentation amplifiers (INA333, AD620, INA128)
+    for ina_key, ina_wl in sorted((wl.get("instrumentation_amps") or {}).items(), key=lambda kv: len(kv[0]), reverse=True):
         if (
+            ina_key.upper() in full_blob
+            or str(ina_wl.get("lcsc_part_id", "")).upper() in full_blob
+            or str(ina_wl.get("device_name", "")).upper() in full_blob
+        ):
+            return {
+                "category": "instrumentation_amp",
+                "catalog_key": ina_key,
+                "lcsc_part_id": ina_wl["lcsc_part_id"],
+                "footprint_name": ina_wl["footprint_name"],
+                "dielectric": None,
+                "role": "instrumentation_amp",
+            }
+
+    # 2b. Current-sense amplifiers (INA199B1)
+    for csa_key, csa_wl in sorted((wl.get("current_sense_amps") or {}).items(), key=lambda kv: len(kv[0]), reverse=True):
+        if (
+            csa_key.upper() in full_blob
+            or "INA199" in full_blob
+            or str(csa_wl.get("lcsc_part_id", "")).upper() in full_blob
+            or str(csa_wl.get("device_name", "")).upper() in full_blob
+        ):
+            return {
+                "category": "current_sense_amp",
+                "catalog_key": csa_key,
+                "lcsc_part_id": csa_wl["lcsc_part_id"],
+                "footprint_name": csa_wl["footprint_name"],
+                "dielectric": None,
+                "role": "current_sense_amp",
+            }
+
+    # 2c. Negative charge-pump power inverters (TPS60403)
+    for inv_key, inv_wl in sorted((wl.get("power_inverters") or {}).items(), key=lambda kv: len(kv[0]), reverse=True):
+        if (
+            inv_key.upper() in full_blob
+            or str(inv_wl.get("lcsc_part_id", "")).upper() in full_blob
+            or str(inv_wl.get("device_name", "")).upper() in full_blob
+        ):
+            return {
+                "category": "power_inverter",
+                "catalog_key": inv_key,
+                "lcsc_part_id": inv_wl["lcsc_part_id"],
+                "footprint_name": inv_wl["footprint_name"],
+                "dielectric": None,
+                "role": "charge_pump_inverter",
+            }
+
+    # 2d. Voltage references & ESD/clamp protection (REF3025, TL431, BAT54S, USBLC6_2SC6, SRV05_4)
+    for ref_key, ref_wl in sorted((wl.get("references_and_protection") or {}).items(), key=lambda kv: len(kv[0]), reverse=True):
+        alias_dash = ref_key.upper().replace("_", "-")
+        if (
+            ref_key.upper() in full_blob
+            or alias_dash in full_blob
+            or str(ref_wl.get("lcsc_part_id", "")).upper() in full_blob
+            or str(ref_wl.get("device_name", "")).upper() in full_blob
+        ):
+            role = "esd_protection" if ("USBLC6" in ref_key.upper() or "SRV05" in ref_key.upper() or "BAT54" in ref_key.upper()) else "voltage_reference"
+            return {
+                "category": "reference_or_protection",
+                "catalog_key": ref_key,
+                "lcsc_part_id": ref_wl["lcsc_part_id"],
+                "footprint_name": ref_wl["footprint_name"],
+                "dielectric": None,
+                "role": role,
+            }
+
+    # 3. Digital / non-analog peripheral safe isolation (MCU, USB, LDO, Crystal, LED, Switch)
+    if (
+        des_up.startswith(("Y", "X", "LED", "SW", "KEY", "FB"))
+        or any(kw in full_blob for kw in DIGITAL_OR_AUX_KEYWORDS)
+    ):
+        return {
+            "category": "digital_or_aux",
+            "catalog_key": None,
+            "lcsc_part_id": raw_lcsc or "",
+            "footprint_name": "",
+            "dielectric": None,
+            "role": "ignored_digital_peripheral",
+        }
+
+    # 4. Capacitors (C0G/NP0 vs X7R — check primary_blob, TC attribute, and raw_value)
+    if des_up.startswith("C") or "0805C0G" in full_blob or "CC0805" in full_blob or "C0805" in full_blob:
+        tc_upper = (raw_tc or "").upper()
+        is_c0g = (
             lcsc_up == "C49326666"
             or "C0G" in primary_blob
             or "NP0" in primary_blob
             or "C0G" in tc_upper
             or "NP0" in tc_upper
-        ):
+            or "C0G" in val_up
+            or "NP0" in val_up
+        )
+        if is_c0g:
             c_wl = wl["passives"]["capacitor_0805_c0g_template"]
             return {
                 "category": "capacitor",
@@ -369,9 +614,9 @@ def _infer_part_identity(
             "role": "capacitor",
         }
 
-    # 5. Resistors (1% vs 5% — check explicit 1% LCSC C17414 / 0805W8F first!)
-    if designator.upper().startswith("R") or "0805W8" in full_blob or "R0805" in full_blob:
-        if lcsc_up == "C17414" or "0805W8F" in primary_blob:
+    # 5. Resistors (0.1% / 1% vs 5% — check explicit 1% LCSC C17414 / 0805W8F / value tags first)
+    if des_up.startswith("R") or "0805W8" in full_blob or "R0805" in full_blob:
+        if lcsc_up == "C17414" or "0805W8F" in primary_blob or "0.1%" in val_up or "1%" in val_up:
             r_wl = wl["passives"]["resistor_0805_template"]
             return {
                 "category": "resistor",
@@ -379,10 +624,10 @@ def _infer_part_identity(
                 "lcsc_part_id": r_wl["lcsc_part_id"],
                 "footprint_name": r_wl["footprint_name"],
                 "dielectric": None,
-                "tolerance_pct": 1.0,
+                "tolerance_pct": 0.1 if "0.1%" in val_up else 1.0,
                 "role": "resistor",
             }
-        if lcsc_up == "C25612" or "0805W8J" in primary_blob or "5%" in primary_blob or "0805W8J" in full_blob:
+        if lcsc_up == "C25612" or "0805W8J" in primary_blob or "5%" in primary_blob or "5%" in val_up or "0805W8J" in full_blob:
             r_wl = wl["passives"]["resistor_0805_5pct_template"]
             return {
                 "category": "resistor",
@@ -405,7 +650,7 @@ def _infer_part_identity(
         }
 
     # 6. 2.54mm Headers
-    if designator.upper().startswith("J") or "A2541" in full_blob or "HDR-TH" in full_blob:
+    if des_up.startswith("J") or "A2541" in full_blob or "HDR-TH" in full_blob:
         h_wl = wl["headers_2p54mm"]["1x2P"]
         return {
             "category": "header",
@@ -497,10 +742,21 @@ def parse_esch2_components(
         # Skip A4 drawing sheet frame
         if "Drawing-Symbol" in dev_title or part_id.startswith("pid"):
             continue
-        # Separate Power/Ground net flags
-        if dev_title.startswith("Power-") or dev_title.startswith("Ground-") or part_id.startswith(("Power", "Ground")):
-            net_name = str(attrs.get("Net") or attrs.get("Name") or dev_title.split("-")[-1])
-            net_flags.append({"primitive_id": cid, "net": net_name, "x": c.get("x"), "y": c.get("y")})
+        # Separate Power/Ground net flags & net ports
+        if (
+            dev_title.startswith(("Power-", "Ground-", "NetPort-"))
+            or part_id.startswith(("Power", "Ground", "NetPort"))
+        ):
+            net_name = str(attrs.get("Net") or attrs.get("Name") or dev_title.split("-", 1)[-1])
+            net_flags.append(
+                {
+                    "primitive_id": cid,
+                    "net": net_name,
+                    "sheet_name": esch2_path.name,
+                    "x": c.get("x"),
+                    "y": c.get("y"),
+                }
+            )
             nets.add(net_name)
             continue
 
@@ -518,11 +774,20 @@ def parse_esch2_components(
         )
         raw_lcsc = attrs.get("Supplier Part") or dev_attrs.get("Supplier Part")
         raw_tc = attrs.get("Temperature Coefficient") or dev_attrs.get("Temperature Coefficient")
-        ident = _infer_part_identity(part_id, dev_title, raw_lcsc, raw_tc, designator, catalog)
+        ident = _infer_part_identity(
+            part_id,
+            dev_title,
+            raw_lcsc,
+            raw_tc,
+            designator,
+            catalog,
+            raw_value=str(raw_val) if raw_val is not None else None,
+        )
 
         components.append(
             {
                 "primitive_id": cid,
+                "sheet_name": esch2_path.name,
                 "designator": designator,
                 "part_id": part_id,
                 "device_uuid": dev_uuid,
@@ -543,14 +808,66 @@ def parse_esch2_components(
             }
         )
 
-    return {
+    parsed_sheet = {
         "esch2_path": esch2_path.resolve().as_posix(),
+        "sheet_name": esch2_path.name,
         "components": components,
         "net_flags": net_flags,
         "wire_count": len(wires),
         "nets": sorted(nets),
         "texts": texts,
     }
+    parsed_sheet["power_rails"] = infer_power_rails(parsed_sheet)
+    return parsed_sheet
+
+
+def parse_project_schematics(
+    project_dir: Path,
+    catalog: dict[str, Any],
+) -> dict[str, Any]:
+    """Aggregate all schematic pages (`sch/**/*.esch2`) inside an `.eprj3` project folder."""
+    esch_files = sorted(project_dir.rglob("*.esch2"))
+    if not esch_files:
+        raise FileNotFoundError(f"No .esch2 schematic found under {project_dir}")
+
+    all_components: list[dict[str, Any]] = []
+    all_net_flags: list[dict[str, Any]] = []
+    all_nets: set[str] = set()
+    all_texts: list[dict[str, Any]] = []
+    total_wires = 0
+    pages: list[dict[str, Any]] = []
+
+    for ef in esch_files:
+        sheet = parse_esch2_components(ef, catalog)
+        comps = sheet["components"]
+        all_components.extend(comps)
+        all_net_flags.extend(sheet["net_flags"])
+        all_nets.update(sheet["nets"])
+        all_texts.extend(sheet["texts"])
+        total_wires += int(sheet["wire_count"])
+        pages.append(
+            {
+                "sheet_name": ef.name,
+                "rel_path": ef.relative_to(project_dir).as_posix() if project_dir in ef.parents else ef.name,
+                "component_count": len(comps),
+                "analog_count": sum(1 for c in comps if c["category"] not in ("digital_or_aux", "unknown")),
+                "digital_ignored_count": sum(1 for c in comps if c["category"] == "digital_or_aux"),
+            }
+        )
+
+    merged: dict[str, Any] = {
+        "esch2_path": esch_files[0].resolve().as_posix(),
+        "esch2_paths": [ef.resolve().as_posix() for ef in esch_files],
+        "page_count": len(esch_files),
+        "pages": pages,
+        "components": all_components,
+        "net_flags": all_net_flags,
+        "wire_count": total_wires,
+        "nets": sorted(all_nets),
+        "texts": all_texts,
+    }
+    merged["power_rails"] = infer_power_rails(merged)
+    return merged
 
 
 def extract_schematic_via_cli(
@@ -569,9 +886,13 @@ def extract_schematic_via_cli(
         preview_out_path.write_bytes(base64.b64decode(raw["previewBase64"]))
         preview_path_str = preview_out_path.resolve().as_posix()
 
-    # Merge live CLI metadata with lossless .esch2 record details
+    # Merge live CLI metadata with lossless multi-page .esch2 record details
     esch_files = sorted(cloned_eprj3.parent.rglob("*.esch2"))
-    parsed = parse_esch2_components(esch_files[0], catalog) if esch_files else {"components": [], "nets": [], "texts": []}
+    parsed = (
+        parse_project_schematics(cloned_eprj3.parent, catalog)
+        if esch_files
+        else {"components": [], "nets": [], "texts": [], "page_count": 0, "pages": [], "power_rails": {}}
+    )
     parsed["cli_identity"] = raw.get("identity")
     parsed["cli_erc_violation_count"] = int(raw.get("ercViolationCount", 0))
     parsed["cli_netlist_parsed"] = parse_jlceda_netlist(raw.get("netlistRaw", "")) if raw.get("netlistRaw") else {}
@@ -596,8 +917,11 @@ def reconstruct_circuit_params(
         arr = by_des.get(des)
         return arr[0] if arr else None
 
-    # 1. Identify primary op-amp U1 (strictly via whitelist catalog_key & pin_map)
-    u1_parts = by_des.get("U1") or [c for c in comps if c["category"] == "opamp"]
+    # 1. Identify primary op-amp (ignore digital_or_aux peripherals safely)
+    analog_comps = [c for c in comps if c.get("category") != "digital_or_aux"]
+    u1_parts = [c for c in (by_des.get("U1") or []) if c.get("category") == "opamp"] or [
+        c for c in analog_comps if c["category"] == "opamp"
+    ]
     if not u1_parts:
         raise ValueError("Reverse audit could not identify an op-amp (U1) in schematic")
     opamp_key = u1_parts[0]["catalog_key"]
@@ -605,7 +929,8 @@ def reconstruct_circuit_params(
         raise ValueError(f"Unrecognized op-amp in schematic: {u1_parts[0]}")
     op_cfg = catalog["opamps"][opamp_key]
 
-    # 2. Extract supply voltage Vcc
+    # 2. Extract supply voltage Vcc (override -> J_PWR -> wild power_rails aliases -> 5.0V fallback)
+    power_rails = extracted.get("power_rails") or infer_power_rails(extracted)
     vcc_v = float(op_override.get("vcc_v") or 0.0)
     if vcc_v <= 0:
         jpwr = _one("J_PWR")
@@ -613,6 +938,18 @@ def reconstruct_circuit_params(
             m = re.search(r"(\d+(?:\.\d+)?)\s*V", jpwr["raw_value"], re.I)
             if m:
                 vcc_v = float(m.group(1))
+    if vcc_v <= 0 and power_rails.get("vcc_pos_v"):
+        pos_v = float(power_rails["vcc_pos_v"])
+        span_v = float(power_rails.get("total_supply_span_v") or pos_v)
+        # Dual-supply HV op-amp (e.g. NE5532/TL072) uses full rail span when negative rail exists
+        if (
+            power_rails.get("is_dual_supply")
+            and float(op_cfg.get("vcc_min_v", 0.0)) > pos_v
+            and float(op_cfg.get("vcc_max_v", 99.0)) >= span_v
+        ):
+            vcc_v = span_v
+        else:
+            vcc_v = pos_v
     if vcc_v <= 0:
         vcc_v = 5.0
 
@@ -704,9 +1041,41 @@ def reconstruct_circuit_params(
         elif c["category"] == "capacitor":
             tol_map_inferred[mc_ref] = 1.0 if c.get("dielectric") == "C0G" else 10.0
 
-    return {
+    # Optional auxiliary power (TPS60403 negative charge pump) & detected v4.0.0 analog parts
+    aux_power: dict[str, Any] | None = None
+    tps_comp = next((c for c in analog_comps if c.get("catalog_key") == "TPS60403"), None)
+    if tps_comp is not None:
+        def _cap_uf(des_candidates: tuple[str, ...]) -> float | None:
+            for d in des_candidates:
+                c = _one(d)
+                if c and c.get("value_si"):
+                    return round(float(c["value_si"]) * 1e6, 4)
+            return None
+
+        aux_power = {
+            "part_name": "TPS60403",
+            "designator": tps_comp["designator"],
+            "vin_v": float(power_rails.get("vcc_pos_v") or vcc_v),
+            "vout_neg_v": float(power_rails.get("vcc_neg_v") or -abs(vcc_v)),
+            "c_fly_uf": _cap_uf(("C_FLY", "C_CP_FLY", "CFLY")),
+            "c_in_uf": _cap_uf(("C_IN_CP", "C_CP_IN", "C_TPS_IN")),
+            "c_out_uf": _cap_uf(("C_OUT_CP", "C_CP_OUT", "C_TPS_OUT")),
+        }
+
+    detected_aux_analog = sorted(
+        {
+            f"{c['designator']}:{c['catalog_key']}"
+            for c in analog_comps
+            if c.get("category") in ("current_sense_amp", "instrumentation_amp", "power_inverter", "reference_or_protection")
+            and c.get("catalog_key")
+        }
+    )
+
+    result_params: dict[str, Any] = {
         "topology": "single_supply_vbias_noninv_sallen_key_lpf",
         "source": "reverse_audited_eprj3",
+        "power_rails": power_rails,
+        "detected_aux_analog_parts": detected_aux_analog,
         "spec": {
             "vin_pp_v": vin_pp_v,
             "f_sig_min_hz": f_sig_min,
@@ -774,11 +1143,15 @@ def reconstruct_circuit_params(
         "prechecks": prechecks,
         "inferred_tolerances_pct": tol_map_inferred,
     }
+    if aux_power is not None:
+        result_params["auxiliary_power"] = aux_power
+    return result_params
 
 
 def run_deterministic_visual_audit(
     extracted: dict[str, Any],
     *,
+    check_decoupling: bool = False,
     vlm_auditor_fn: Callable[[Path | None, dict[str, Any]], list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """Deterministic schematic/layout visual geometry audit (+ optional pluggable VLM hook)."""
@@ -820,10 +1193,40 @@ def run_deterministic_visual_audit(
             }
         )
 
-    # 3. Component coordinate overlap check (dist < 25 sheet units between distinct components)
+    # 2b. Optional decoupling capacitor check for wild analog schematics
+    if check_decoupling:
+        has_analog_ic = any(
+            c.get("category") in ("opamp", "instrumentation_amp", "current_sense_amp")
+            for c in comps
+        )
+        has_decap = any(
+            c.get("category") == "capacitor"
+            and (
+                str(c.get("designator", "")).upper().startswith(("C_DEC", "C_DECOUP", "C_BYP", "C_VCC"))
+                or (
+                    str(c.get("designator", "")).upper() not in ("C_SK1", "C_SK2", "C_IN", "C_G", "C_BIAS", "C_FLY")
+                    and c.get("value_si") is not None
+                    and 47e-9 <= float(c["value_si"]) <= 1.1e-6
+                )
+            )
+            for c in comps
+        )
+        if has_analog_ic and not has_decap:
+            findings.append(
+                {
+                    "code": "MISSING_DECOUPLING_CAP",
+                    "severity": "HIGH",
+                    "message": "Analog IC power rail lacks a 100nF (0.1uF) local decoupling capacitor (C_DEC).",
+                    "component": "C_DEC",
+                }
+            )
+
+    # 3. Component coordinate overlap check (dist < 25 sheet units between distinct components ON THE SAME PAGE)
     for i in range(len(comps)):
         for j in range(i + 1, len(comps)):
             a, b = comps[i], comps[j]
+            if a.get("sheet_name", "Page1") != b.get("sheet_name", "Page1"):
+                continue
             if a.get("primitive_id", f"idx_{i}") == b.get("primitive_id", f"idx_{j}"):
                 continue
             d = math.hypot(a["x"] - b["x"], a["y"] - b["y"])
@@ -832,7 +1235,7 @@ def run_deterministic_visual_audit(
                     {
                         "code": "SCHEMATIC_COMPONENT_OVERLAP",
                         "severity": "HIGH",
-                        "message": f"Components {a['designator']} and {b['designator']} overlap (distance={d:.1f} < 25).",
+                        "message": f"Components {a['designator']} and {b['designator']} overlap on {a.get('sheet_name', 'Page1')} (distance={d:.1f} < 25).",
                         "components": [a["designator"], b["designator"]],
                     }
                 )
@@ -880,6 +1283,8 @@ def audit_project(
     cal_report: dict[str, Any] | None = None,
     mc_trials: int = 50,
     validate_format: bool = True,
+    check_decoupling: bool = False,
+    require_high_precision: bool = True,
     parts_path: Path = DEFAULT_PARTS_PATH,
     thresholds: VerificationThresholds = VerificationThresholds(),
     vlm_auditor_fn: Callable[[Path | None, dict[str, Any]], list[dict[str, Any]]] | None = None,
@@ -888,7 +1293,7 @@ def audit_project(
     catalog = load_parts_catalog(parts_path)
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Reverse-extract schematic components & nets
+    # 1. Reverse-extract schematic components & nets across ALL schematic pages
     if mode == "cli":
         extracted = extract_schematic_via_cli(
             eprj3_path,
@@ -896,10 +1301,7 @@ def audit_project(
             preview_out_path=work_dir / "schematic_preview.png",
         )
     else:
-        esch_files = sorted(eprj3_path.parent.rglob("*.esch2"))
-        if not esch_files:
-            raise FileNotFoundError(f"No .esch2 schematic found under {eprj3_path.parent}")
-        extracted = parse_esch2_components(esch_files[0], catalog)
+        extracted = parse_project_schematics(eprj3_path.parent, catalog)
 
     fmt_check = validate_esch2_files(eprj3_path.parent) if validate_format else {"ok": True, "skipped": True}
 
@@ -966,13 +1368,17 @@ def audit_project(
         cal_report=cal_report,
         sch_layout=sch_layout_view,
         passive_tolerances_pct=tol_map,
-        require_high_precision=True,
+        require_high_precision=require_high_precision,
         require_test_points=True,
         parts_path=parts_path,
     )
 
     # 5. Pillar 3: Deterministic Visual / Layout Geometry Audit (+ optional VLM hook)
-    visual = run_deterministic_visual_audit(extracted, vlm_auditor_fn=vlm_auditor_fn)
+    visual = run_deterministic_visual_audit(
+        extracted,
+        check_decoupling=check_decoupling,
+        vlm_auditor_fn=vlm_auditor_fn,
+    )
 
     spice_pass = sim_report["status"] == "PASS" and float(mc_res["yield"]["joint_yield_pct"]) >= 90.0
     overall_pass = (
@@ -1023,7 +1429,17 @@ def audit_project(
         "defect_count": len(defects),
         "defects": defects,
         "extracted_summary": {
+            "page_count": int(extracted.get("page_count", 1)),
+            "pages": extracted.get("pages") or [],
+            "power_rails": extracted.get("power_rails") or {},
             "component_count": len(extracted["components"]),
+            "analog_component_count": sum(1 for c in extracted["components"] if c["category"] != "digital_or_aux"),
+            "ignored_digital_components": sorted(
+                f"{c['designator']}:{c['device_title']}"
+                for c in extracted["components"]
+                if c["category"] == "digital_or_aux"
+            ),
+            "detected_aux_analog_parts": params.get("detected_aux_analog_parts") or [],
             "designators": sorted(c["designator"] for c in extracted["components"]),
             "opamp": params["opamp"]["part_name"],
             "filter_cap_dielectrics": {
