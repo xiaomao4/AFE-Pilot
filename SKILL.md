@@ -22,7 +22,7 @@ description: End-to-end Analog Front-End (AFE) automated hardware design, ngspic
 
 ## 二、强制工程闭环顺序（MCP 优先，CLI 兜底）
 
-优先通过 [`engine/mcp_server.py`](engine/mcp_server.py) 暴露的 11 个 MCP 工具执行（配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)）；无 MCP 宿主时执行 [`AGENTS.md`](AGENTS.md) 中的等价 Python CLI 命令。
+优先通过 [`engine/mcp_server.py`](engine/mcp_server.py) 暴露的 12 个 MCP 工具执行（配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)）；无 MCP 宿主时执行 [`AGENTS.md`](AGENTS.md) 中的等价 Python CLI 命令。
 
 ### 路径 A：正向全新设计闭环（7 步严格顺序）
 1. **先查长期记忆（`query_engineering_memory`）**：算参前检索 [`memory/lessons_learned.json`](memory/lessons_learned.json)，提前注入历史避坑约束（如 5V 大摆幅直接跳过会削波的 `LM358`）。
@@ -30,8 +30,8 @@ description: End-to-end Analog Front-End (AFE) automated hardware design, ngspic
 3. **帕累托多方案博弈（`explore_pareto_candidates`）**：依据 `vcc_min_v` 硬约束过滤不合规运放（如 5V/3.3V 自动排除 `NE5532` 与 `TL072`），支持开启 `include_domestic_alt=true` 评估国产平替分支（`TP5552`/`GS8552`）及嘉立创 SMT 扩展库换料费摊销（`batch_qty=5` vs `100`），并行跑通真实 `ngspice-47` + 蒙特卡洛良率评估。
 4. **物理仿真自愈闭环（`simulate_and_heal_afe`）**：执行 E24/0805 确定性算参与 `ngspice-47` 仿真自愈（支持 `standard_afe`、`ina_afe`、`tia_afe`、`notch_50hz`），确认无削波、增益/截止频率达标、峰化或陷波深度合规。
 5. **红队规则审计（`run_red_team_audit`）**：拦截原生 ERC/DRC 无法发现的隐蔽硬伤（滤波级 X7R 电容、运放欠压/非轨到轨风险、缺少 1% 精密件、缺少 `TP_*` 测试点或软件校准），要求达到 `100/100 PASS`。
-6. **嘉立创 CLI 成板与视觉审板（`build_afe_in_jlceda` + `engine/visual_auditor.py`）**：先以 `dry_run=true` 校验确定性分区布局与 `TP_*` 位号，再按需驱动本地 `lceda-pro` 完成原理图/PCB/铺铜/DRC=0/像素级视觉审板与 Gerber/BOM/CPL 导出。
-7. **软硬联合校准与可测性交付（`generate_firmware_calibration`）**：反向注入 SPICE 实测增益生成 ADS1115 C99/Python 校准驱动（最大误差 `< 0.05%`）及含关键测试点预期电压的调试手册。
+6. **嘉立创 CLI 成板与视觉审板（`build_afe_in_jlceda` + `engine/visual_auditor.py`）**：支持 `standard_afe`、`ina_afe`、`tia_afe`、`notch_50hz` 四种拓扑；先以 `dry_run=true` 校验确定性分区布局、50×40mm PCB 防碰撞、`INA333` `pin_map` 解耦与 `TP_*` 位号，再按需驱动本地 `lceda-pro` 完成成板与 Gerber/BOM/CPL 导出。
+7. **ADC 电荷反冲缓冲与软硬联合校准（`design_adc_kickback_filter` + `generate_firmware_calibration`）**：先通过 `ngspice-47` 开关电容瞬态闭环匹配 `R_kick + C_kick`（C0G）将 ADC 采样建立误差压至 `< 0.5 LSB`，再生成 ADS1115 C99/Python 校准驱动（`< 0.05%`）及调试手册。
 
 ### 路径 B：存量 `.eprj3` 工程反向体检与自动重构闭环
 1. **只读隔离与三重体检重构（`audit_and_refactor_eprj3`）**：自动计算源 `.eprj3` 全树 SHA-256 哈希并克隆至隔离目录，执行 SPICE + 红队 + 视觉 + `lceda-pro format validate` 四重体检与记忆驱动增量修板，直到缺陷清零并二次复核源工程哈希 100% 一致。

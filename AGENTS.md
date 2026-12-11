@@ -9,7 +9,7 @@
 ### 0.1 MCP Server 优先策略
 - 本项目内置**零第三方依赖**的标准 MCP Server（纯 Python 标准库 JSON-RPC 2.0 over stdio）：[`engine/mcp_server.py`](engine/mcp_server.py)。
 - 客户端即插即用配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)，标准技能工作流见 [`SKILL.md`](SKILL.md)。
-- **优先原则**：凡是宿主支持 MCP 协议，优先调用以下 11 个结构化工具，禁止绕过工具手写拍脑袋阻容值或编造器件 UUID：
+- **优先原则**：凡是宿主支持 MCP 协议，优先调用以下 12 个结构化工具，禁止绕过工具手写拍脑袋阻容值或编造器件 UUID：
   1. `query_engineering_memory` — 检索 [`memory/lessons_learned.json`](memory/lessons_learned.json) 历史避坑经验
   2. `parse_afe_spec` — 解析自然语言需求与缺失边界反问清单
   3. `explore_pareto_candidates` — 多分支帕累托成本/SNR/良率博弈（支持国产平替 `include_domestic_alt` 与嘉立创 SMT 换料费摊销 `batch_qty`）
@@ -17,17 +17,18 @@
   5. `run_red_team_audit` — 红队规则审计（拦截 X7R 滤波、欠压运放、非法 `U?` 测试点等）
   6. `audit_and_refactor_eprj3` — 存量 `.eprj3` 只读 SHA-256 隔离体检与自动重构
   7. `generate_firmware_calibration` — 生成 ADS1115 C99/Python 校准驱动与上电调试手册
-  8. `build_afe_in_jlceda` — 嘉立创 EDA Pro 布局/成板（默认 `dry_run=true` 安全校验，显式传 `dry_run=false` 才拉起桌面端）
+  8. `build_afe_in_jlceda` — 嘉立创 EDA Pro 多拓扑（`standard_afe`/`ina_afe`/`tia_afe`/`notch_50hz`）布局/成板（默认 `dry_run=true` 安全离线校验）
   9. `onboard_custom_part` — 白名单外新器件 4 重门禁动态入库（静态校验 + 元数据验证 + 物理 `.subckt` 合成 + 真实 `ngspice-47` 冒烟）
   10. `back_annotate_pcb_parasitics` — PCB 高阻节点寄生电容提取 + `ngspice-47` 版图后复核与 TIA 自动补偿
   11. `diagnose_bench_measurements` — Bench-to-SPICE 实板探针（`TP_VBIAS`/`TP_S1`/`TP_VOUT`）9 假设真实 `ngspice-47` 故障反演
+  12. `design_adc_kickback_filter` — ADC 采样电荷反冲（Kickback）E24/C0G RC 缓冲算参与 `ngspice-47` `< 0.5 LSB` 瞬态建立闭环
 
 ### 0.2 无 MCP 宿主时的等价 CLI 兜底命令
 ```powershell
 # 查看全部 MCP 工具定义
 .venv\Scripts\python.exe -m engine.mcp_server --list-tools
 
-# 帕累托寻优（含国产平替与 SMT 换料费） / SPICE 自愈 / 软硬校准 / 红队审计 / 存量 .eprj3 重构 / 离线看板 / 动态入库 / 版图寄生反标 / 实板故障反演
+# 帕累托寻优（含国产平替与 SMT 换料费） / SPICE 自愈 / 软硬校准 / 红队审计 / 存量 .eprj3 重构 / 离线看板 / 动态入库 / 版图寄生反标 / 实板故障反演 / ADC 反冲缓冲
 .venv\Scripts\python.exe -m engine.pareto_explorer --include-domestic-alt --batch-qty 5
 .venv\Scripts\python.exe -m engine.afe_loop --demo-self-heal --production-opt
 .venv\Scripts\python.exe -m engine.firmware_cal_gen
@@ -37,6 +38,7 @@
 .venv\Scripts\python.exe -m engine.part_onboarder --help
 .venv\Scripts\python.exe -m engine.parasitic_backannotator --topology both
 .venv\Scripts\python.exe -m engine.bench_debugger
+.venv\Scripts\python.exe -m engine.adc_driver_loop --preset both
 ```
 
 ### 0.3 四条硬件铁律（所有 Agent 强制遵守）

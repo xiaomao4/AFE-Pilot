@@ -24,6 +24,7 @@ EXPECTED_MCP_TOOLS = {
     "onboard_custom_part",
     "back_annotate_pcb_parasitics",
     "diagnose_bench_measurements",
+    "design_adc_kickback_filter",
 }
 
 LOCAL_ABS_LEAK_PATTERNS = [

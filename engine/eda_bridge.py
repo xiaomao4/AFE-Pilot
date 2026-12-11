@@ -107,12 +107,262 @@ class ExpectedTopology:
     expected_nets: set[str]
 
 
+SUPPORTED_TOPOLOGIES = ("standard_afe", "ina_afe", "tia_afe", "notch_50hz")
+
+
+def _build_dual_opamp_directional_pins(
+    op_wl: dict[str, Any],
+    *,
+    ch_a_nets: tuple[str, str, str],
+    ch_b_nets: tuple[str, str, str],
+) -> dict[str, str]:
+    """Build U1 directional pin->net map strictly from whitelist pin_map (zero hardcoded pins)."""
+    pm = op_wl["pin_map"]
+    ch_a = pm["channel_a"]
+    ch_b = pm["channel_b"]
+    pwr = pm["power"]
+    return {
+        str(ch_a["in_pos"]): ch_a_nets[0],
+        str(ch_a["in_neg"]): ch_a_nets[1],
+        str(ch_a["out"]): ch_a_nets[2],
+        str(ch_b["in_pos"]): ch_b_nets[0],
+        str(ch_b["in_neg"]): ch_b_nets[1],
+        str(ch_b["out"]): ch_b_nets[2],
+        str(pwr["vcc"]): "VCC",
+        str(pwr["gnd"]): "GND",
+    }
+
+
+def _resolve_opamp_placements(
+    designator: str,
+    op_wl: dict[str, Any],
+    *,
+    zone_a: str,
+    x_a: float,
+    y_a: float,
+    zone_b: str,
+    x_b: float,
+    y_b: float,
+) -> list[ComponentPlacementSpec]:
+    """Emit either 1 combined 8-pin placement (for single-symbol parts like COS722/LM358_BASIC)
+    or 2 dynamic sub-part placements reading pin_map.channel_a/b.sub_part_name."""
+    pm = op_wl["pin_map"]
+    ch_a_sub = pm["channel_a"]["sub_part_name"]
+    ch_b_sub = pm["channel_b"]["sub_part_name"]
+    is_single = bool(op_wl.get("is_single_symbol_dual_opamp", False)) or (ch_a_sub == ch_b_sub)
+
+    ch_a_pins = sorted(
+        {
+            str(pm["channel_a"]["out"]),
+            str(pm["channel_a"]["in_neg"]),
+            str(pm["channel_a"]["in_pos"]),
+            str(pm["power"]["vcc"]),
+            str(pm["power"]["gnd"]),
+        }
+    )
+    ch_b_pins = sorted(
+        {
+            str(pm["channel_b"]["in_pos"]),
+            str(pm["channel_b"]["in_neg"]),
+            str(pm["channel_b"]["out"]),
+        }
+    )
+    if is_single:
+        return [
+            ComponentPlacementSpec(
+                designator=designator,
+                slot_key=f"{designator}.1",
+                zone=zone_a,
+                library_uuid=op_wl["library_uuid"],
+                device_name=op_wl["device_name"],
+                lcsc_part_id=op_wl["lcsc_part_id"],
+                x=x_a,
+                y=y_a,
+                rotation=0,
+                sub_part_name=ch_a_sub,
+                active_pin_numbers=sorted(set(ch_a_pins) | set(ch_b_pins)),
+                role="opamp_single_symbol_dual",
+            )
+        ]
+    return [
+        ComponentPlacementSpec(
+            designator=designator,
+            slot_key=f"{designator}.1",
+            zone=zone_a,
+            library_uuid=op_wl["library_uuid"],
+            device_name=op_wl["device_name"],
+            lcsc_part_id=op_wl["lcsc_part_id"],
+            x=x_a,
+            y=y_a,
+            rotation=0,
+            sub_part_name=ch_a_sub,
+            active_pin_numbers=ch_a_pins,
+            role="opamp_ch_a_pwr",
+        ),
+        ComponentPlacementSpec(
+            designator=designator,
+            slot_key=f"{designator}.2",
+            zone=zone_b,
+            library_uuid=op_wl["library_uuid"],
+            device_name=op_wl["device_name"],
+            lcsc_part_id=op_wl["lcsc_part_id"],
+            x=x_b,
+            y=y_b,
+            rotation=0,
+            sub_part_name=ch_b_sub,
+            active_pin_numbers=ch_b_pins,
+            role="opamp_ch_b",
+        ),
+    ]
+
+
 def build_expected_topology(
     params: dict[str, Any],
     *,
     enable_test_points: bool = False,
+    topology: str = "standard_afe",
+    parts_cfg: Optional[dict[str, Any]] = None,
 ) -> ExpectedTopology:
-    """Derive exact 1-to-1 electrical topology matching engine/netlist_gen.py + hardware I/O & decoupling."""
+    """Derive exact 1-to-1 electrical topology matching SPICE netlist + hardware I/O & decoupling.
+
+    Supports `standard_afe` (default), `ina_afe`, `tia_afe`, and `notch_50hz`.
+    """
+    topo = str(topology or params.get("topology") or "standard_afe").strip().lower()
+    if topo not in SUPPORTED_TOPOLOGIES:
+        raise ValueError(f"Unsupported topology {topo!r}; expected one of {SUPPORTED_TOPOLOGIES}")
+
+    if topo != "standard_afe":
+        cfg = parts_cfg if parts_cfg is not None else json.loads(DEFAULT_PARTS_PATH.read_text(encoding="utf-8"))
+        wl = cfg["jlc_whitelist"]
+        comps = params.get("components") or {}
+
+        directional: dict[str, dict[str, str]] = {
+            "J_PWR": {"1": "VCC", "2": "GND"},
+            "J_OUT": {"1": "VOUT", "2": "GND"},
+        }
+        symmetric: dict[str, tuple[str, str]] = {
+            "C_DEC": ("VCC", "GND"),
+        }
+
+        if topo == "ina_afe":
+            ina_key = str(comps.get("ina") or "INA333")
+            ina_wl = wl["instrumentation_amps"][ina_key]
+            ina_pm = ina_wl["pin_map"]
+            # IRON LAW: Map INA333 pins strictly through configs/jlc_basic_parts.json pin_map
+            directional["U1"] = {
+                str(ina_pm["in_pos"]): "IN_P",
+                str(ina_pm["in_neg"]): "IN_N",
+                str(ina_pm["rg1"]): "INA_RG1",
+                str(ina_pm["rg2"]): "INA_RG2",
+                str(ina_pm["vcc"]): "VCC",
+                str(ina_pm["vee"]): "GND",
+                str(ina_pm["ref"]): "VBIAS",
+                str(ina_pm["out"]): "S1_OUT",
+            }
+            directional["J_DIFF_IN"] = {"1": "IN_P", "2": "IN_N"}
+            if comps.get("rg_ohm") is not None:
+                symmetric["R_G"] = ("INA_RG1", "INA_RG2")
+
+            ref_mode = str(comps.get("reference_mode") or "REF3025")
+            if ref_mode == "REF3025":
+                ref_pm = wl["references_and_protection"]["REF3025"]["pin_map"]
+                directional["U_REF"] = {
+                    str(ref_pm["vin"]): "VCC",
+                    str(ref_pm["vout"]): "VBIAS",
+                    str(ref_pm["gnd"]): "GND",
+                }
+            else:
+                symmetric["R_BIAS1"] = ("VCC", "VBIAS")
+                symmetric["R_BIAS2"] = ("VBIAS", "GND")
+            symmetric["C_REF"] = ("VBIAS", "GND")
+
+            post_lpf = comps.get("post_lpf")
+            if post_lpf:
+                buf_key = str(post_lpf.get("buffer_opamp") or "MCP6002")
+                buf_wl = wl["opamps"][buf_key]
+                directional["U2"] = _build_dual_opamp_directional_pins(
+                    buf_wl,
+                    ch_a_nets=("LPF_N", "VOUT", "VOUT"),
+                    ch_b_nets=("VBIAS", "U2B_OUT", "U2B_OUT"),
+                )
+                symmetric["R_LPF"] = ("S1_OUT", "LPF_N")
+                symmetric["C_LPF"] = ("LPF_N", "GND")
+                symmetric["R_LOAD"] = ("VOUT", "VBIAS")
+            else:
+                symmetric["R_LOAD"] = ("S1_OUT", "VBIAS")
+
+        elif topo == "tia_afe":
+            op_key = str(comps.get("opamp") or "OPA2376")
+            op_wl = wl["opamps"][op_key]
+            # Ch A = TIA core (SUM_N -> S1_OUT), Ch B = unity output buffer (S1_OUT -> VOUT)
+            directional["U1"] = _build_dual_opamp_directional_pins(
+                op_wl,
+                ch_a_nets=("VBIAS", "SUM_N", "S1_OUT"),
+                ch_b_nets=("S1_OUT", "VOUT", "VOUT"),
+            )
+            directional["J_PD"] = {"1": "SUM_N", "2": "GND"}
+            symmetric.update(
+                {
+                    "R_BIAS1": ("VCC", "VBIAS"),
+                    "R_BIAS2": ("VBIAS", "GND"),
+                    "C_BIAS": ("VBIAS", "GND"),
+                    "R_F": ("SUM_N", "S1_OUT"),
+                    "C_F": ("SUM_N", "S1_OUT"),
+                    "R_LOAD": ("VOUT", "VBIAS"),
+                }
+            )
+
+        elif topo == "notch_50hz":
+            op_key = str(comps.get("opamp") or "MCP6002")
+            op_wl = wl["opamps"][op_key]
+            # Ch A = main unity output buffer (N_SUM -> VOUT), Ch B = Q-bootstrap buffer (N_Q -> S1_OUT)
+            directional["U1"] = _build_dual_opamp_directional_pins(
+                op_wl,
+                ch_a_nets=("N_SUM", "VOUT", "VOUT"),
+                ch_b_nets=("N_Q", "S1_OUT", "S1_OUT"),
+            )
+            directional["J_IN"] = {"1": "VIN", "2": "GND"}
+            symmetric.update(
+                {
+                    "R_BIAS1": ("VCC", "VBIAS"),
+                    "R_BIAS2": ("VBIAS", "GND"),
+                    "C_BIAS": ("VBIAS", "GND"),
+                    "R_T1": ("VIN", "N_R"),
+                    "R_T2": ("N_R", "N_SUM"),
+                    "C_T3A": ("N_R", "S1_OUT"),
+                    "C_T3B": ("N_R", "S1_OUT"),
+                    "C_T1": ("VIN", "N_C"),
+                    "C_T2": ("N_C", "N_SUM"),
+                    "R_T3A": ("N_C", "S1_OUT"),
+                    "R_T3B": ("N_C", "S1_OUT"),
+                    "R_Q1": ("VOUT", "N_Q"),
+                    "R_Q2": ("N_Q", "VBIAS"),
+                    "R_LOAD": ("VOUT", "VBIAS"),
+                }
+            )
+
+        if enable_test_points:
+            directional.update(
+                {
+                    "TP_VBIAS": {"1": "VBIAS"},
+                    "TP_S1": {"1": "S1_OUT"},
+                    "TP_VOUT": {"1": "VOUT"},
+                    "TP_GND": {"1": "GND"},
+                }
+            )
+
+        nets_m: set[str] = set()
+        for pmap in directional.values():
+            nets_m.update(pmap.values())
+        for na, nb in symmetric.values():
+            nets_m.add(na)
+            nets_m.add(nb)
+        return ExpectedTopology(
+            directional_pins=directional,
+            symmetric_passives=symmetric,
+            expected_nets=nets_m,
+        )
+
     s1 = params["stages"]["stage1_noninv_amp"]
 
     directional: dict[str, dict[str, str]] = {
@@ -204,42 +454,18 @@ def plan_zoned_layout(
     parts_cfg: dict[str, Any],
     *,
     enable_test_points: bool = False,
+    topology: str = "standard_afe",
 ) -> dict[str, Any]:
     """Compute non-overlapping 5-zone left-to-right signal-flow layout inside A4 sheet bounds."""
-    wl = parts_cfg["jlc_whitelist"]
-    opamp_key = params["opamp"]["part_name"]
-    if opamp_key not in wl["opamps"]:
-        raise KeyError(f"Op-amp {opamp_key!r} not found in configs/jlc_basic_parts.json jlc_whitelist.opamps")
+    topo = str(topology or params.get("topology") or "standard_afe").strip().lower()
+    if topo not in SUPPORTED_TOPOLOGIES:
+        raise ValueError(f"Unsupported topology {topo!r}; expected one of {SUPPORTED_TOPOLOGIES}")
 
-    op_wl = wl["opamps"][opamp_key]
+    wl = parts_cfg["jlc_whitelist"]
     res_wl = wl["passives"]["resistor_0805_template"]
     cap_x7r_wl = wl["passives"]["capacitor_0805_100nf_decoupling"]
     cap_c0g_wl = wl["passives"]["capacitor_0805_c0g_template"]
     hdr_2p_wl = wl["headers_2p54mm"]["1x2P"]
-
-    bias = params["stages"]["bias_network"]
-    s1 = params["stages"]["stage1_noninv_amp"]
-    s2 = params["stages"]["stage2_sallen_key_lpf"]
-    load = params["stages"]["output_load"]
-
-    ch_a_sub = op_wl["pin_map"]["channel_a"]["sub_part_name"]
-    ch_b_sub = op_wl["pin_map"]["channel_b"]["sub_part_name"]
-    ch_a_pins = sorted(
-        {
-            op_wl["pin_map"]["channel_a"]["out"],
-            op_wl["pin_map"]["channel_a"]["in_neg"],
-            op_wl["pin_map"]["channel_a"]["in_pos"],
-            op_wl["pin_map"]["power"]["vcc"],
-            op_wl["pin_map"]["power"]["gnd"],
-        }
-    )
-    ch_b_pins = sorted(
-        {
-            op_wl["pin_map"]["channel_b"]["in_pos"],
-            op_wl["pin_map"]["channel_b"]["in_neg"],
-            op_wl["pin_map"]["channel_b"]["out"],
-        }
-    )
 
     def make_res(des: str, zone: str, ohm: float, x: float, y: float, rot: int) -> ComponentPlacementSpec:
         val = format_human_ohm(ohm)
@@ -266,7 +492,7 @@ def plan_zoned_layout(
         y: float,
         rot: int,
     ) -> ComponentPlacementSpec:
-        use_c0g = dielectric.upper() in ("C0G", "NP0")
+        use_c0g = dielectric.upper().startswith("C0G") or dielectric.upper().startswith("NP0")
         tmpl = cap_c0g_wl if use_c0g else cap_x7r_wl
         native_val = "10nF" if use_c0g else "100nF"
         return ComponentPlacementSpec(
@@ -297,6 +523,249 @@ def plan_zoned_layout(
             active_pin_numbers=["1", "2"],
             role="header_1x2",
         )
+
+    def make_test_points() -> list[ComponentPlacementSpec]:
+        tp_wl = wl["mixed_signal_and_test"]["TP_SMD_5015"]
+        tp_defs = [
+            ("TP_GND", "zone1_power", "TP_GND", 215, 240),
+            ("TP_VBIAS", "zone2_vbias", "TP_VBIAS", 390, 240),
+            ("TP_S1", "zone3_stage1", "TP_S1", 685, 240),
+            ("TP_VOUT", "zone5_output", "TP_VOUT", 1095, 240),
+        ]
+        out_tps: list[ComponentPlacementSpec] = []
+        for tp_des, tp_zone, tp_val, tx, ty in tp_defs:
+            if not tp_des.startswith("TP_") or re.match(r"^U\d*\??$", tp_des, re.I):
+                raise ValueError(f"Test point designator must use TP_* prefix (got {tp_des!r})")
+            out_tps.append(
+                ComponentPlacementSpec(
+                    designator=tp_des,
+                    zone=tp_zone,
+                    library_uuid=tp_wl["library_uuid"],
+                    device_name=tp_wl["device_name"],
+                    lcsc_part_id=tp_wl["lcsc_part_id"],
+                    x=tx,
+                    y=ty,
+                    rotation=0,
+                    properties={"Value": tp_val},
+                    active_pin_numbers=["1"],
+                    role="test_point_smd",
+                )
+            )
+        return out_tps
+
+    if topo != "standard_afe":
+        comps = params.get("components") or {}
+        spec = params.get("spec") or {}
+        vcc_v = float(spec.get("vcc_v", 5.0))
+        placements_m: list[ComponentPlacementSpec] = [
+            make_hdr2("J_PWR", "zone1_power", f"PWR_{vcc_v:g}V", 150, 620, 0),
+            make_cap("C_DEC", "zone1_power", "100nF", "X7R", 220, 620, 90),
+        ]
+        primary_key = ""
+        primary_pm: dict[str, Any] = {}
+        ann_m: list[dict[str, Any]] = []
+
+        if topo == "ina_afe":
+            ina_key = str(comps.get("ina") or "INA333")
+            ina_wl = wl["instrumentation_amps"][ina_key]
+            ina_pm = ina_wl["pin_map"]
+            primary_key = ina_key
+            primary_pm = ina_pm
+            ina_pins = sorted(
+                str(ina_pm[k]) for k in ("rg1", "in_neg", "in_pos", "vee", "ref", "out", "vcc", "rg2")
+            )
+            placements_m.append(make_hdr2("J_DIFF_IN", "zone1_power", "BRIDGE_DIFF", 150, 460, 0))
+            if str(comps.get("reference_mode") or "REF3025") == "REF3025":
+                ref_wl = wl["references_and_protection"]["REF3025"]
+                ref_pm = ref_wl["pin_map"]
+                placements_m.append(
+                    ComponentPlacementSpec(
+                        designator="U_REF",
+                        zone="zone2_vbias",
+                        library_uuid=ref_wl["library_uuid"],
+                        device_name=ref_wl["device_name"],
+                        lcsc_part_id=ref_wl["lcsc_part_id"],
+                        x=320,
+                        y=580,
+                        rotation=0,
+                        active_pin_numbers=sorted(str(ref_pm[k]) for k in ("vin", "vout", "gnd")),
+                        role="voltage_reference",
+                    )
+                )
+            else:
+                placements_m.append(make_res("R_BIAS1", "zone2_vbias", 10_000.0, 320, 580, 90))
+                placements_m.append(make_res("R_BIAS2", "zone2_vbias", 10_000.0, 320, 480, 90))
+            placements_m.append(make_cap("C_REF", "zone2_vbias", "1uF", "X7R", 390, 480, 90))
+            placements_m.append(
+                ComponentPlacementSpec(
+                    designator="U1",
+                    zone="zone3_stage1",
+                    library_uuid=ina_wl["library_uuid"],
+                    device_name=ina_wl["device_name"],
+                    lcsc_part_id=ina_wl["lcsc_part_id"],
+                    x=580,
+                    y=480,
+                    rotation=0,
+                    active_pin_numbers=ina_pins,
+                    role="instrumentation_amp",
+                )
+            )
+            if comps.get("rg_ohm") is not None:
+                placements_m.append(make_res("R_G", "zone3_stage1", float(comps["rg_ohm"]), 490, 480, 90))
+            post_lpf = comps.get("post_lpf")
+            if post_lpf:
+                buf_key = str(post_lpf.get("buffer_opamp") or "MCP6002")
+                buf_wl = wl["opamps"][buf_key]
+                placements_m.append(make_res("R_LPF", "zone4_stage2", float(post_lpf["r_lpf_ohm"]), 730, 480, 0))
+                placements_m.append(
+                    make_cap("C_LPF", "zone4_stage2", str(post_lpf["c_lpf_label"]), str(post_lpf["c_lpf_dielectric"]), 800, 400, 90)
+                )
+                placements_m.extend(
+                    _resolve_opamp_placements(
+                        "U2",
+                        buf_wl,
+                        zone_a="zone4_stage2",
+                        x_a=900,
+                        y_a=480,
+                        zone_b="zone4_stage2",
+                        x_b=900,
+                        y_b=380,
+                    )
+                )
+            placements_m.append(make_res("R_LOAD", "zone5_output", float(spec.get("r_load_ohm", 100_000.0)), 1020, 420, 90))
+            placements_m.append(make_hdr2("J_OUT", "zone5_output", "VOUT_PORT", 1095, 480, 0))
+            ann_m = [
+                {"text": "ZONE 1: PWR & DIFF INPUT", "x": 95, "y": 720},
+                {"text": "ZONE 2: REF3025 VBIAS", "x": 295, "y": 720},
+                {"text": f"ZONE 3: {ina_key} INA (G={comps.get('gain_actual_vv', 100)}x)", "x": 475, "y": 720},
+                {"text": "ZONE 4: POST-LPF & BUFFER", "x": 745, "y": 720},
+                {"text": "ZONE 5: OUTPUT", "x": 1005, "y": 720},
+            ]
+
+        elif topo == "tia_afe":
+            op_key = str(comps.get("opamp") or "OPA2376")
+            op_wl = wl["opamps"][op_key]
+            primary_key = op_key
+            primary_pm = op_wl["pin_map"]
+            cf_label = str(comps.get("cf_label") or "10pF").split()[0]
+            placements_m.extend(
+                [
+                    make_hdr2("J_PD", "zone1_power", "PHOTODIODE_IN", 150, 460, 0),
+                    make_res("R_BIAS1", "zone2_vbias", 100_000.0, 320, 580, 90),
+                    make_res("R_BIAS2", "zone2_vbias", 5_100.0, 320, 460, 90),
+                    make_cap("C_BIAS", "zone2_vbias", "10uF", "X7R", 390, 460, 90),
+                    make_res("R_F", "zone3_stage1", float(comps.get("rf_ohm", 100_000.0)), 620, 580, 0),
+                    make_cap("C_F", "zone3_stage1", cf_label, "C0G", 620, 640, 0),
+                    *_resolve_opamp_placements(
+                        "U1",
+                        op_wl,
+                        zone_a="zone3_stage1",
+                        x_a=620,
+                        y_a=460,
+                        zone_b="zone4_stage2",
+                        x_b=860,
+                        y_b=460,
+                    ),
+                    make_res("R_LOAD", "zone5_output", 100_000.0, 1015, 400, 90),
+                    make_hdr2("J_OUT", "zone5_output", "VOUT_PORT", 1095, 460, 0),
+                ]
+            )
+            ann_m = [
+                {"text": "ZONE 1: PWR & PHOTODIODE", "x": 95, "y": 720},
+                {"text": "ZONE 2: LOW-VBIAS", "x": 295, "y": 720},
+                {"text": f"ZONE 3: {op_key} TIA CORE (Rf+Cf C0G)", "x": 495, "y": 720},
+                {"text": "ZONE 4: OUTPUT BUFFER", "x": 795, "y": 720},
+                {"text": "ZONE 5: OUTPUT", "x": 1005, "y": 720},
+            ]
+
+        elif topo == "notch_50hz":
+            op_key = str(comps.get("opamp") or "MCP6002")
+            op_wl = wl["opamps"][op_key]
+            primary_key = op_key
+            primary_pm = op_wl["pin_map"]
+            r_val = float(comps.get("r_ohm", 33_000.0))
+            c_lbl = str(comps.get("c_label") or "100nF")
+            rq1 = float(comps.get("rq1_ohm", 1_500.0))
+            rq2 = float(comps.get("rq2_ohm", 22_000.0))
+            placements_m.extend(
+                [
+                    make_hdr2("J_IN", "zone1_power", "VIN_PORT", 150, 460, 0),
+                    make_res("R_BIAS1", "zone2_vbias", 10_000.0, 300, 600, 90),
+                    make_res("R_BIAS2", "zone2_vbias", 10_000.0, 300, 480, 90),
+                    make_cap("C_BIAS", "zone2_vbias", "10uF", "X7R", 370, 480, 90),
+                    make_res("R_T1", "zone3_stage1", r_val, 470, 560, 0),
+                    make_res("R_T2", "zone3_stage1", r_val, 570, 560, 0),
+                    make_cap("C_T3A", "zone3_stage1", c_lbl, "C0G", 520, 630, 90),
+                    make_cap("C_T3B", "zone3_stage1", c_lbl, "C0G", 600, 630, 90),
+                    make_cap("C_T1", "zone3_stage1", c_lbl, "C0G", 470, 440, 0),
+                    make_cap("C_T2", "zone3_stage1", c_lbl, "C0G", 570, 440, 0),
+                    make_res("R_T3A", "zone3_stage1", r_val, 520, 360, 90),
+                    make_res("R_T3B", "zone3_stage1", r_val, 600, 360, 90),
+                    *_resolve_opamp_placements(
+                        "U1",
+                        op_wl,
+                        zone_a="zone4_stage2",
+                        x_a=780,
+                        y_a=500,
+                        zone_b="zone4_stage2",
+                        x_b=780,
+                        y_b=380,
+                    ),
+                    make_res("R_Q1", "zone4_stage2", rq1, 880, 420, 90),
+                    make_res("R_Q2", "zone4_stage2", rq2, 880, 340, 90),
+                    make_res("R_LOAD", "zone5_output", 100_000.0, 1015, 440, 90),
+                    make_hdr2("J_OUT", "zone5_output", "VOUT_PORT", 1095, 500, 0),
+                ]
+            )
+            ann_m = [
+                {"text": "ZONE 1: PWR & INPUT", "x": 95, "y": 720},
+                {"text": "ZONE 2: VBIAS", "x": 285, "y": 720},
+                {"text": "ZONE 3: 50Hz TWIN-T (C0G)", "x": 465, "y": 720},
+                {"text": f"ZONE 4: {op_key} Q-BOOTSTRAP", "x": 745, "y": 720},
+                {"text": "ZONE 5: OUTPUT", "x": 1005, "y": 720},
+            ]
+
+        if enable_test_points:
+            placements_m.extend(make_test_points())
+
+        return {
+            "topology": topo,
+            "opamp_key": primary_key,
+            "opamp_pin_map": primary_pm,
+            "enable_test_points": enable_test_points,
+            "placements": [p.__dict__ for p in placements_m],
+            "annotations": ann_m,
+        }
+
+    opamp_key = params["opamp"]["part_name"]
+    if opamp_key not in wl["opamps"]:
+        raise KeyError(f"Op-amp {opamp_key!r} not found in configs/jlc_basic_parts.json jlc_whitelist.opamps")
+
+    op_wl = wl["opamps"][opamp_key]
+
+    bias = params["stages"]["bias_network"]
+    s1 = params["stages"]["stage1_noninv_amp"]
+    s2 = params["stages"]["stage2_sallen_key_lpf"]
+    load = params["stages"]["output_load"]
+
+    ch_a_sub = op_wl["pin_map"]["channel_a"]["sub_part_name"]
+    ch_b_sub = op_wl["pin_map"]["channel_b"]["sub_part_name"]
+    ch_a_pins = sorted(
+        {
+            op_wl["pin_map"]["channel_a"]["out"],
+            op_wl["pin_map"]["channel_a"]["in_neg"],
+            op_wl["pin_map"]["channel_a"]["in_pos"],
+            op_wl["pin_map"]["power"]["vcc"],
+            op_wl["pin_map"]["power"]["gnd"],
+        }
+    )
+    ch_b_pins = sorted(
+        {
+            op_wl["pin_map"]["channel_b"]["in_pos"],
+            op_wl["pin_map"]["channel_b"]["in_neg"],
+            op_wl["pin_map"]["channel_b"]["out"],
+        }
+    )
 
     placements: list[ComponentPlacementSpec] = [
         # --- ZONE 1: Power & Decoupling + Signal Input Header ---
@@ -1255,16 +1724,132 @@ def plan_pcb_layout(
     board_w_mm: float = DEFAULT_BOARD_W_MM,
     board_h_mm: float = DEFAULT_BOARD_H_MM,
     enable_test_points: bool = False,
+    topology: str = "standard_afe",
 ) -> dict[str, Any]:
     """Compute structured left->center->right PCB placement inside board_w_mm x board_h_mm.
 
-    Design rules:
-      - Left zone (x=5..18mm): Power/Input headers + VBIAS network + input coupling
-      - Center analog core (x=20..38mm): U1 centered at (27, 21)mm; C_DEC hugs U1 power pins
-        at (27, 28)mm (7mm center-to-center); Stage-1 feedback below U1; Stage-2 Sallen-Key right/upper
-      - Right output zone (x=41..45.5mm): R_LOAD + J_OUT
-      - Every component has >= 3.5mm board-edge clearance and >= 4.2mm center spacing.
+    Supports `standard_afe` (default), `ina_afe`, `tia_afe`, and `notch_50hz`.
     """
+    topo = str(topology or params.get("topology") or "standard_afe").strip().lower()
+    if topo not in SUPPORTED_TOPOLOGIES:
+        raise ValueError(f"Unsupported topology {topo!r}; expected one of {SUPPORTED_TOPOLOGIES}")
+
+    if topo != "standard_afe":
+        comps = params.get("components") or {}
+        if topo == "ina_afe":
+            raw_specs = [
+                ("J_PWR", "left_power", 5.0, 31.0, 0),
+                ("J_DIFF_IN", "left_input", 5.0, 13.0, 0),
+                ("C_REF", "left_bias", 13.0, 24.0, 0),
+                ("U1", "center_core", 24.0, 21.0, 0),
+                ("C_DEC", "center_decoupling", 24.0, 28.0, 0),
+                ("R_LOAD", "right_output", 41.0, 20.0, 90),
+                ("J_OUT", "right_output", 45.5, 20.0, 0),
+            ]
+            if str(comps.get("reference_mode") or "REF3025") == "REF3025":
+                raw_specs.append(("U_REF", "left_bias", 13.0, 31.0, 0))
+            else:
+                raw_specs.extend([("R_BIAS1", "left_bias", 13.0, 34.0, 0), ("R_BIAS2", "left_bias", 13.0, 29.0, 0)])
+            if comps.get("rg_ohm") is not None:
+                raw_specs.append(("R_G", "center_stage1", 16.0, 13.0, 0))
+            if comps.get("post_lpf"):
+                raw_specs.extend(
+                    [
+                        ("R_LPF", "center_stage2", 32.0, 21.0, 0),
+                        ("C_LPF", "center_stage2", 32.0, 28.0, 0),
+                        ("U2", "center_stage2", 35.0, 12.0, 0),
+                    ]
+                )
+            if enable_test_points:
+                raw_specs.extend(
+                    [
+                        ("TP_GND", "test_points", 12.0, 5.0, 0),
+                        ("TP_VBIAS", "test_points", 21.0, 35.0, 0),
+                        ("TP_S1", "test_points", 30.0, 35.0, 0),
+                        ("TP_VOUT", "test_points", 45.5, 30.0, 0),
+                    ]
+                )
+        elif topo == "tia_afe":
+            raw_specs = [
+                ("J_PWR", "left_power", 5.0, 31.0, 0),
+                ("J_PD", "left_input", 5.0, 13.0, 0),
+                ("R_BIAS1", "left_bias", 13.0, 31.0, 0),
+                ("R_BIAS2", "left_bias", 13.0, 24.0, 0),
+                ("C_BIAS", "left_bias", 13.0, 17.0, 0),
+                ("U1", "center_core", 26.0, 21.0, 0),
+                ("C_DEC", "center_decoupling", 26.0, 28.0, 0),
+                ("R_F", "center_stage1", 26.0, 13.0, 0),
+                ("C_F", "center_stage1", 20.0, 13.0, 0),
+                ("R_LOAD", "right_output", 38.0, 21.0, 90),
+                ("J_OUT", "right_output", 45.5, 21.0, 0),
+            ]
+            if enable_test_points:
+                raw_specs.extend(
+                    [
+                        ("TP_GND", "test_points", 13.0, 5.0, 0),
+                        ("TP_VBIAS", "test_points", 20.0, 35.0, 0),
+                        ("TP_S1", "test_points", 32.0, 35.0, 0),
+                        ("TP_VOUT", "test_points", 45.5, 31.0, 0),
+                    ]
+                )
+        else:  # notch_50hz
+            raw_specs = [
+                ("J_PWR", "left_power", 5.0, 32.0, 0),
+                ("J_IN", "left_input", 5.0, 14.0, 0),
+                ("R_BIAS1", "left_bias", 11.0, 32.0, 0),
+                ("R_BIAS2", "left_bias", 11.0, 26.0, 0),
+                ("C_BIAS", "left_bias", 11.0, 20.0, 0),
+                ("R_T1", "center_stage1", 18.0, 26.0, 0),
+                ("R_T2", "center_stage1", 18.0, 20.0, 0),
+                ("C_T1", "center_stage1", 18.0, 14.0, 0),
+                ("C_T2", "center_stage1", 18.0, 8.0, 0),
+                ("C_T3A", "center_stage1", 24.0, 32.0, 0),
+                ("C_T3B", "center_stage1", 24.0, 26.0, 0),
+                ("R_T3A", "center_stage1", 24.0, 14.0, 0),
+                ("R_T3B", "center_stage1", 24.0, 8.0, 0),
+                ("U1", "center_core", 33.0, 21.0, 0),
+                ("C_DEC", "center_decoupling", 33.0, 28.0, 0),
+                ("R_Q1", "center_stage2", 33.0, 13.0, 0),
+                ("R_Q2", "center_stage2", 33.0, 7.0, 0),
+                ("R_LOAD", "right_output", 41.0, 21.0, 90),
+                ("J_OUT", "right_output", 45.5, 21.0, 0),
+            ]
+            if enable_test_points:
+                raw_specs.extend(
+                    [
+                        ("TP_GND", "test_points", 11.0, 6.0, 0),
+                        ("TP_VBIAS", "test_points", 18.0, 35.0, 0),
+                        ("TP_S1", "test_points", 33.0, 35.0, 0),
+                        ("TP_VOUT", "test_points", 45.5, 31.0, 0),
+                    ]
+                )
+
+        sx = board_w_mm / 50.0
+        sy = board_h_mm / 40.0
+        components_m = [
+            {
+                "designator": des,
+                "zone": zone,
+                "layer": 1,
+                "x_mm": round(xmm * sx, 3),
+                "y_mm": round(ymm * sy, 3),
+                "x_mil": mm_to_mil(round(xmm * sx, 3)),
+                "y_mil": mm_to_mil(round(ymm * sy, 3)),
+                "rotation": rot,
+            }
+            for des, zone, xmm, ymm, rot in raw_specs
+        ]
+        return {
+            "topology": topo,
+            "board_w_mm": board_w_mm,
+            "board_h_mm": board_h_mm,
+            "board_w_mil": mm_to_mil(board_w_mm),
+            "board_h_mil": mm_to_mil(board_h_mm),
+            "pour_inset_mm": 0.4,
+            "pour_inset_mil": mm_to_mil(0.4),
+            "components": components_m,
+        }
+
     s1 = params["stages"]["stage1_noninv_amp"]
     has_rg_cg = s1.get("rg_ohm") is not None and s1.get("c_g_f") is not None
 
@@ -1371,6 +1956,76 @@ def validate_pcb_layout_geometry(pcb_layout: dict[str, Any]) -> list[str]:
             errors.append(f"C_DEC too far from U1 power pins: {d_dec:.2f}mm > 9.0mm")
 
     return errors
+
+
+def verify_topology_board_offline(
+    params: dict[str, Any],
+    parts_cfg: Optional[dict[str, Any]] = None,
+    *,
+    topology: str = "standard_afe",
+    enable_test_points: bool = True,
+    with_pcb: bool = True,
+    board_w_mm: float = DEFAULT_BOARD_W_MM,
+    board_h_mm: float = DEFAULT_BOARD_H_MM,
+) -> dict[str, Any]:
+    """Deterministic offline board verifier (zero GUI launch) across all 4 supported topologies."""
+    cfg = parts_cfg if parts_cfg is not None else json.loads(DEFAULT_PARTS_PATH.read_text(encoding="utf-8"))
+    topo = str(topology or params.get("topology") or "standard_afe").strip().lower()
+
+    sch_layout = plan_zoned_layout(params, cfg, enable_test_points=enable_test_points, topology=topo)
+    sch_issues = validate_layout_geometry(sch_layout)
+    expected_topo = build_expected_topology(params, enable_test_points=enable_test_points, topology=topo, parts_cfg=cfg)
+
+    pcb_issues: list[str] = []
+    pcb_layout: Optional[dict[str, Any]] = None
+    if with_pcb:
+        pcb_layout = plan_pcb_layout(
+            params,
+            board_w_mm=board_w_mm,
+            board_h_mm=board_h_mm,
+            enable_test_points=enable_test_points,
+            topology=topo,
+        )
+        pcb_issues = validate_pcb_layout_geometry(pcb_layout)
+
+    sch_des = {str(p["designator"]) for p in sch_layout["placements"]}
+    topo_des = set(expected_topo.directional_pins.keys()) | set(expected_topo.symmetric_passives.keys())
+    pcb_des = {str(c["designator"]) for c in pcb_layout["components"]} if pcb_layout else set()
+
+    consistency_issues: list[str] = []
+    if sch_des != topo_des:
+        consistency_issues.append(f"Schematic vs Topology mismatch: sch-topo={sch_des-topo_des}, topo-sch={topo_des-sch_des}")
+    if with_pcb and pcb_des != topo_des:
+        consistency_issues.append(f"PCB vs Topology mismatch: pcb-topo={pcb_des-topo_des}, topo-pcb={topo_des-pcb_des}")
+
+    tp_des = sorted(d for d in sch_des if d.startswith("TP_"))
+    illegal_u_tp = [
+        p["designator"]
+        for p in sch_layout["placements"]
+        if p.get("role") == "test_point_smd" and not str(p["designator"]).startswith("TP_")
+    ]
+    if illegal_u_tp:
+        consistency_issues.append(f"Illegal non-TP designators on test points: {illegal_u_tp}")
+
+    return {
+        "mode": "offline_verified",
+        "topology": topo,
+        "opamp_or_ic": sch_layout.get("opamp_key"),
+        "overall_valid": len(sch_issues) == 0 and len(pcb_issues) == 0 and len(consistency_issues) == 0,
+        "schematic_layout_valid": len(sch_issues) == 0,
+        "schematic_issues": sch_issues,
+        "pcb_layout_valid": len(pcb_issues) == 0,
+        "pcb_issues": pcb_issues,
+        "consistency_issues": consistency_issues,
+        "expected_component_count": len(topo_des),
+        "schematic_placement_slots": len(sch_layout["placements"]),
+        "expected_pcb_component_count": len(pcb_des),
+        "expected_net_count": len(expected_topo.expected_nets),
+        "tp_designators": tp_des,
+        "u1_directional_pin_map": expected_topo.directional_pins.get("U1", {}),
+        "schematic_layout": sch_layout,
+        "pcb_layout": pcb_layout,
+    }
 
 
 def decode_jlceda_csv_bytes(raw_bytes: bytes) -> str:
@@ -1978,12 +2633,14 @@ def run_eda_bridge(
     board_h_mm: float = DEFAULT_BOARD_H_MM,
     max_pcb_repair_iters: int = 5,
     enable_test_points: bool = False,
+    topology: str = "standard_afe",
 ) -> dict[str, Any]:
     """Execute full Schematic + (optional) PCB generation, ERC/DRC/Netlist gates, auto-repair & deliverables export."""
     params = json.loads(params_path.read_text(encoding="utf-8"))
     parts_cfg = json.loads(parts_path.read_text(encoding="utf-8"))
+    topo = str(topology or params.get("topology") or "standard_afe").strip().lower()
 
-    layout = plan_zoned_layout(params, parts_cfg, enable_test_points=enable_test_points)
+    layout = plan_zoned_layout(params, parts_cfg, enable_test_points=enable_test_points, topology=topo)
     geom_errors = validate_layout_geometry(layout)
     if geom_errors:
         raise ValueError(f"Static schematic layout geometry check failed: {geom_errors}")
@@ -1995,12 +2652,18 @@ def run_eda_bridge(
             board_w_mm=board_w_mm,
             board_h_mm=board_h_mm,
             enable_test_points=enable_test_points,
+            topology=topo,
         )
         pcb_geom_errors = validate_pcb_layout_geometry(pcb_layout)
         if pcb_geom_errors:
             raise ValueError(f"Static PCB layout geometry check failed: {pcb_geom_errors}")
 
-    expected_topo = build_expected_topology(params, enable_test_points=enable_test_points)
+    expected_topo = build_expected_topology(
+        params,
+        enable_test_points=enable_test_points,
+        topology=topo,
+        parts_cfg=parts_cfg,
+    )
     exe = resolve_cli_executable()
     doc_before = doctor(executable=exe)
     mode = mode_query(executable=exe)

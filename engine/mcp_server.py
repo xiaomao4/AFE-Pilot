@@ -500,55 +500,80 @@ def _tool_build_afe_in_jlceda(args: dict[str, Any]) -> dict[str, Any]:
     from engine.calc_afe import DEFAULT_PARTS_PATH, load_parts_catalog
     from engine.eda_bridge import (
         DEFAULT_PARAMS_PATH,
-        build_expected_topology,
-        plan_pcb_layout,
-        plan_zoned_layout,
+        SUPPORTED_TOPOLOGIES,
         run_eda_bridge,
-        validate_layout_geometry,
-        validate_pcb_layout_geometry,
+        verify_topology_board_offline,
     )
 
-    params_p = Path(args["params_path"]).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
-    if not params_p.exists():
-        raise InvalidParamsError(f"params_path not found: {params_p}")
+    topo_name = str(args.get("topology") or "standard_afe").strip().lower()
+    if topo_name not in SUPPORTED_TOPOLOGIES:
+        raise InvalidParamsError(f"Unsupported topology {topo_name!r}; expected one of {SUPPORTED_TOPOLOGIES}.")
 
     enable_tp = _opt_bool(args, "enable_test_points", True)
     with_pcb = _opt_bool(args, "with_pcb", True)
     # Safe default: dry_run=True performs full offline geometry/topology/TP validation without launching GUI desktop.
     dry_run = _opt_bool(args, "dry_run", True)
 
+    params_obj = args.get("params")
+    params_p = Path(args["params_path"]).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
+
     if dry_run:
-        params = json.loads(params_p.read_text(encoding="utf-8"))
         parts_cfg = load_parts_catalog(DEFAULT_PARTS_PATH)
-        sch_layout = plan_zoned_layout(params, parts_cfg, enable_test_points=enable_tp)
-        sch_issues = validate_layout_geometry(sch_layout)
-        topo = build_expected_topology(params, enable_test_points=enable_tp)
-        pcb_issues: list[str] = []
-        pcb_count = 0
-        if with_pcb:
-            pcb_layout = plan_pcb_layout(params, enable_test_points=enable_tp)
-            pcb_issues = validate_pcb_layout_geometry(pcb_layout)
-            pcb_count = len(pcb_layout.get("components") or [])
-        placements = sch_layout.get("placements") or []
-        tp_des = sorted(
-            c["designator"]
-            for c in placements
-            if str(c.get("designator", "")).startswith("TP_")
+        if isinstance(params_obj, dict) and params_obj:
+            params = params_obj
+        elif args.get("params_path"):
+            if not params_p.exists():
+                raise InvalidParamsError(f"params_path not found: {params_p}")
+            params = json.loads(params_p.read_text(encoding="utf-8"))
+        elif topo_name == "standard_afe":
+            if not params_p.exists():
+                raise InvalidParamsError(f"params_path not found: {params_p}")
+            params = json.loads(params_p.read_text(encoding="utf-8"))
+        else:
+            from engine.topologies import (
+                INASpec,
+                Notch50HzSpec,
+                TIASpec,
+                design_and_sim_ina_afe,
+                design_and_sim_notch_50hz,
+                design_and_sim_tia_afe,
+            )
+
+            if topo_name == "ina_afe":
+                params = design_and_sim_ina_afe(INASpec())
+            elif topo_name == "tia_afe":
+                params = design_and_sim_tia_afe(TIASpec())
+            else:
+                params = design_and_sim_notch_50hz(Notch50HzSpec())
+
+        ver = verify_topology_board_offline(
+            params,
+            parts_cfg,
+            topology=topo_name,
+            enable_test_points=enable_tp,
+            with_pcb=with_pcb,
         )
         return {
             "mode": "dry_run",
-            "opamp": params["opamp"]["part_name"],
-            "schematic_layout_valid": len(sch_issues) == 0,
-            "schematic_issues": sch_issues,
-            "pcb_layout_valid": len(pcb_issues) == 0,
-            "pcb_issues": pcb_issues,
-            "expected_component_count": len(placements),
-            "expected_pcb_component_count": pcb_count,
-            "expected_net_count": len(topo.expected_nets),
-            "expected_net_nodes": len(topo.directional_pins) + len(topo.symmetric_passives),
-            "tp_designators": tp_des,
+            "topology": topo_name,
+            "opamp": ver["opamp_or_ic"],
+            "overall_valid": ver["overall_valid"],
+            "schematic_layout_valid": ver["schematic_layout_valid"],
+            "schematic_issues": ver["schematic_issues"],
+            "pcb_layout_valid": ver["pcb_layout_valid"],
+            "pcb_issues": ver["pcb_issues"],
+            "consistency_issues": ver["consistency_issues"],
+            "expected_component_count": ver["schematic_placement_slots"],
+            "expected_pcb_component_count": ver["expected_pcb_component_count"],
+            "expected_net_count": ver["expected_net_count"],
+            "expected_net_nodes": ver["expected_component_count"],
+            "tp_designators": ver["tp_designators"],
+            "u1_directional_pin_map": ver["u1_directional_pin_map"],
             "note": "dry_run=true validated deterministic schematic/PCB plans offline. Pass dry_run=false to drive live JLCEDA Pro CLI.",
         }
+
+    if not params_p.exists():
+        raise InvalidParamsError(f"params_path not found: {params_p}")
 
     out_dir = _resolve_work_dir(args.get("output_dir"), "jlceda_build")
     rep = run_eda_bridge(
@@ -559,6 +584,7 @@ def _tool_build_afe_in_jlceda(args: dict[str, Any]) -> dict[str, Any]:
         case_name=str(args.get("case_name") or "mcp_afe_build"),
         case_output_dir=out_dir,
         enable_test_points=enable_tp,
+        topology=topo_name,
     )
     pcb = rep.get("pcb") or {}
     return {
@@ -687,8 +713,48 @@ def _tool_diagnose_bench_measurements(args: dict[str, Any]) -> dict[str, Any]:
     return diag
 
 
+def _tool_design_adc_kickback_filter(args: dict[str, Any]) -> dict[str, Any]:
+    from dataclasses import asdict
+    from engine.adc_driver_loop import ADC_PRESETS, ADCKickbackSpec, design_and_verify_adc_kickback
+
+    preset = str(args.get("adc_preset") or "mcu_sar_12bit_1msps").strip().lower()
+    if preset not in ADC_PRESETS:
+        raise InvalidParamsError(f"Unknown adc_preset {preset!r}; expected one of {list(ADC_PRESETS.keys())}.")
+
+    base = asdict(ADC_PRESETS[preset])
+    if args.get("opamp"):
+        base["opamp"] = str(args["opamp"]).strip()
+    for fld, key in (
+        ("v_target_v", "v_target_v"),
+        ("vcc_v", "vcc_v"),
+        ("c_sh_pf", "c_sh_pf"),
+        ("r_sw_ohm", "r_sw_ohm"),
+        ("t_acq_ns", "t_acq_ns"),
+        ("vref_v", "vref_v"),
+        ("target_error_lsb", "target_error_lsb"),
+    ):
+        if args.get(key) is not None:
+            base[fld] = _opt_float(args, key, float(base[fld]))
+    if args.get("adc_bits") is not None:
+        base["adc_bits"] = _opt_int(args, "adc_bits", int(base["adc_bits"]))
+
+    spec = ADCKickbackSpec(**base)
+    out_dir = _resolve_work_dir(args.get("output_dir"), "adc_kickback")
+    rep = design_and_verify_adc_kickback(
+        spec,
+        work_dir=out_dir / "work",
+        out_json=out_dir / "adc_kickback_report.json",
+        out_png=out_dir / "adc_kickback_settling.png",
+    )
+    rep["artifacts"] = {
+        "report_json": _rel_or_name(out_dir / "adc_kickback_report.json"),
+        "settling_png": _rel_or_name(out_dir / "adc_kickback_settling.png"),
+    }
+    return rep
+
+
 # ============================================================================
-# Tool Registry (11 Cohesive MCP Tools)
+# Tool Registry (12 Cohesive MCP Tools)
 # ============================================================================
 
 TOOLS_REGISTRY: list[dict[str, Any]] = [
@@ -834,6 +900,8 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "params_path": {"type": "string", "description": "Path to verified circuit_params.json."},
+                "params": {"type": "object", "description": "Optional topology design dict override (used in dry_run)."},
+                "topology": {"type": "string", "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz"], "description": "Target AFE board topology (default 'standard_afe')."},
                 "enable_test_points": {"type": "boolean", "description": "Include TP_GND/TP_VBIAS/TP_S1/TP_VOUT (default true)."},
                 "with_pcb": {"type": "boolean", "description": "Include 50x40mm PCB layout & DRC/Gerber delivery (default true)."},
                 "dry_run": {"type": "boolean", "description": "If true (default), validate geometry/topology offline without launching JLCEDA desktop."},
@@ -895,6 +963,28 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
         "handler": _tool_diagnose_bench_measurements,
+    },
+    {
+        "name": "design_adc_kickback_filter",
+        "description": "Synthesize and verify an E24/C0G RC charge-bucket filter (R_kick + C_kick) between an AFE op-amp output and a SAR or Delta-Sigma ADC input (including ADS1115 C37593) using real ngspice-47 switched-capacitor transient simulation until settling error converges to < 0.5 LSB.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "adc_preset": {"type": "string", "enum": ["mcu_sar_12bit_1msps", "ads1115_16bit_860sps"], "description": "ADC sampling input preset (default 'mcu_sar_12bit_1msps')."},
+                "opamp": {"type": "string", "description": "Whitelisted driving op-amp name (default 'MCP6002')."},
+                "v_target_v": {"type": "number", "description": "Target steady-state ADC input voltage in Volts."},
+                "vcc_v": {"type": "number", "description": "Op-amp supply rail voltage in Volts."},
+                "c_sh_pf": {"type": "number", "description": "ADC internal sample-and-hold capacitance in pF."},
+                "r_sw_ohm": {"type": "number", "description": "ADC internal sampling switch resistance in Ohms."},
+                "t_acq_ns": {"type": "number", "description": "ADC acquisition window duration in ns."},
+                "adc_bits": {"type": "integer", "description": "ADC resolution in bits (e.g. 12 or 16)."},
+                "vref_v": {"type": "number", "description": "ADC full-scale reference voltage in Volts."},
+                "target_error_lsb": {"type": "number", "description": "Maximum allowed settling error in LSBs (default 0.5)."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_design_adc_kickback_filter,
     },
 ]
 
