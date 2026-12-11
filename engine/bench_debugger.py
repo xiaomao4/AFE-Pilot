@@ -25,10 +25,13 @@ import numpy as np
 
 from engine.calc_afe import DEFAULT_PARTS_PATH, PROJECT_ROOT, format_spice_value, load_parts_catalog
 from engine.netlist_gen import DEFAULT_MODELS_PATH
+from engine.oscilloscope_parser import build_bench_measurements_from_csv
 from engine.run_sim import ERROR_PATTERNS, resolve_ngspice
 
 DEFAULT_PARAMS_PATH = PROJECT_ROOT / "outputs" / "circuit_params.json"
 DEFAULT_DEMO_REPORT_PATH = PROJECT_ROOT / "outputs" / "bench_diagnosis_demo_report.json"
+DEFAULT_CSV_REPORT_PATH = PROJECT_ROOT / "outputs" / "bench_csv_diagnosis_report.json"
+DEFAULT_CSV_PLOT_PATH = PROJECT_ROOT / "outputs" / "bench_csv_diagnosis_plot.png"
 
 
 def _sp(val: float) -> str:
@@ -527,12 +530,430 @@ def run_bench_diagnosis_demo(
     return bundle
 
 
+def _rel_or_name(path: Path | None) -> str | None:
+    if path is None:
+        return None
+    try:
+        return path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except Exception:
+        return path.name
+
+
+def export_hypothesis_waveform_to_csv(
+    hypothesis_id: str,
+    out_csv: Path,
+    *,
+    vendor_format: str = "rigol",
+    vin_pp_v: float = 0.084,
+    freq_hz: float = 100.0,
+    vcc_v: float = 5.0,
+    noise_rms_v: float = 0.0025,
+    seed: int = 42,
+    params_path: Path = DEFAULT_PARAMS_PATH,
+    parts_path: Path = DEFAULT_PARTS_PATH,
+) -> Path:
+    """Run real ngspice-47 transient simulation for a fault hypothesis and export realistic oscilloscope CSV."""
+    base_params = json.loads(params_path.read_text(encoding="utf-8"))
+    base_params["spec"]["vcc_v"] = float(vcc_v)
+    base_params["spec"]["vin_pp_v"] = float(vin_pp_v)
+    base_params["spec"]["f_test_hz"] = float(freq_hz)
+    catalog = load_parts_catalog(parts_path)
+
+    hyps = {h["hypothesis_id"]: h for h in _build_fault_library(base_params, catalog)}
+    if hypothesis_id not in hyps:
+        raise ValueError(f"Unknown hypothesis_id {hypothesis_id!r}; choices: {sorted(hyps)}")
+    hyp = hyps[hypothesis_id]
+
+    ngspice = resolve_ngspice()
+    period = 1.0 / max(freq_hz, 1.0)
+    t_step = period / 200.0
+    t_start = 4.0 * period
+    t_stop = 8.0 * period
+
+    p = hyp["params"]
+    opamp = p["opamp"]
+    bias = p["stages"]["bias_network"]
+    s1 = p["stages"]["stage1_noninv_amp"]
+    s2 = p["stages"]["stage2_sallen_key_lpf"]
+    load = p["stages"]["output_load"]
+    vcc_eff = float(p["spec"]["vcc_v"])
+    vin_amp = 0.5 * vin_pp_v
+    subckt = opamp["spice_subckt"]
+    lib_posix = DEFAULT_MODELS_PATH.resolve().as_posix()
+    if s1.get("rg_ohm") is not None and s1.get("c_g_f") is not None:
+        s1_fb = [
+            f"R_f s1_out s1_inn {_sp(float(s1['rf_ohm']))}",
+            f"R_g s1_inn s1_cg {_sp(float(s1['rg_ohm']))}",
+            f"C_g s1_cg 0 {_sp(float(s1['c_g_f']))}",
+        ]
+    else:
+        s1_fb = ["R_f s1_out s1_inn 0"]
+
+    with tempfile.TemporaryDirectory(prefix="afe_scope_gen_") as td:
+        wdir = Path(td)
+        cir = "\n".join(
+            [
+                f"* Oscilloscope Capture Generator: {hypothesis_id}",
+                f'.include "{lib_posix}"',
+                f"VCC vcc 0 DC {vcc_eff}",
+                f"R_bias1 vcc vbias {_sp(float(bias['r_bias1_ohm']))}",
+                f"R_bias2 vbias 0 {_sp(float(bias['r_bias2_ohm']))}",
+                f"C_bias vbias 0 {_sp(float(bias['c_bias_f']))}",
+                f"Vin in 0 DC 0 SIN(0 {vin_amp:.6g} {freq_hz:.6g})",
+                f"C_in in s1_inp {_sp(float(s1['c_in_f']))}",
+                f"R_in_bias s1_inp vbias {_sp(float(s1['r_in_bias_ohm']))}",
+                f"XU1 s1_inp s1_inn vcc 0 s1_out {subckt}",
+                *s1_fb,
+                f"R_sk1 s1_out sk_mid {_sp(float(s2['r_sk1_ohm']))}",
+                f"R_sk2 sk_mid s2_inp {_sp(float(s2['r_sk2_ohm']))}",
+                f"C_sk1 sk_mid out {_sp(float(s2['c_sk1_f']))}",
+                f"C_sk2 s2_inp 0 {_sp(float(s2['c_sk2_f']))}",
+                f"XU2 s2_inp out vcc 0 out {subckt}",
+                f"R_load out 0 {_sp(float(load['r_load_ohm']))}",
+                ".options reltol=5e-4 abstol=1e-11 vntol=1e-5",
+                ".control",
+                "set noaskquit",
+                "set wr_singlescale",
+                "set wr_vecnames",
+                f"tran {t_step:.6e} {t_stop:.6e} {t_start:.6e}",
+                "wrdata scope_tran.dat v(vbias) v(s1_out) v(out)",
+                "quit 0",
+                ".endc",
+                ".end",
+                "",
+            ]
+        )
+        cir_path = wdir / "scope_gen.cir"
+        cir_path.write_text(cir, encoding="utf-8")
+        proc = subprocess.run([ngspice, "-b", "scope_gen.cir"], cwd=str(wdir), capture_output=True, text=True, timeout=30.0)
+        if proc.returncode != 0:
+            raise RuntimeError(f"ngspice waveform generation failed: {proc.stderr[:300]}")
+        tr = np.loadtxt(wdir / "scope_tran.dat", skiprows=1)
+
+    t_win = tr[:, 0] - tr[0, 0]
+    n_pts = 1600
+    t_uni = np.linspace(0.0, float(t_win[-1]), n_pts)
+    dt = float(t_uni[1] - t_uni[0])
+
+    rng = np.random.default_rng(seed)
+    vb = np.interp(t_uni, t_win, tr[:, 1]) + rng.normal(0.0, noise_rms_v, n_pts)
+    s1 = np.interp(t_uni, t_win, tr[:, 2]) + rng.normal(0.0, noise_rms_v, n_pts)
+    vo = np.interp(t_uni, t_win, tr[:, 3]) + rng.normal(0.0, noise_rms_v, n_pts)
+
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    fmt = vendor_format.strip().lower()
+    lines: list[str] = []
+    if fmt == "rigol":
+        lines.append("X,TP_VBIAS,TP_S1,TP_VOUT,Start,Increment")
+        lines.append(f"Sequence,Volt,Volt,Volt,0.000000e+00,{dt:.8e}")
+        for idx in range(n_pts):
+            lines.append(f"{idx},{vb[idx]:.6f},{s1[idx]:.6f},{vo[idx]:.6f},")
+    elif fmt == "tektronix":
+        lines.append(f"Record Length,{n_pts}")
+        lines.append(f"Sample Interval,{dt:.8e}")
+        lines.append("Horizontal Units,s")
+        lines.append("Vertical Units,V")
+        lines.append("TIME,TP_VBIAS,TP_S1,TP_VOUT")
+        for idx in range(n_pts):
+            lines.append(f"{t_uni[idx]:.8e},{vb[idx]:.6f},{s1[idx]:.6f},{vo[idx]:.6f}")
+    elif fmt == "keysight":
+        lines.append("x-axis,TP_VBIAS,TP_S1,TP_VOUT")
+        lines.append("millisecond,mV,mV,mV")
+        for idx in range(n_pts):
+            lines.append(f"{t_uni[idx]*1e3:.6f},{vb[idx]*1e3:.3f},{s1[idx]*1e3:.3f},{vo[idx]*1e3:.3f}")
+    else:
+        lines.append("Time (s),TP_VBIAS (V),TP_S1 (V),TP_VOUT (V)")
+        for idx in range(n_pts):
+            lines.append(f"{t_uni[idx]:.8e},{vb[idx]:.6f},{s1[idx]:.6f},{vo[idx]:.6f}")
+
+    out_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out_csv
+
+
+def plot_oscilloscope_diagnosis(
+    parsed_bundle: dict[str, Any],
+    diagnosis: dict[str, Any],
+    out_png: Path = DEFAULT_CSV_PLOT_PATH,
+) -> Path:
+    """Render clean dual-panel diagnostic chart (Time-Domain waveforms + Hann-window FFT spectrum & THD)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    waveforms: dict[str, tuple[np.ndarray, np.ndarray]] = parsed_bundle["waveforms"]
+    analyses: dict[str, dict[str, Any]] = parsed_bundle["channel_analyses"]
+    top = diagnosis["top_diagnosis"]
+    stim = diagnosis["stimulus"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.8), dpi=200)
+    fig.patch.set_facecolor("#F8FAFC")
+
+    # --- Left Panel: Time-Domain Oscilloscope Waveforms ---
+    ax1.set_facecolor("#FFFFFF")
+    palette = {"TP_VBIAS": "#64748B", "TP_S1": "#2563EB", "TP_VOUT": "#DC2626"}
+    styles = {"TP_VBIAS": "--", "TP_S1": "-.", "TP_VOUT": "-"}
+
+    v_all_max = 0.0
+    v_all_min = float(stim.get("vcc_v", 5.0))
+    primary_tp = "TP_VOUT" if "TP_VOUT" in waveforms else ("TP_S1" if "TP_S1" in waveforms else next(iter(waveforms)))
+
+    for tp in ("TP_VBIAS", "TP_S1", "TP_VOUT"):
+        if tp not in waveforms:
+            continue
+        t_s, v_v = waveforms[tp]
+        t_ms = (t_s - t_s[0]) * 1e3
+        an = analyses.get(tp) or {}
+        if tp == "TP_VBIAS":
+            lbl = f"{tp} (DC={an.get('dc_v', 0):.2f}V)"
+        else:
+            clip_tag = " [CLIP]" if (an.get("clipping_top") or an.get("clipping_bottom")) else ""
+            lbl = f"{tp} (Vpp={an.get('vpp_v', 0):.2f}V, THD={an.get('thd_pct', 0):.1f}%{clip_tag})"
+        ax1.plot(t_ms, v_v, color=palette.get(tp, "#0F172A"), linestyle=styles.get(tp, "-"), linewidth=1.7, label=lbl)
+        v_all_max = max(v_all_max, float(np.max(v_v)))
+        v_all_min = min(v_all_min, float(np.min(v_v)))
+
+    prim_an = analyses.get(primary_tp) or {}
+    if prim_an.get("clipping_top"):
+        vmax_c = float(prim_an["vmax_v"])
+        ax1.axhline(vmax_c, color="#B91C1C", linestyle=":", linewidth=1.3, alpha=0.85)
+        ax1.text(
+            0.98,
+            vmax_c + 0.14,
+            f"Top Clip Rail ≈ {vmax_c:.2f} V",
+            transform=ax1.get_yaxis_transform(),
+            ha="right",
+            va="bottom",
+            fontsize=8.6,
+            fontweight="bold",
+            color="#991B1B",
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#FEE2E2", edgecolor="#EF4444", alpha=0.92),
+        )
+    if prim_an.get("clipping_bottom"):
+        vmin_c = float(prim_an["vmin_v"])
+        ax1.axhline(vmin_c, color="#B45309", linestyle=":", linewidth=1.3, alpha=0.85)
+
+    vcc_v = float(stim.get("vcc_v", 5.0))
+    y_hi = max(vcc_v + 0.45, v_all_max + 0.85)
+    y_lo = min(-0.25, v_all_min - 0.35)
+    ax1.set_ylim(y_lo, y_hi)
+    ax1.set_xlabel("Time (ms)", fontsize=9.6)
+    ax1.set_ylabel("Probe Voltage (V)", fontsize=9.6)
+    ax1.set_title("Oscilloscope Time-Domain Capture (TP_VBIAS / TP_S1 / TP_VOUT)", fontsize=10.6, fontweight="bold", pad=10)
+    ax1.grid(True, linestyle="--", alpha=0.35)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=1, fontsize=8.3, framealpha=0.95)
+
+    # --- Right Panel: Hann-Window FFT Spectrum & THD ---
+    ax2.set_facecolor("#FFFFFF")
+    fft_f = np.asarray(prim_an.get("fft_freq_hz") or [], dtype=float)
+    fft_db = np.asarray(prim_an.get("fft_mag_dbc") or [], dtype=float)
+    if len(fft_f) > 0:
+        ax2.plot(fft_f, fft_db, color="#0F766E", linewidth=1.4, label=f"{primary_tp} Hann-FFT Spectrum")
+        ax2.fill_between(fft_f, -95.0, np.maximum(fft_db, -95.0), color="#14B8A6", alpha=0.14)
+        for h in (prim_an.get("harmonics_dbc") or [])[:5]:
+            fk = float(h["freq_hz"])
+            lv = float(h["level_dbc"])
+            col = "#1D4ED8" if h["order"] == 1 else "#DC2626"
+            ax2.scatter([fk], [lv], color=col, s=34, zorder=5)
+            y_off = 4.5 if h["order"] == 1 else 3.5
+            ax2.text(
+                fk,
+                lv + y_off,
+                f"H{h['order']}" if h["order"] > 1 else f"f0={fk:.0f}Hz",
+                ha="center",
+                va="bottom",
+                fontsize=8.0,
+                fontweight="bold",
+                color=col,
+            )
+    ax2.set_ylim(-95.0, 26.0)
+    ax2.set_xlabel("Frequency (Hz)", fontsize=9.6)
+    ax2.set_ylabel("Magnitude Relative to f0 (dBc)", fontsize=9.6)
+    ax2.set_title(
+        f"{primary_tp} FFT Spectrum & Distortion (THD = {float(prim_an.get('thd_pct', 0.0)):.2f}%)",
+        fontsize=10.6,
+        fontweight="bold",
+        pad=10,
+    )
+    ax2.grid(True, linestyle="--", alpha=0.35)
+
+    # Clean non-overlapping diagnosis box in upper-right headroom (y in [6..24] dBc above 0 dBc peak)
+    diag_box = (
+        f"Top-1 Root Cause ({top['confidence_pct']:.1f}% conf.):\n"
+        f"{top['hypothesis_id']}\n"
+        f"Measured THD = {float(prim_an.get('thd_pct', 0.0)):.2f}% | "
+        f"Clip(Top/Bot) = {prim_an.get('clipping_top')}/{prim_an.get('clipping_bottom')}"
+    )
+    box_bg = "#DCFCE7" if top.get("is_healthy") else "#FEF3C7"
+    box_ec = "#10B981" if top.get("is_healthy") else "#F59E0B"
+    ax2.text(
+        0.98,
+        0.96,
+        diag_box,
+        transform=ax2.transAxes,
+        ha="right",
+        va="top",
+        fontsize=8.3,
+        fontweight="bold",
+        color="#0F172A",
+        bbox=dict(boxstyle="round,pad=0.4", facecolor=box_bg, edgecolor=box_ec, alpha=0.95),
+    )
+
+    fig.suptitle(
+        f"AFE-Pilot v2.0 Phase 9A — Oscilloscope CSV Direct FFT & Bench-to-SPICE Fault Inversion",
+        fontsize=12.0,
+        fontweight="bold",
+        y=0.98,
+    )
+    plt.tight_layout(rect=[0, 0.04, 1, 0.94])
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_png, dpi=200)
+    plt.close(fig)
+    return out_png
+
+
+def diagnose_from_oscilloscope_csv(
+    *,
+    csv_path: Path | str | None = None,
+    probe_csvs: dict[str, Path | str] | None = None,
+    channel_map: dict[str, str] | None = None,
+    vcc_v: float = 5.0,
+    vin_pp_v: float = 0.084,
+    freq_hz: float = 100.0,
+    params: dict[str, Any] | None = None,
+    params_path: Path = DEFAULT_PARAMS_PATH,
+    parts_path: Path = DEFAULT_PARTS_PATH,
+    top_k: int = 3,
+    work_dir: Path | None = None,
+    out_json: Path | None = None,
+    out_png: Path | None = None,
+) -> dict[str, Any]:
+    """Parse raw oscilloscope CSV(s), extract FFT THD & clipping, run 9-hypothesis ngspice-47 inversion & plot."""
+    base_params = copy.deepcopy(params) if params is not None else json.loads(params_path.read_text(encoding="utf-8"))
+    target_gain = float(base_params["spec"].get("target_gain_vv", 50.0))
+
+    parsed_bundle = build_bench_measurements_from_csv(
+        csv_path=csv_path,
+        probe_csvs=probe_csvs,
+        channel_map=channel_map,
+        vcc_v=vcc_v,
+        vin_pp_v=vin_pp_v,
+        freq_hz=freq_hz,
+        expected_gain_vv=target_gain,
+    )
+
+    diag = diagnose_bench_measurements(
+        parsed_bundle["measurements"],
+        params=base_params,
+        parts_path=parts_path,
+        top_k=top_k,
+        work_dir=work_dir,
+    )
+
+    # Compact waveform telemetry (omit dense fft arrays from top-level summary except harmonic metrics)
+    waveform_summary: dict[str, Any] = {}
+    for tp, an in parsed_bundle["channel_analyses"].items():
+        waveform_summary[tp] = {k: v for k, v in an.items() if k not in ("fft_freq_hz", "fft_mag_dbc")}
+
+    plot_path_saved: Path | None = None
+    if out_png is not None:
+        plot_path_saved = plot_oscilloscope_diagnosis(parsed_bundle, diag, out_png=out_png)
+
+    result = {
+        "schema_version": "1.0.0",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "source_csv_files": parsed_bundle["parsed_files"],
+        "waveform_analysis": waveform_summary,
+        "extracted_measurements": parsed_bundle["measurements"],
+        "diagnosis": diag,
+        "top_diagnosis": diag["top_diagnosis"],
+        "artifacts": {
+            "report_json": _rel_or_name(out_json),
+            "diagnosis_plot_png": _rel_or_name(plot_path_saved),
+        },
+    }
+
+    if out_json is not None:
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return result
+
+
+def run_oscilloscope_csv_demo(
+    *,
+    params_path: Path = DEFAULT_PARAMS_PATH,
+    out_json: Path = DEFAULT_CSV_REPORT_PATH,
+    out_png: Path = DEFAULT_CSV_PLOT_PATH,
+) -> dict[str, Any]:
+    """Generate a realistic Rigol CSV from ngspice-47 (LM358 5V clipping) and run full CSV-to-SPICE inversion."""
+    with tempfile.TemporaryDirectory(prefix="afe_csv_demo_") as td:
+        demo_csv = Path(td) / "rigol_board_a_lm358_capture.csv"
+        export_hypothesis_waveform_to_csv(
+            "WRONG_OPAMP_NON_R2R_CLIPPING",
+            demo_csv,
+            vendor_format="rigol",
+            vin_pp_v=0.084,
+            freq_hz=100.0,
+            vcc_v=5.0,
+            noise_rms_v=0.0025,
+            seed=42,
+            params_path=params_path,
+        )
+        return diagnose_from_oscilloscope_csv(
+            csv_path=demo_csv,
+            vcc_v=5.0,
+            vin_pp_v=0.084,
+            freq_hz=100.0,
+            params_path=params_path,
+            out_json=out_json,
+            out_png=out_png,
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="AFE-Pilot Bench-to-SPICE Physical Fault Inversion Engine.")
     parser.add_argument("--measurements-json", type=Path, default=None, help="Optional JSON file with bench measurements.")
+    parser.add_argument("--csv", type=Path, default=None, help="Raw oscilloscope CSV file to parse and invert.")
+    parser.add_argument("--channel-map", type=str, default=None, help="Optional JSON map e.g. '{\"CH1\":\"TP_VBIAS\",\"CH2\":\"TP_S1\",\"CH3\":\"TP_VOUT\"}'.")
+    parser.add_argument("--vcc", type=float, default=5.0)
+    parser.add_argument("--vin-pp", type=float, default=0.084)
+    parser.add_argument("--freq-hz", type=float, default=100.0)
+    parser.add_argument("--demo-csv", action="store_true", help="Run realistic Rigol oscilloscope CSV inversion demo.")
     parser.add_argument("--params", type=Path, default=DEFAULT_PARAMS_PATH)
     parser.add_argument("--out-json", type=Path, default=DEFAULT_DEMO_REPORT_PATH)
+    parser.add_argument("--out-png", type=Path, default=DEFAULT_CSV_PLOT_PATH)
     args = parser.parse_args()
+
+    if args.demo_csv:
+        res = run_oscilloscope_csv_demo(
+            params_path=args.params,
+            out_json=DEFAULT_CSV_REPORT_PATH if args.out_json == DEFAULT_DEMO_REPORT_PATH else args.out_json,
+            out_png=args.out_png,
+        )
+        top = res["top_diagnosis"]
+        vo = res["waveform_analysis"].get("TP_VOUT") or {}
+        print(
+            f"[BENCH-CSV] Top-1={top['hypothesis_id']} ({top['confidence_pct']:.1f}%) | "
+            f"TP_VOUT Vpp={vo.get('vpp_v')}V, THD={vo.get('thd_pct')}%, ClipTop={vo.get('clipping_top')} | "
+            f"Plot={res['artifacts']['diagnosis_plot_png']}"
+        )
+        return 0
+
+    if args.csv is not None:
+        cmap = json.loads(args.channel_map) if args.channel_map else None
+        res = diagnose_from_oscilloscope_csv(
+            csv_path=args.csv,
+            channel_map=cmap,
+            vcc_v=args.vcc,
+            vin_pp_v=args.vin_pp,
+            freq_hz=args.freq_hz,
+            params_path=args.params,
+            out_json=DEFAULT_CSV_REPORT_PATH if args.out_json == DEFAULT_DEMO_REPORT_PATH else args.out_json,
+            out_png=args.out_png,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
 
     if args.measurements_json is not None:
         meas = json.loads(args.measurements_json.read_text(encoding="utf-8"))
