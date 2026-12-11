@@ -1,0 +1,294 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T10:23:16+00:00",
+  "opamp": "MCP6002",
+  "r_scale_factor": 1.0,
+  "noise_budget": {
+    "opamp": "MCP6002",
+    "integration_band_hz": [
+      10.0,
+      100000.0
+    ],
+    "enbw_butterworth2_hz": 1109.63,
+    "analytical_rss_onoise_uv": 49.922,
+    "analytical_rss_inoise_uv": 1.0079,
+    "ngspice_onoise_uv": 49.911,
+    "ngspice_inoise_uv": 1587.691,
+    "crosscheck_err_pct": 0.02,
+    "sources": {
+      "opamp_voltage_noise_en": {
+        "label_cn": "运放电压噪声 (e_n)",
+        "output_rms_uv": 46.793,
+        "power_share_pct": 87.86
+      },
+      "opamp_current_noise_in": {
+        "label_cn": "运放电流噪声 (i_n)",
+        "output_rms_uv": 0.0073,
+        "power_share_pct": 0.0
+      },
+      "gain_resistors_thermal": {
+        "label_cn": "增益网络电阻热噪声 (R_F/R_G/R_IN)",
+        "output_rms_uv": 17.335,
+        "power_share_pct": 12.06
+      },
+      "filter_resistors_thermal": {
+        "label_cn": "滤波网络电阻热噪声 (R_SK1/R_SK2)",
+        "output_rms_uv": 1.427,
+        "power_share_pct": 0.08
+      }
+    },
+    "total_resistor_power_share_pct": 12.14,
+    "dominant_source": "opamp_voltage_noise_en",
+    "alerts": [
+      "OPAMP_VOLTAGE_NOISE_DOMINANT"
+    ],
+    "recommendations": [
+      "运放电压噪声占比 87.9%（当前 MCP6002 en=28.0 nV/√Hz）：可升级至 OPA2376 (7.5 nV/√Hz) 或国产超低噪零漂 TP5552 (18 nV/√Hz) 显著提升 SNR。"
+    ]
+  },
+  "thermal_drift_budget": {
+    "temp_range_c": [
+      -20.0,
+      85.0
+    ],
+    "temp_ref_c": 25.0,
+    "temps_c": [
+      -20.0,
+      -15.0,
+      -10.0,
+      -5.0,
+      0.0,
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0,
+      80.0,
+      85.0
+    ],
+    "gain_vv": 49.5294,
+    "vin_full_scale_mv": 84.0,
+    "best_dc_precision_opamp": "OPA2376",
+    "comparisons": [
+      {
+        "opamp": "MCP6002",
+        "vos_25c_uv": 4500.0,
+        "vos_drift_uv_per_c": 2.0,
+        "en_nv_rt_hz": 28.0,
+        "resistor_tcr_ppm_per_c": 100.0,
+        "worst_temp_c": 85.0,
+        "worst_case_rti_error_uv": 5075.695,
+        "worst_case_fs_error_pct": 6.0425,
+        "enob_loss_vs_16bit": 11.69,
+        "worst_case_breakdown": {
+          "vos_25c_rti_uv": 4590.855,
+          "vos_thermal_drift_rti_uv": 122.423,
+          "ib_mismatch_rti_uv": 6.036,
+          "resistor_tcr_rti_uv": 356.382
+        },
+        "curve_rti_uv": [
+          4950.053,
+          4910.152,
+          4870.252,
+          4830.352,
+          4790.451,
+          4750.551,
+          4710.651,
+          4670.75,
+          4630.85,
+          4590.949,
+          4630.889,
+          4670.844,
+          4710.823,
+          4750.834,
+          4790.891,
+          4831.012,
+          4871.225,
+          4911.567,
+          4952.092,
+          4992.877,
+          5034.027,
+          5075.695
+        ]
+      },
+      {
+        "opamp": "OPA2333",
+        "vos_25c_uv": 10.0,
+        "vos_drift_uv_per_c": 0.05,
+        "en_nv_rt_hz": 55.0,
+        "resistor_tcr_ppm_per_c": 25.0,
+        "worst_temp_c": 85.0,
+        "worst_case_rti_error_uv": 524.851,
+        "worst_case_fs_error_pct": 0.6248,
+        "enob_loss_vs_16bit": 8.41,
+        "worst_case_breakdown": {
+          "vos_25c_rti_uv": 10.202,
+          "vos_thermal_drift_rti_uv": 3.061,
+          "ib_mismatch_rti_uv": 422.493,
+          "resistor_tcr_rti_uv": 89.095
+        },
+        "curve_rti_uv": [
+          85.92,
+          78.241,
+          70.561,
+          62.881,
+          55.202,
+          47.522,
+          39.842,
+          32.163,
+          24.483,
+          16.803,
+          27.217,
+          38.764,
+          51.913,
+          67.326,
+          85.944,
+          109.092,
+          138.646,
+          177.262,
+          228.693,
+          298.245,
+          393.426,
+          524.851
+        ]
+      },
+      {
+        "opamp": "GS8552",
+        "vos_25c_uv": 15.0,
+        "vos_drift_uv_per_c": 0.05,
+        "en_nv_rt_hz": 35.0,
+        "resistor_tcr_ppm_per_c": 25.0,
+        "worst_temp_c": 85.0,
+        "worst_case_rti_error_uv": 409.239,
+        "worst_case_fs_error_pct": 0.4872,
+        "enob_loss_vs_16bit": 8.05,
+        "worst_case_breakdown": {
+          "vos_25c_rti_uv": 15.303,
+          "vos_thermal_drift_rti_uv": 3.061,
+          "ib_mismatch_rti_uv": 301.781,
+          "resistor_tcr_rti_uv": 89.095
+        },
+        "curve_rti_uv": [
+          89.135,
+          81.456,
+          73.776,
+          66.096,
+          58.417,
+          50.737,
+          43.057,
+          35.378,
+          27.698,
+          20.018,
+          29.651,
+          40.093,
+          51.679,
+          64.883,
+          80.375,
+          99.103,
+          122.408,
+          152.185,
+          191.115,
+          242.99,
+          313.17,
+          409.239
+        ]
+      },
+      {
+        "opamp": "TP5552",
+        "vos_25c_uv": 5.0,
+        "vos_drift_uv_per_c": 0.05,
+        "en_nv_rt_hz": 18.0,
+        "resistor_tcr_ppm_per_c": 25.0,
+        "worst_temp_c": 85.0,
+        "worst_case_rti_error_uv": 278.325,
+        "worst_case_fs_error_pct": 0.3313,
+        "enob_loss_vs_16bit": 7.5,
+        "worst_case_breakdown": {
+          "vos_25c_rti_uv": 5.101,
+          "vos_thermal_drift_rti_uv": 3.061,
+          "ib_mismatch_rti_uv": 181.068,
+          "resistor_tcr_rti_uv": 89.095
+        },
+        "curve_rti_uv": [
+          77.047,
+          69.367,
+          61.688,
+          54.008,
+          46.328,
+          38.649,
+          30.969,
+          23.289,
+          15.61,
+          7.93,
+          16.782,
+          26.119,
+          36.142,
+          47.136,
+          59.504,
+          73.813,
+          90.867,
+          111.805,
+          138.235,
+          172.432,
+          217.612,
+          278.325
+        ]
+      },
+      {
+        "opamp": "OPA2376",
+        "vos_25c_uv": 25.0,
+        "vos_drift_uv_per_c": 0.3,
+        "en_nv_rt_hz": 7.5,
+        "resistor_tcr_ppm_per_c": 25.0,
+        "worst_temp_c": 85.0,
+        "worst_case_rti_error_uv": 134.171,
+        "worst_case_fs_error_pct": 0.1597,
+        "enob_loss_vs_16bit": 6.44,
+        "worst_case_breakdown": {
+          "vos_25c_rti_uv": 25.505,
+          "vos_thermal_drift_rti_uv": 18.363,
+          "ib_mismatch_rti_uv": 1.207,
+          "resistor_tcr_rti_uv": 89.095
+        },
+        "curve_rti_uv": [
+          106.118,
+          97.163,
+          88.208,
+          79.253,
+          70.298,
+          61.343,
+          52.388,
+          43.433,
+          34.479,
+          25.524,
+          34.486,
+          43.452,
+          52.423,
+          61.4,
+          70.386,
+          79.385,
+          88.402,
+          97.446,
+          106.526,
+          115.657,
+          124.862,
+          134.171
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "report_json": "outputs/precision_error_budget_report.json",
+    "chart_png": "outputs/precision_error_budget_chart.png"
+  }
+}

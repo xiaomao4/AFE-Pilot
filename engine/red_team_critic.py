@@ -261,6 +261,54 @@ def _check_test_points_and_decap(
     return findings
 
 
+def _check_auxiliary_power_and_esd(params: dict[str, Any]) -> list[dict[str, Any]]:
+    """Rule 7: Optional negative charge-pump (TPS60403) flying cap, decoupling, and Vin <= 5.5V checks."""
+    findings: list[dict[str, Any]] = []
+    aux = params.get("auxiliary_power")
+    if not isinstance(aux, dict):
+        return findings
+    part = str(aux.get("part_name") or "").upper()
+    if part == "TPS60403":
+        vin = float(aux.get("vin_v", 5.0))
+        if vin > 5.5 or vin < 1.6:
+            findings.append(
+                _finding(
+                    code="CHARGE_PUMP_VIN_OVERVOLTAGE",
+                    severity="CRITICAL",
+                    category="power_integrity",
+                    message=f"TPS60403 input Vin={vin:.2f}V violates rated [1.6V, 5.5V] operating window.",
+                    evidence={"vin_v": vin, "allowed_range_v": [1.6, 5.5]},
+                    fix_action="Clamp or regulate TPS60403 input supply within 1.6V-5.5V (e.g. 5.0V rail).",
+                )
+            )
+        cfly = aux.get("c_fly_uf")
+        if cfly is None or float(cfly) < 0.47:
+            findings.append(
+                _finding(
+                    code="CHARGE_PUMP_MISSING_FLYING_CAP",
+                    severity="CRITICAL",
+                    category="power_integrity",
+                    message=f"TPS60403 missing or undersized flying capacitor C_FLY ({cfly} uF; require >= 0.47 uF).",
+                    evidence={"c_fly_uf": cfly, "min_uf": 0.47},
+                    fix_action="Add 1uF X7R 0805 flying capacitor C_FLY across TPS60403 pins 5 (CFLY+) and 3 (CFLY-).",
+                )
+            )
+        cin = aux.get("c_in_uf")
+        cout = aux.get("c_out_uf")
+        if cin is None or cout is None or float(cin) < 0.47 or float(cout) < 0.47:
+            findings.append(
+                _finding(
+                    code="CHARGE_PUMP_MISSING_DECOUPLING",
+                    severity="HIGH",
+                    category="power_integrity",
+                    message=f"TPS60403 missing/undersized input/output decoupling caps (C_IN={cin} uF, C_OUT={cout} uF).",
+                    evidence={"c_in_uf": cin, "c_out_uf": cout, "min_uf": 0.47},
+                    fix_action="Add 1uF X7R decoupling capacitors on both TPS60403 IN (pin 2) and OUT (pin 1).",
+                )
+            )
+    return findings
+
+
 def run_red_team_audit(
     params: dict[str, Any],
     *,
@@ -297,6 +345,7 @@ def run_red_team_audit(
             require_test_points=require_test_points,
         )
     )
+    findings.extend(_check_auxiliary_power_and_esd(params))
 
     penalties = {"CRITICAL": 35, "HIGH": 20, "MEDIUM": 10}
     score = max(0, 100 - sum(penalties.get(f["severity"], 10) for f in findings))

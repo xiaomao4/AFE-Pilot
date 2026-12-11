@@ -107,7 +107,7 @@ class ExpectedTopology:
     expected_nets: set[str]
 
 
-SUPPORTED_TOPOLOGIES = ("standard_afe", "ina_afe", "tia_afe", "notch_50hz")
+SUPPORTED_TOPOLOGIES = ("standard_afe", "ina_afe", "tia_afe", "notch_50hz", "current_sense_afe")
 
 
 def _build_dual_opamp_directional_pins(
@@ -338,6 +338,37 @@ def build_expected_topology(
                     "R_Q1": ("VOUT", "N_Q"),
                     "R_Q2": ("N_Q", "VBIAS"),
                     "R_LOAD": ("VOUT", "VBIAS"),
+                }
+            )
+
+        elif topo == "current_sense_afe":
+            csa_wl = wl["current_sense_amps"]["INA199B1"]
+            csa_pm = csa_wl["pin_map"]
+            # Strictly decoupled physical SC-70-6 pin mapping from configs/jlc_basic_parts.json
+            directional["U1"] = {
+                str(csa_pm["ref"]): "VBIAS",
+                str(csa_pm["gnd"]): "GND",
+                str(csa_pm["vcc"]): "VCC",
+                str(csa_pm["in_pos"]): "S1_OUT",
+                str(csa_pm["in_neg"]): "SHUNT_N",
+                str(csa_pm["out"]): "VOUT",
+            }
+            directional["J_IN"] = {"1": "S1_OUT", "2": "SHUNT_N"}
+            if comps.get("esd_part"):
+                esd_wl = wl["references_and_protection"][str(comps["esd_part"])]
+                esd_pm = esd_wl["pin_map"]
+                directional["D_ESD"] = {
+                    str(esd_pm["io1"]): "VOUT",
+                    str(esd_pm["gnd"]): "GND",
+                    str(esd_pm["vbus"]): "VCC",
+                }
+            symmetric.update(
+                {
+                    "R_SHUNT": ("S1_OUT", "SHUNT_N"),
+                    "R_BIAS1": ("VCC", "VBIAS"),
+                    "R_BIAS2": ("VBIAS", "GND"),
+                    "C_BIAS": ("VBIAS", "GND"),
+                    "R_LOAD": ("VOUT", "GND"),
                 }
             )
 
@@ -723,6 +754,70 @@ def plan_zoned_layout(
                 {"text": "ZONE 3: 50Hz TWIN-T (C0G)", "x": 465, "y": 720},
                 {"text": f"ZONE 4: {op_key} Q-BOOTSTRAP", "x": 745, "y": 720},
                 {"text": "ZONE 5: OUTPUT", "x": 1005, "y": 720},
+            ]
+
+        elif topo == "current_sense_afe":
+            csa_wl = wl["current_sense_amps"]["INA199B1"]
+            primary_key = "INA199B1"
+            primary_pm = csa_wl["pin_map"]
+            r_shunt_val = float(comps.get("r_shunt_ohm", 0.02))
+            placements_m.extend(
+                [
+                    make_hdr2("J_IN", "zone1_power", "SHUNT_BUS", 150, 460, 0),
+                    make_res("R_SHUNT", "zone2_vbias", r_shunt_val, 310, 560, 0),
+                    make_res("R_BIAS1", "zone2_vbias", 10_000.0, 310, 430, 90),
+                    make_res("R_BIAS2", "zone2_vbias", 10_000.0, 390, 430, 90),
+                    make_cap("C_BIAS", "zone2_vbias", "10uF", "X7R", 460, 430, 90),
+                    ComponentPlacementSpec(
+                        designator="U1",
+                        zone="zone3_stage1",
+                        library_uuid=csa_wl["library_uuid"],
+                        device_name=csa_wl["device_name"],
+                        lcsc_part_id=csa_wl["lcsc_part_id"],
+                        sub_part_name=None,
+                        x=640,
+                        y=520,
+                        rotation=0,
+                        properties={"Name": "INA199B1", "Comment": "INA199B1 (50V/V)"},
+                        active_pin_numbers=[
+                            str(primary_pm["ref"]),
+                            str(primary_pm["gnd"]),
+                            str(primary_pm["vcc"]),
+                            str(primary_pm["in_pos"]),
+                            str(primary_pm["in_neg"]),
+                            str(primary_pm["out"]),
+                        ],
+                        role="current_sense_amp",
+                    ),
+                    make_res("R_LOAD", "zone5_output", 100_000.0, 960, 440, 90),
+                    make_hdr2("J_OUT", "zone5_output", "VOUT_PORT", 1060, 500, 0),
+                ]
+            )
+            if comps.get("esd_part"):
+                esd_wl = wl["references_and_protection"][str(comps["esd_part"])]
+                esd_pm = esd_wl["pin_map"]
+                placements_m.append(
+                    ComponentPlacementSpec(
+                        designator="D_ESD",
+                        zone="zone4_stage2",
+                        library_uuid=esd_wl["library_uuid"],
+                        device_name=esd_wl["device_name"],
+                        lcsc_part_id=esd_wl["lcsc_part_id"],
+                        sub_part_name=None,
+                        x=830,
+                        y=500,
+                        rotation=0,
+                        properties={"Name": str(comps["esd_part"]), "Comment": "5V ESD"},
+                        active_pin_numbers=[str(esd_pm["io1"]), str(esd_pm["gnd"]), str(esd_pm["vbus"])],
+                        role="esd_protection",
+                    )
+                )
+            ann_m = [
+                {"text": "ZONE 1: PWR & BUS", "x": 95, "y": 720},
+                {"text": "ZONE 2: SHUNT & REF", "x": 285, "y": 720},
+                {"text": "ZONE 3: INA199B1 (50V/V)", "x": 580, "y": 720},
+                {"text": "ZONE 4: ESD CLAMP", "x": 800, "y": 720},
+                {"text": "ZONE 5: OUTPUT", "x": 990, "y": 720},
             ]
 
         if enable_test_points:
@@ -1789,6 +1884,31 @@ def plan_pcb_layout(
                         ("TP_GND", "test_points", 13.0, 5.0, 0),
                         ("TP_VBIAS", "test_points", 20.0, 35.0, 0),
                         ("TP_S1", "test_points", 32.0, 35.0, 0),
+                        ("TP_VOUT", "test_points", 45.5, 31.0, 0),
+                    ]
+                )
+        elif topo == "current_sense_afe":
+            comps_c = params.get("components") or {}
+            raw_specs = [
+                ("J_PWR", "left_power", 5.0, 32.0, 0),
+                ("J_IN", "left_input", 5.0, 14.0, 0),
+                ("R_SHUNT", "left_input", 13.0, 14.0, 0),
+                ("R_BIAS1", "left_bias", 13.0, 32.0, 0),
+                ("R_BIAS2", "left_bias", 13.0, 26.0, 0),
+                ("C_BIAS", "left_bias", 13.0, 20.0, 0),
+                ("U1", "center_core", 24.0, 21.0, 0),
+                ("C_DEC", "center_decoupling", 24.0, 28.0, 0),
+                ("R_LOAD", "right_output", 38.0, 21.0, 90),
+                ("J_OUT", "right_output", 45.5, 21.0, 0),
+            ]
+            if comps_c.get("esd_part"):
+                raw_specs.append(("D_ESD", "right_protection", 32.0, 21.0, 0))
+            if enable_test_points:
+                raw_specs.extend(
+                    [
+                        ("TP_GND", "test_points", 13.0, 6.0, 0),
+                        ("TP_VBIAS", "test_points", 24.0, 35.0, 0),
+                        ("TP_S1", "test_points", 24.0, 9.0, 0),
                         ("TP_VOUT", "test_points", 45.5, 31.0, 0),
                     ]
                 )

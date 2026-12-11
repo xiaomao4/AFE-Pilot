@@ -26,6 +26,7 @@ EXPECTED_MCP_TOOLS = {
     "diagnose_bench_measurements",
     "design_adc_kickback_filter",
     "diagnose_oscilloscope_csv",
+    "analyze_precision_error_budget",
 }
 
 LOCAL_ABS_LEAK_PATTERNS = [

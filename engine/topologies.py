@@ -771,6 +771,286 @@ def design_and_sim_notch_50hz(
     }
 
 
+def _parse_echo_float(stdout: str, key: str) -> float:
+    m = re.search(rf"{re.escape(key)}=\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)", stdout)
+    if not m:
+        raise ValueError(f"Could not parse '{key}=' from ngspice output: {stdout[-400:]}")
+    return float(m.group(1))
+
+
+@dataclass
+class CurrentSenseSpec:
+    """High-side / low-side current-shunt monitor topology using whitelisted INA199B1 (50 V/V)."""
+
+    i_max_a: float = 2.0
+    v_bus_v: float = 12.0
+    vcc_v: float = 5.0
+    bidirectional: bool = True
+    mode: str = "high_side"  # "high_side" or "low_side"
+    enable_esd: bool = True
+    esd_part: str = "USBLC6_2SC6"
+    shunt_power_rating_w: float = 0.5
+    r_shunt_override_ohm: float | None = None
+    r_load_ohm: float = 100_000.0
+
+
+@dataclass
+class ChargePumpEsdSpec:
+    """Negative rail charge-pump (TPS60403) + front-end 5V ESD protection (USBLC6/SRV05) verification spec."""
+
+    vin_v: float = 5.0
+    load_ma: float = 10.0
+    c_fly_uf: float = 1.0
+    c_in_uf: float = 1.0
+    c_out_uf: float = 1.0
+    esd_part: str = "USBLC6_2SC6"
+    surge_pos_v: float = 8.0
+    surge_neg_v: float = -3.0
+
+
+_STANDARD_SHUNTS_OHM: tuple[float, ...] = (0.005, 0.010, 0.020, 0.025, 0.033, 0.050, 0.100)
+
+
+def design_and_sim_current_sense_afe(
+    spec: CurrentSenseSpec,
+    *,
+    parts_path: Path = DEFAULT_PARTS_PATH,
+    work_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Design and verify high/low-side current-sense AFE (`INA199B1`) with real ngspice-47 .op/.dc/.ac."""
+    catalog = load_parts_catalog(parts_path)
+    wl = catalog["jlc_whitelist"]
+    csa_wl = wl["current_sense_amps"]["INA199B1"]
+    esd_wl = wl["references_and_protection"][spec.esd_part]
+
+    gain_nom = 50.0
+    vref_target = 0.5 * spec.vcc_v if spec.bidirectional else 0.0
+    v_swing_avail = (spec.vcc_v - 0.15) - vref_target
+    v_shunt_max_v = min(0.080, v_swing_avail / gain_nom)
+
+    if spec.r_shunt_override_ohm is not None:
+        r_shunt = float(spec.r_shunt_override_ohm)
+    else:
+        r_shunt = _STANDARD_SHUNTS_OHM[0]
+        for cand in _STANDARD_SHUNTS_OHM:
+            p_diss = (spec.i_max_a ** 2) * cand
+            if (spec.i_max_a * cand <= v_shunt_max_v) and (p_diss <= 0.55 * spec.shunt_power_rating_w):
+                r_shunt = cand
+
+    p_shunt_max_w = (spec.i_max_a ** 2) * r_shunt
+    v_cm_bus = float(spec.v_bus_v) if spec.mode == "high_side" else 0.0
+    ina_lib = INA_MODELS_LIB.resolve().as_posix()
+    aux_lib = AUX_MODELS_LIB.resolve().as_posix()
+
+    esd_lines = [
+        f"XESD_OUT out vcc 0 ESD_CLAMP_5V",
+    ] if spec.enable_esd else []
+
+    i_min_dc = -spec.i_max_a if spec.bidirectional else 0.0
+    i_step_dc = max(spec.i_max_a / 20.0, 1e-3)
+
+    with tempfile.TemporaryDirectory(prefix="afe_csa_") as tmp_s:
+        wdir = Path(work_dir) if work_dir is not None else Path(tmp_s)
+        wdir.mkdir(parents=True, exist_ok=True)
+        cir_path = wdir / "current_sense_afe.cir"
+        cir_text = "\n".join(
+            [
+                f"* Current-Sense AFE ({spec.mode}, INA199B1 50V/V, R_SHUNT={r_shunt*1e3:.1f}mOhm)",
+                f'.include "{ina_lib}"',
+                f'.include "{aux_lib}"',
+                f"VCC vcc 0 DC {spec.vcc_v}",
+                f"VREF ref 0 DC {vref_target}",
+                f"VBUS bus_p 0 DC {v_cm_bus}",
+                f"R_shunt bus_p bus_n {r_shunt:.6g}",
+                f"Isense bus_n 0 DC 0 AC 1",
+                "XCSA bus_p bus_n vcc 0 ref out INA199B1_AFE",
+                *esd_lines,
+                f"R_load out 0 {_sp(spec.r_load_ohm)}",
+                ".options reltol=5e-4 abstol=1e-11 vntol=1e-5",
+                ".control",
+                "set noaskquit",
+                "set wr_singlescale",
+                "set wr_vecnames",
+                "op",
+                'echo "OP_VOUT_ZERO=" $&v(out)',
+                f"dc Isense {i_min_dc:.6g} {spec.i_max_a:.6g} {i_step_dc:.6g}",
+                "wrdata csa_dc.dat v(out)",
+                "ac dec 40 10 500k",
+                "wrdata csa_ac.dat vm(out)",
+                "quit 0",
+                ".endc",
+                ".end",
+                "",
+            ]
+        )
+        cir_path.write_text(cir_text, encoding="utf-8")
+        proc = subprocess.run([resolve_ngspice(), "-b", cir_path.name], cwd=str(wdir), capture_output=True, text=True, timeout=25.0)
+        if proc.returncode != 0:
+            raise RuntimeError(f"ngspice current_sense_afe failed: {proc.stderr[:400]}")
+
+        dc_zero = _parse_echo_float(proc.stdout, "OP_VOUT_ZERO")
+        dc_arr = np.loadtxt(wdir / "csa_dc.dat", skiprows=1)
+        ac_arr = np.loadtxt(wdir / "csa_ac.dat", skiprows=1)
+
+    i_vec = dc_arr[:, 0]
+    vout_dc = dc_arr[:, 1]
+    vout_pos_full = float(vout_dc[-1])
+    vout_neg_full = float(vout_dc[0])
+    # Sensitivity in V/A and voltage gain V/V across shunt
+    sens_va = (vout_pos_full - vout_neg_full) / max(float(i_vec[-1] - i_vec[0]), 1e-9)
+    gain_meas_vv = sens_va / r_shunt
+    gain_err_pct = (gain_meas_vv - gain_nom) / gain_nom * 100.0
+
+    # AC -3dB bandwidth
+    freqs = ac_arr[:, 0]
+    mags = ac_arr[:, 1]
+    low_mag = float(mags[0])
+    target_3db = low_mag / math.sqrt(2.0)
+    below = np.where(mags <= target_3db)[0]
+    bw_hz = float(freqs[below[0]]) if len(below) > 0 else float(freqs[-1])
+
+    # Common-mode check: compare DC zero-current output at v_bus_v vs nominal Vref
+    cm_offset_mv = abs(dc_zero - vref_target) * 1e3
+
+    fail_reasons: list[str] = []
+    if not (-0.3 <= v_cm_bus <= 26.0):
+        fail_reasons.append(f"Bus common-mode voltage {v_cm_bus}V outside INA199B1 [-0.3, 26]V range")
+    if abs(gain_err_pct) > 3.0:
+        fail_reasons.append(f"Measured gain {gain_meas_vv:.2f} V/V deviates {gain_err_pct:+.2f}% from 50 V/V")
+    if vout_pos_full > spec.vcc_v - 0.08:
+        fail_reasons.append(f"Positive full-scale Vout={vout_pos_full:.3f}V clips high rail ({spec.vcc_v}V)")
+    if spec.bidirectional and vout_neg_full < 0.05:
+        fail_reasons.append(f"Negative full-scale Vout={vout_neg_full:.3f}V clips low rail")
+    if p_shunt_max_w > 0.70 * spec.shunt_power_rating_w:
+        fail_reasons.append(f"Shunt power {p_shunt_max_w:.3f}W exceeds 70% derating of {spec.shunt_power_rating_w}W")
+
+    return {
+        "topology": "current_sense_afe",
+        "spec": asdict(spec),
+        "components": {
+            "csa_part": "INA199B1",
+            "csa_lcsc": csa_wl["lcsc_part_id"],
+            "csa_pin_map": csa_wl["pin_map"],
+            "esd_part": spec.esd_part if spec.enable_esd else None,
+            "esd_lcsc": esd_wl["lcsc_part_id"] if spec.enable_esd else None,
+            "esd_pin_map": esd_wl["pin_map"] if spec.enable_esd else None,
+            "r_shunt_ohm": r_shunt,
+            "r_shunt_mohm": round(r_shunt * 1e3, 2),
+            "shunt_power_max_w": round(p_shunt_max_w, 4),
+            "vref_v": round(vref_target, 3),
+        },
+        "sim_metrics": {
+            "vout_zero_current_v": round(dc_zero, 5),
+            "vout_pos_full_scale_v": round(vout_pos_full, 4),
+            "vout_neg_full_scale_v": round(vout_neg_full, 4),
+            "sensitivity_v_per_a": round(sens_va, 4),
+            "gain_measured_vv": round(gain_meas_vv, 3),
+            "gain_error_pct": round(gain_err_pct, 3),
+            "bandwidth_3db_hz": round(bw_hz, 1),
+            "cm_offset_mv": round(cm_offset_mv, 3),
+        },
+        "status": "PASS" if not fail_reasons else "FAIL",
+        "fail_reasons": fail_reasons,
+    }
+
+
+def design_and_sim_charge_pump_esd(
+    spec: ChargePumpEsdSpec,
+    *,
+    parts_path: Path = DEFAULT_PARTS_PATH,
+    work_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Verify TPS60403 inverting charge-pump rail (-Vin under load) + ESD_CLAMP_5V surge protection in ngspice-47."""
+    catalog = load_parts_catalog(parts_path)
+    wl = catalog["jlc_whitelist"]
+    cp_wl = wl["power_inverters"]["TPS60403"]
+    esd_wl = wl["references_and_protection"][spec.esd_part]
+
+    aux_lib = AUX_MODELS_LIB.resolve().as_posix()
+    r_load_cp = (spec.vin_v / max(spec.load_ma * 1e-3, 1e-6))
+
+    with tempfile.TemporaryDirectory(prefix="afe_cpesd_") as tmp_s:
+        wdir = Path(work_dir) if work_dir is not None else Path(tmp_s)
+        wdir.mkdir(parents=True, exist_ok=True)
+        cir_path = wdir / "cp_esd.cir"
+        cir_text = "\n".join(
+            [
+                "* TPS60403 Negative Charge Pump + 5V ESD Clamp Verification",
+                f'.include "{aux_lib}"',
+                f"VIN vin 0 DC {spec.vin_v}",
+                "XCP vin 0 vee TPS60403_AFE",
+                f"R_cp_load vee 0 {r_load_cp:.6g}",
+                "V_norm src_norm 0 DC 2.5",
+                "R_ser_norm src_norm io_norm 100",
+                "XESD_N io_norm vin 0 ESD_CLAMP_5V",
+                f"V_pos src_pos 0 DC {spec.surge_pos_v}",
+                "R_ser_pos src_pos io_pos 100",
+                "XESD_P io_pos vin 0 ESD_CLAMP_5V",
+                f"V_neg src_neg 0 DC {spec.surge_neg_v}",
+                "R_ser_neg src_neg io_neg 100",
+                "XESD_NEG io_neg vin 0 ESD_CLAMP_5V",
+                ".control",
+                "set noaskquit",
+                "op",
+                'echo "VEE_OUT=" $&v(vee)',
+                'echo "IO_NORM=" $&v(io_norm)',
+                'echo "IO_POS=" $&v(io_pos)',
+                'echo "IO_NEG=" $&v(io_neg)',
+                "quit 0",
+                ".endc",
+                ".end",
+                "",
+            ]
+        )
+        cir_path.write_text(cir_text, encoding="utf-8")
+        proc = subprocess.run([resolve_ngspice(), "-b", cir_path.name], cwd=str(wdir), capture_output=True, text=True, timeout=20.0)
+        if proc.returncode != 0:
+            raise RuntimeError(f"ngspice charge_pump_esd failed: {proc.stderr[:400]}")
+
+        vee_out = _parse_echo_float(proc.stdout, "VEE_OUT")
+        io_norm = _parse_echo_float(proc.stdout, "IO_NORM")
+        io_pos = _parse_echo_float(proc.stdout, "IO_POS")
+        io_neg = _parse_echo_float(proc.stdout, "IO_NEG")
+
+    fail_reasons: list[str] = []
+    if not (1.6 <= spec.vin_v <= 5.5):
+        fail_reasons.append(f"TPS60403 Vin={spec.vin_v}V outside [1.6, 5.5]V rated range")
+    if spec.c_fly_uf < 0.47 or spec.c_in_uf < 0.47 or spec.c_out_uf < 0.47:
+        fail_reasons.append("TPS60403 requires C_FLY, C_IN_CP, and C_OUT_CP >= 0.47uF (1uF X7R recommended)")
+    if vee_out > -(spec.vin_v - 0.5):
+        fail_reasons.append(f"Negative rail sagged excessively: VEE={vee_out:.3f}V")
+    if abs(io_norm - 2.5) > 0.02:
+        fail_reasons.append(f"ESD clamp loaded normal 2.5V signal: {io_norm:.4f}V")
+    if io_pos > spec.vin_v + 1.0:
+        fail_reasons.append(f"ESD clamp failed to limit +{spec.surge_pos_v}V surge: {io_pos:.3f}V")
+    if io_neg < -1.0:
+        fail_reasons.append(f"ESD clamp failed to limit {spec.surge_neg_v}V surge: {io_neg:.3f}V")
+
+    return {
+        "topology": "charge_pump_and_esd",
+        "spec": asdict(spec),
+        "components": {
+            "charge_pump_part": "TPS60403",
+            "charge_pump_lcsc": cp_wl["lcsc_part_id"],
+            "charge_pump_pin_map": cp_wl["pin_map"],
+            "c_fly_uf": spec.c_fly_uf,
+            "c_in_uf": spec.c_in_uf,
+            "c_out_uf": spec.c_out_uf,
+            "esd_part": spec.esd_part,
+            "esd_lcsc": esd_wl["lcsc_part_id"],
+            "esd_pin_map": esd_wl["pin_map"],
+        },
+        "sim_metrics": {
+            "vee_loaded_v": round(vee_out, 4),
+            "esd_normal_2p5v_v": round(io_norm, 5),
+            "esd_pos_surge_clamped_v": round(io_pos, 4),
+            "esd_neg_surge_clamped_v": round(io_neg, 4),
+        },
+        "status": "PASS" if not fail_reasons else "FAIL",
+        "fail_reasons": fail_reasons,
+    }
+
+
 if __name__ == "__main__":
     print("=== Smoke Run: INA333 / TIA / 50Hz Notch ===")
     for label, res in [

@@ -176,7 +176,8 @@ def test_default_phase9a_deliverables_and_zero_path_leaks() -> None:
         doc_txt = (PROJECT_ROOT / doc_name).read_text(encoding="utf-8")
         _assert_no_path_leaks(doc_txt, doc_name)
         assert "diagnose_oscilloscope_csv" in doc_txt
-        assert "13" in doc_txt
+        m_cnt = re.search(r"(\d+)\s*个", doc_txt)
+        assert m_cnt is not None and int(m_cnt.group(1)) >= 13
 
 
 def test_mcp_server_13_tools_and_phase9a_stdio_call(tmp_path: Path) -> None:
@@ -207,7 +208,7 @@ def test_mcp_server_13_tools_and_phase9a_stdio_call(tmp_path: Path) -> None:
         assert list_resp is not None
         tools = list_resp["result"]["tools"]
         names = {t["name"] for t in tools}
-        assert len(tools) == 13
+        assert len(tools) >= 13
         assert "diagnose_oscilloscope_csv" in names
 
         call_resp = _send_ndjson(

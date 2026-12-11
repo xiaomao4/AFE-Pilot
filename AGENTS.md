@@ -9,7 +9,7 @@
 ### 0.1 MCP Server 优先策略
 - 本项目内置**零第三方依赖**的标准 MCP Server（纯 Python 标准库 JSON-RPC 2.0 over stdio）：[`engine/mcp_server.py`](engine/mcp_server.py)。
 - 客户端即插即用配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)，标准技能工作流见 [`SKILL.md`](SKILL.md)。
-- **优先原则**：凡是宿主支持 MCP 协议，优先调用以下 13 个结构化工具，禁止绕过工具手写拍脑袋阻容值或编造器件 UUID：
+- **优先原则**：凡是宿主支持 MCP 协议，优先调用以下 14 个结构化工具，禁止绕过工具手写拍脑袋阻容值或编造器件 UUID：
   1. `query_engineering_memory` — 检索 [`memory/lessons_learned.json`](memory/lessons_learned.json) 历史避坑经验
   2. `parse_afe_spec` — 解析自然语言需求与缺失边界反问清单
   3. `explore_pareto_candidates` — 多分支帕累托成本/SNR/良率博弈（支持国产平替 `include_domestic_alt` 与嘉立创 SMT 换料费摊销 `batch_qty`）
@@ -23,6 +23,7 @@
   11. `diagnose_bench_measurements` — Bench-to-SPICE 实板探针（`TP_VBIAS`/`TP_S1`/`TP_VOUT`）9 假设真实 `ngspice-47` 故障反演
   12. `design_adc_kickback_filter` — ADC 采样电荷反冲（Kickback）E24/C0G RC 缓冲算参与 `ngspice-47` `< 0.5 LSB` 瞬态建立闭环
   13. `diagnose_oscilloscope_csv` — 示波器原始 `.csv` 波形（Rigol/Tektronix/Keysight/通用）直连解析、Hann 窗 FFT THD / 削波 / 高频自激判定与 Bench-to-SPICE 故障反演
+  14. `analyze_precision_error_budget` — 逐级 4 源噪声预算（`ngspice-47 .noise` 交叉核验）与 `-20°C ~ +85°C` 全温区直流失调/温漂预算对比
 
 ### 0.2 无 MCP 宿主时的等价 CLI 兜底命令
 ```powershell
@@ -40,6 +41,7 @@
 .venv\Scripts\python.exe -m engine.parasitic_backannotator --topology both
 .venv\Scripts\python.exe -m engine.bench_debugger
 .venv\Scripts\python.exe -m engine.bench_debugger --demo-csv
+.venv\Scripts\python.exe -m engine.error_budget_analyzer
 .venv\Scripts\python.exe -m engine.adc_driver_loop --preset both
 ```
 
