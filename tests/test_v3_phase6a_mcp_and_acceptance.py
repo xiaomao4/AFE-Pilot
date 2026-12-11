@@ -21,6 +21,7 @@ EXPECTED_MCP_TOOLS = {
     "audit_and_refactor_eprj3",
     "generate_firmware_calibration",
     "build_afe_in_jlceda",
+    "onboard_custom_part",
 }
 
 LOCAL_ABS_LEAK_PATTERNS = [

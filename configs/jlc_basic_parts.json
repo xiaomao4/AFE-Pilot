@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "description": "AFE-Pilot v2.0 tiered JLCEDA hardware whitelist (op-amp/INA ladder, precision/dielectric passive tiers, references/protection, LDO/16-bit ADC/SMD TP) verified via local JLCEDA Pro CLI.",
+    "description": "AFE-Pilot v2.0 Phase 6B (v4.0.0) tiered JLCEDA hardware whitelist: 12 dual op-amps (incl. domestic RRIO & Basic Part), 3 INAs, current-sense amp, negative charge pump, 0805/0603 passive tiers, references/ESD/TVS, LDO/ADC/TP, and SMT setup fee model — all CLI-verified.",
     "resistor_package": "0805",
     "capacitor_package": "0805",
-    "version": "3.0.0",
+    "version": "4.0.0",
     "jlc_whitelist_verified_at_utc": "2026-12-09T14:54:54.119565+00:00",
     "jlc_cli_version": "4.1.126",
     "jlc_library_uuid_system": "0819f05c4eef4c71ace90d822a990e87",
@@ -13,7 +13,8 @@
         "substituted_with": "ME6211C33M5G-N (C82942) + XC6206P332MR-G (C5446 Basic Part)",
         "reason": "C80670 symbol metadata was unavailable via local CLI; ME6211C33M5G-N provides verified SOT-23-5 3.3V 500mA low-noise 60dB-PSRR LDO footprint and full 5-pin map."
       }
-    }
+    },
+    "jlc_v4_verified_at_utc": "2026-12-10T14:09:07.116596+00:00"
   },
   "resistors": {
     "series": "E24",
@@ -75,6 +76,23 @@
         "lcsc_part_id": "C17414",
         "unit_price_cny": 0.008,
         "notes": "JLCPCB Basic Part 0805 +/-1% 100ppm/C tier for precision gain and active filter stages."
+      },
+      "0.1pct_thin_film": {
+        "tolerance_pct": 0.1,
+        "package": "0805",
+        "usage_role": "ultra_precision_gain_bridge",
+        "unit_price_cny": 0.06,
+        "onboard_via": "engine/part_onboarder.py",
+        "notes": "0.1% 25ppm thin-film precision tier; onboard specific reel LCSC C-ID via part_onboarder."
+      }
+    },
+    "compact_0603_tiers": {
+      "1pct_basic": {
+        "tolerance_pct": 1.0,
+        "package": "0603",
+        "lcsc_part_id": "C25804",
+        "jlc_part_type": "basic",
+        "unit_price_cny": 0.005
       }
     }
   },
@@ -393,6 +411,24 @@
         "unit_price_cny": 0.012,
         "notes": "JLCPCB Basic Part Class-II X7R dielectric reserved for supply decoupling, Vbias bypass, and AC coupling."
       }
+    },
+    "compact_0603_tiers": {
+      "x7r_decoupling_basic": {
+        "tolerance_pct": 10.0,
+        "dielectric": "X7R",
+        "package": "0603",
+        "lcsc_part_id": "C14663",
+        "jlc_part_type": "basic",
+        "unit_price_cny": 0.009
+      },
+      "c0g_filter_extended": {
+        "tolerance_pct": 5.0,
+        "dielectric": "C0G",
+        "package": "0603",
+        "lcsc_part_id": "C82282",
+        "jlc_part_type": "extended",
+        "unit_price_cny": 0.028
+      }
     }
   },
   "opamps": {
@@ -459,7 +495,8 @@
       "noise_nv_rt_hz": 40.0,
       "vos_mv": 7.0,
       "unit_price_cny": 0.35,
-      "spice_lib": "models/opamp_models.lib"
+      "spice_lib": "models/opamp_models.lib",
+      "jlc_part_type": "extended"
     },
     "MCP6002": {
       "part_name": "MCP6002",
@@ -524,7 +561,8 @@
       "noise_nv_rt_hz": 28.0,
       "vos_mv": 4.5,
       "unit_price_cny": 1.65,
-      "spice_lib": "models/opamp_models.lib"
+      "spice_lib": "models/opamp_models.lib",
+      "jlc_part_type": "extended"
     },
     "OPA2333": {
       "part_name": "OPA2333",
@@ -589,7 +627,8 @@
             }
           }
         }
-      }
+      },
+      "jlc_part_type": "extended"
     },
     "OPA2376": {
       "part_name": "OPA2376",
@@ -654,7 +693,8 @@
             }
           }
         }
-      }
+      },
+      "jlc_part_type": "extended"
     },
     "NE5532": {
       "part_name": "NE5532",
@@ -716,6 +756,471 @@
             "pin_names": {
               "8": "VCC+",
               "4": "VCC-/GND"
+            }
+          }
+        }
+      },
+      "jlc_part_type": "basic"
+    },
+    "GS8552": {
+      "part_name": "GS8552",
+      "tier": "domestic_zero_drift_r2r",
+      "spice_subckt": "GS8552_AFE",
+      "spice_lib": "models/opamp_models.lib",
+      "channels": 2,
+      "package": "SOIC-8",
+      "vcc_min_v": 1.8,
+      "vcc_max_v": 5.5,
+      "voh_drop_v": 0.025,
+      "vol_offset_v": 0.025,
+      "vicm_max_drop_v": -0.2,
+      "vicm_min_offset_v": -0.2,
+      "gbw_hz": 1800000.0,
+      "aol_db": 130.0,
+      "slew_rate_v_per_us": 1.2,
+      "rin_ohm": 1000000000000.0,
+      "rout_ohm": 80.0,
+      "rail_to_rail_out": true,
+      "noise_nv_rt_hz": 35.0,
+      "vos_mv": 0.015,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 1.15,
+      "notes": "Gainsil domestic zero-drift RRIO dual op-amp (1.8MHz, 15uV Vos, 1.8-5.5V).",
+      "jlc_part": {
+        "lcsc_part_id": "C157716",
+        "device_name": "GS8552-SR",
+        "device_uuid": "b12270f5b178475889c0fa05c335da07",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "GS8552-SR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT",
+              "2": "INVERTING INPUT",
+              "3": "NONINVERTING INPUT"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "GS8552-SR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "NONINVERTING INPUT",
+              "6": "INVERTING INPUT",
+              "7": "OUT"
+            }
+          },
+          "power": {
+            "sub_part_name": "GS8552-SR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "+V",
+              "4": "-V"
+            }
+          }
+        }
+      }
+    },
+    "TP5552": {
+      "part_name": "TP5552",
+      "tier": "domestic_low_noise_zero_drift_r2r",
+      "spice_subckt": "TP5552_AFE",
+      "spice_lib": "models/opamp_models.lib",
+      "channels": 2,
+      "package": "SO-8",
+      "vcc_min_v": 1.8,
+      "vcc_max_v": 5.5,
+      "voh_drop_v": 0.025,
+      "vol_offset_v": 0.025,
+      "vicm_max_drop_v": -0.2,
+      "vicm_min_offset_v": -0.2,
+      "gbw_hz": 3500000.0,
+      "aol_db": 130.0,
+      "slew_rate_v_per_us": 2.0,
+      "rin_ohm": 1000000000000.0,
+      "rout_ohm": 60.0,
+      "rail_to_rail_out": true,
+      "noise_nv_rt_hz": 18.0,
+      "vos_mv": 0.005,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 1.45,
+      "notes": "3PEAK domestic ultra-low-noise zero-drift RRIO dual op-amp (3.5MHz, 18nV/rtHz, 5uV Vos).",
+      "jlc_part": {
+        "lcsc_part_id": "C139523",
+        "device_name": "TP5552-SR",
+        "device_uuid": "66219862429449efae0d8f1dbb9873eb",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SO-8_L4.9-W3.9-P1.27-LS5.9-BL",
+        "footprint_uuid": "63979dcf43cb48ee94357b401cbe91e5",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "TP5552-SR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUTA",
+              "2": "-INA",
+              "3": "+INA"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "TP5552-SR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "+INB",
+              "6": "-INB",
+              "7": "OUTB"
+            }
+          },
+          "power": {
+            "sub_part_name": "TP5552-SR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "+VS",
+              "4": "-VS"
+            }
+          }
+        }
+      }
+    },
+    "COS722": {
+      "part_name": "COS722",
+      "tier": "domestic_wideband_r2r",
+      "spice_subckt": "COS722_AFE",
+      "spice_lib": "models/opamp_models.lib",
+      "channels": 2,
+      "package": "SOIC-8",
+      "vcc_min_v": 1.8,
+      "vcc_max_v": 5.5,
+      "voh_drop_v": 0.03,
+      "vol_offset_v": 0.03,
+      "vicm_max_drop_v": -0.2,
+      "vicm_min_offset_v": -0.2,
+      "gbw_hz": 10000000.0,
+      "aol_db": 110.0,
+      "slew_rate_v_per_us": 6.0,
+      "rin_ohm": 1000000000000.0,
+      "rout_ohm": 50.0,
+      "rail_to_rail_out": true,
+      "noise_nv_rt_hz": 12.0,
+      "vos_mv": 0.8,
+      "jlc_part_type": "extended",
+      "is_single_symbol_dual_opamp": true,
+      "unit_price_cny": 0.85,
+      "notes": "COSINE domestic 10MHz low-cost RRIO dual op-amp (1.8-5.5V, 12nV/rtHz; single 8-pin combined symbol).",
+      "jlc_part": {
+        "lcsc_part_id": "C693063",
+        "device_name": "COS722SR",
+        "device_uuid": "4c902ba7c6a3494caa9df3fb046d55e2",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "COS722SR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUTA",
+              "2": "-IN1",
+              "3": "+IN1"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "COS722SR.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "+IN2",
+              "6": "-IN2",
+              "7": "OUTB"
+            }
+          },
+          "power": {
+            "sub_part_name": "COS722SR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "+VS",
+              "4": "-VS"
+            }
+          }
+        }
+      }
+    },
+    "LM358_BASIC": {
+      "part_name": "LM358_BASIC",
+      "tier": "economy_basic_part",
+      "spice_subckt": "LM358_BASIC_AFE",
+      "spice_lib": "models/opamp_models.lib",
+      "channels": 2,
+      "package": "SOIC-8",
+      "vcc_min_v": 3.0,
+      "vcc_max_v": 32.0,
+      "voh_drop_v": 1.5,
+      "vol_offset_v": 0.02,
+      "vicm_max_drop_v": 1.5,
+      "vicm_min_offset_v": 0.0,
+      "gbw_hz": 1000000.0,
+      "aol_db": 100.0,
+      "slew_rate_v_per_us": 0.3,
+      "rin_ohm": 2000000.0,
+      "rout_ohm": 50.0,
+      "rail_to_rail_out": false,
+      "noise_nv_rt_hz": 40.0,
+      "vos_mv": 2.0,
+      "jlc_part_type": "basic",
+      "is_single_symbol_dual_opamp": true,
+      "unit_price_cny": 0.38,
+      "notes": "JLCPCB Basic Part LM358DR2G (C7950, ¥0 SMT setup fee, non-R2R high Vcc-1.5V; single 8-pin combined symbol).",
+      "jlc_part": {
+        "lcsc_part_id": "C7950",
+        "device_name": "LM358DR2G",
+        "device_uuid": "62339b582a67499ab24c19e20a913278",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_uuid": "f7d15c2fdb6442c7924d73bb1cadcb47",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "LM358DR2G.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "1OUT",
+              "2": "1IN-",
+              "3": "1IN+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "LM358DR2G.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "2IN+",
+              "6": "2IN-",
+              "7": "2OUT"
+            }
+          },
+          "power": {
+            "sub_part_name": "LM358DR2G.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VCC",
+              "4": "GND"
+            }
+          }
+        }
+      }
+    },
+    "OPA2350": {
+      "part_name": "OPA2350",
+      "tier": "high_speed_wideband_r2r",
+      "spice_subckt": "OPA2350_AFE",
+      "spice_lib": "models/opamp_models.lib",
+      "channels": 2,
+      "package": "SOIC-8",
+      "vcc_min_v": 2.7,
+      "vcc_max_v": 5.5,
+      "voh_drop_v": 0.05,
+      "vol_offset_v": 0.05,
+      "vicm_max_drop_v": -0.2,
+      "vicm_min_offset_v": -0.2,
+      "gbw_hz": 38000000.0,
+      "aol_db": 122.0,
+      "slew_rate_v_per_us": 22.0,
+      "rin_ohm": 10000000000000.0,
+      "rout_ohm": 25.0,
+      "rail_to_rail_out": true,
+      "noise_nv_rt_hz": 5.0,
+      "vos_mv": 0.15,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 16.5,
+      "notes": "TI 38MHz 22V/us high-speed low-noise RRIO dual op-amp (NOTE: .2=ChA+PWR, .1=ChB).",
+      "jlc_part": {
+        "lcsc_part_id": "C55904",
+        "device_name": "OPA2350UA/2K5",
+        "device_uuid": "de7ed0254c0c4dd58eb7e69bd0b9cf53",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "OPA2350UA/2K5.2",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT A",
+              "2": "IN A-",
+              "3": "IN A+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "OPA2350UA/2K5.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "IN B+",
+              "6": "IN B-",
+              "7": "OUT B"
+            }
+          },
+          "power": {
+            "sub_part_name": "OPA2350UA/2K5.2",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "V+",
+              "4": "V-"
+            }
+          }
+        }
+      }
+    },
+    "TL072": {
+      "part_name": "TL072",
+      "tier": "jfet_high_z_dual",
+      "spice_subckt": "TL072_AFE",
+      "spice_lib": "models/opamp_models.lib",
+      "channels": 2,
+      "package": "SOIC-8",
+      "vcc_min_v": 7.0,
+      "vcc_max_v": 36.0,
+      "voh_drop_v": 1.5,
+      "vol_offset_v": 1.5,
+      "vicm_max_drop_v": 1.5,
+      "vicm_min_offset_v": 1.5,
+      "gbw_hz": 3000000.0,
+      "aol_db": 106.0,
+      "slew_rate_v_per_us": 13.0,
+      "rin_ohm": 1000000000000.0,
+      "rout_ohm": 50.0,
+      "rail_to_rail_out": false,
+      "noise_nv_rt_hz": 18.0,
+      "vos_mv": 3.0,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 1.2,
+      "notes": "TI classic JFET high-Z dual op-amp (requires >=7V rail or dual +/-5V via TPS60403).",
+      "jlc_part": {
+        "lcsc_part_id": "C6962",
+        "device_name": "TL072IDR",
+        "device_uuid": "289727a0f0e347d4a44cb85208f7923c",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_uuid": "f7d15c2fdb6442c7924d73bb1cadcb47",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "TL072IDR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT1",
+              "2": "IN1-",
+              "3": "IN1+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "TL072IDR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "IN2+",
+              "6": "IN2-",
+              "7": "OUT2"
+            }
+          },
+          "power": {
+            "sub_part_name": "TL072IDR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VCC+",
+              "4": "VCC-"
+            }
+          }
+        }
+      }
+    },
+    "OPA2188": {
+      "part_name": "OPA2188",
+      "tier": "hv_zero_drift_precision",
+      "spice_subckt": "OPA2188_AFE",
+      "spice_lib": "models/opamp_models.lib",
+      "channels": 2,
+      "package": "SOIC-8",
+      "vcc_min_v": 4.0,
+      "vcc_max_v": 36.0,
+      "voh_drop_v": 0.25,
+      "vol_offset_v": 0.25,
+      "vicm_max_drop_v": -0.2,
+      "vicm_min_offset_v": -0.2,
+      "gbw_hz": 2000000.0,
+      "aol_db": 136.0,
+      "slew_rate_v_per_us": 0.8,
+      "rin_ohm": 10000000000.0,
+      "rout_ohm": 60.0,
+      "rail_to_rail_out": true,
+      "noise_nv_rt_hz": 8.8,
+      "vos_mv": 0.025,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 14.8,
+      "notes": "TI 36V zero-drift precision low-noise dual op-amp (8.8nV/rtHz, 25uV Vos).",
+      "jlc_part": {
+        "lcsc_part_id": "C17271",
+        "device_name": "OPA2188AIDR",
+        "device_uuid": "5a5af91a09cf4097b20b24fd9780316e",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "OPA2188AIDR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT A",
+              "2": "IN A-",
+              "3": "IN A+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "OPA2188AIDR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "IN B+",
+              "6": "IN B-",
+              "7": "OUT B"
+            }
+          },
+          "power": {
+            "sub_part_name": "OPA2188AIDR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "V+",
+              "4": "V-"
             }
           }
         }
@@ -1073,7 +1578,8 @@
               }
             }
           }
-        ]
+        ],
+        "jlc_part_type": "extended"
       },
       "MCP6002": {
         "role": "dual_opamp_mcp6002_soic8",
@@ -1255,7 +1761,8 @@
               "4": "VSS"
             }
           }
-        }
+        },
+        "jlc_part_type": "extended"
       },
       "OPA2333": {
         "role": "dual_opamp_opa2333_zero_drift",
@@ -1437,7 +1944,8 @@
               "4": "V-"
             }
           }
-        }
+        },
+        "jlc_part_type": "extended"
       },
       "OPA2376": {
         "role": "dual_opamp_opa2376_low_noise_r2r",
@@ -1619,7 +2127,8 @@
               "4": "V-"
             }
           }
-        }
+        },
+        "jlc_part_type": "extended"
       },
       "NE5532": {
         "role": "dual_opamp_ne5532_low_noise_wideband",
@@ -1801,6 +2310,832 @@
               "4": "VCC-/GND"
             }
           }
+        },
+        "jlc_part_type": "basic"
+      },
+      "GS8552": {
+        "role": "dual_opamp_gs8552",
+        "lcsc_part_id": "C157716",
+        "device_name": "GS8552-SR",
+        "device_uuid": "b12270f5b178475889c0fa05c335da07",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "Gainsil(聚洵)",
+        "manufacturer_part": "GS8552-SR",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "symbol_name": "GS8552-SR",
+        "symbol_uuid": "f8599a1664c3455b8c6b810adeea2f41",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "GS8552-SR.1",
+            "pin_count": 5,
+            "pin_numbers": [
+              "8",
+              "4",
+              "3",
+              "1",
+              "2"
+            ]
+          },
+          {
+            "sub_part_name": "GS8552-SR.2",
+            "pin_count": 3,
+            "pin_numbers": [
+              "6",
+              "7",
+              "5"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "8",
+            "pin_name": "+V",
+            "sub_part_name": "GS8552-SR.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "-V",
+            "sub_part_name": "GS8552-SR.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "NONINVERTING INPUT",
+            "sub_part_name": "GS8552-SR.1"
+          },
+          {
+            "pin_number": "1",
+            "pin_name": "OUT",
+            "sub_part_name": "GS8552-SR.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "INVERTING INPUT",
+            "sub_part_name": "GS8552-SR.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "INVERTING INPUT",
+            "sub_part_name": "GS8552-SR.2"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "OUT",
+            "sub_part_name": "GS8552-SR.2"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "NONINVERTING INPUT",
+            "sub_part_name": "GS8552-SR.2"
+          }
+        ],
+        "description": "放大器数:双路;输入失调电压(Vos):30uV;增益带宽积(GBW):1.8MHz;轨到轨:轨到轨输入,轨到轨输出;压摆率(SR):0.95V/us;输入偏置电流(Ib):20pA;",
+        "notes": "Gainsil domestic zero-drift RRIO dual op-amp (1.8MHz, 15uV Vos, 1.8-5.5V).",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "GS8552-SR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT",
+              "2": "INVERTING INPUT",
+              "3": "NONINVERTING INPUT"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "GS8552-SR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "NONINVERTING INPUT",
+              "6": "INVERTING INPUT",
+              "7": "OUT"
+            }
+          },
+          "power": {
+            "sub_part_name": "GS8552-SR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "+V",
+              "4": "-V"
+            }
+          }
+        }
+      },
+      "TP5552": {
+        "role": "dual_opamp_tp5552",
+        "lcsc_part_id": "C139523",
+        "device_name": "TP5552-SR",
+        "device_uuid": "66219862429449efae0d8f1dbb9873eb",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "3PEAK(思瑞浦)",
+        "manufacturer_part": "TP5552-SR",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SO-8_L4.9-W3.9-P1.27-LS5.9-BL",
+        "footprint_name": "SO-8_L4.9-W3.9-P1.27-LS5.9-BL",
+        "footprint_uuid": "63979dcf43cb48ee94357b401cbe91e5",
+        "symbol_name": "TP5552-SR",
+        "symbol_uuid": "52de737360c2457d85c0fe7c096839e7",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "TP5552-SR.1",
+            "pin_count": 5,
+            "pin_numbers": [
+              "4",
+              "8",
+              "3",
+              "2",
+              "1"
+            ]
+          },
+          {
+            "sub_part_name": "TP5552-SR.2",
+            "pin_count": 3,
+            "pin_numbers": [
+              "5",
+              "6",
+              "7"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "4",
+            "pin_name": "-VS",
+            "sub_part_name": "TP5552-SR.1"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "+VS",
+            "sub_part_name": "TP5552-SR.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "+INA",
+            "sub_part_name": "TP5552-SR.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "-INA",
+            "sub_part_name": "TP5552-SR.1"
+          },
+          {
+            "pin_number": "1",
+            "pin_name": "OUTA",
+            "sub_part_name": "TP5552-SR.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "+INB",
+            "sub_part_name": "TP5552-SR.2"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "-INB",
+            "sub_part_name": "TP5552-SR.2"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "OUTB",
+            "sub_part_name": "TP5552-SR.2"
+          }
+        ],
+        "description": "放大器数:双路;输入失调电压(Vos):1uV;增益带宽积(GBW):3.5MHz;轨到轨:轨到轨输入,轨到轨输出;压摆率(SR):2.5V/us;输入偏置电流(Ib):50pA;",
+        "notes": "3PEAK domestic ultra-low-noise zero-drift RRIO dual op-amp (3.5MHz, 18nV/rtHz, 5uV Vos).",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "TP5552-SR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUTA",
+              "2": "-INA",
+              "3": "+INA"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "TP5552-SR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "+INB",
+              "6": "-INB",
+              "7": "OUTB"
+            }
+          },
+          "power": {
+            "sub_part_name": "TP5552-SR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "+VS",
+              "4": "-VS"
+            }
+          }
+        }
+      },
+      "COS722": {
+        "role": "dual_opamp_cos722",
+        "lcsc_part_id": "C693063",
+        "device_name": "COS722SR",
+        "device_uuid": "4c902ba7c6a3494caa9df3fb046d55e2",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "COSINE(科山芯创)",
+        "manufacturer_part": "COS722SR",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "symbol_name": "COS722SR",
+        "symbol_uuid": "09fac05d478b4c04bb0aaacb1c96f4fe",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "is_single_symbol_dual_opamp": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "COS722SR.1",
+            "pin_count": 8,
+            "pin_numbers": [
+              "8",
+              "7",
+              "6",
+              "5",
+              "4",
+              "3",
+              "2",
+              "1"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "8",
+            "pin_name": "+VS",
+            "sub_part_name": "COS722SR.1"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "OUTB",
+            "sub_part_name": "COS722SR.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "-IN2",
+            "sub_part_name": "COS722SR.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "+IN2",
+            "sub_part_name": "COS722SR.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "-VS",
+            "sub_part_name": "COS722SR.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "+IN1",
+            "sub_part_name": "COS722SR.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "-IN1",
+            "sub_part_name": "COS722SR.1"
+          },
+          {
+            "pin_number": "1",
+            "pin_name": "OUTA",
+            "sub_part_name": "COS722SR.1"
+          }
+        ],
+        "description": "放大器数:2;轨到轨:轨到轨输入,轨到轨输出;增益带宽积(GBW):10MHz;输入失调电压(Vos):5mV;压摆率(SR):7.5V/us;输入偏置电流(Ib):2.5pA;",
+        "notes": "COSINE domestic 10MHz low-cost RRIO dual op-amp (1.8-5.5V, 12nV/rtHz).",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "COS722SR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUTA",
+              "2": "-IN1",
+              "3": "+IN1"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "COS722SR.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "+IN2",
+              "6": "-IN2",
+              "7": "OUTB"
+            }
+          },
+          "power": {
+            "sub_part_name": "COS722SR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "+VS",
+              "4": "-VS"
+            }
+          }
+        }
+      },
+      "LM358_BASIC": {
+        "role": "dual_opamp_lm358_basic",
+        "lcsc_part_id": "C7950",
+        "device_name": "LM358DR2G",
+        "device_uuid": "62339b582a67499ab24c19e20a913278",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "onsemi(安森美)",
+        "manufacturer_part": "LM358DR2G",
+        "jlcpcb_part_class": "Basic Part",
+        "jlc_part_type": "basic",
+        "supplier_footprint": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_uuid": "f7d15c2fdb6442c7924d73bb1cadcb47",
+        "symbol_name": "LM358DR2G",
+        "symbol_uuid": "9931591345eb43a6aefcbd11c2fbc371",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "is_single_symbol_dual_opamp": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "LM358DR2G.1",
+            "pin_count": 8,
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1OUT",
+            "sub_part_name": "LM358DR2G.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "1IN-",
+            "sub_part_name": "LM358DR2G.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "1IN+",
+            "sub_part_name": "LM358DR2G.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "GND",
+            "sub_part_name": "LM358DR2G.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "2IN+",
+            "sub_part_name": "LM358DR2G.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "2IN-",
+            "sub_part_name": "LM358DR2G.1"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "2OUT",
+            "sub_part_name": "LM358DR2G.1"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "VCC",
+            "sub_part_name": "LM358DR2G.1"
+          }
+        ],
+        "description": "放大器数:2;轨到轨:-;增益带宽积(GBW):-;输入失调电压(Vos):7mV;压摆率(SR):-;输入偏置电流(Ib):45nA;",
+        "notes": "JLCPCB Basic Part LM358DR2G (C7950, ¥0 SMT setup fee, non-R2R high Vcc-1.5V).",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "LM358DR2G.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "1OUT",
+              "2": "1IN-",
+              "3": "1IN+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "LM358DR2G.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "2IN+",
+              "6": "2IN-",
+              "7": "2OUT"
+            }
+          },
+          "power": {
+            "sub_part_name": "LM358DR2G.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VCC",
+              "4": "GND"
+            }
+          }
+        }
+      },
+      "OPA2350": {
+        "role": "dual_opamp_opa2350",
+        "lcsc_part_id": "C55904",
+        "device_name": "OPA2350UA/2K5",
+        "device_uuid": "de7ed0254c0c4dd58eb7e69bd0b9cf53",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "TI(德州仪器)",
+        "manufacturer_part": "OPA2350UA/2K5",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "symbol_name": "OPA2350UA/2K5",
+        "symbol_uuid": "156d74840ba241fa970359d2cc8cd1cf",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "OPA2350UA/2K5.1",
+            "pin_count": 3,
+            "pin_numbers": [
+              "7",
+              "5",
+              "6"
+            ]
+          },
+          {
+            "sub_part_name": "OPA2350UA/2K5.2",
+            "pin_count": 5,
+            "pin_numbers": [
+              "1",
+              "3",
+              "2",
+              "4",
+              "8"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "7",
+            "pin_name": "OUT B",
+            "sub_part_name": "OPA2350UA/2K5.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "IN B+",
+            "sub_part_name": "OPA2350UA/2K5.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "IN B-",
+            "sub_part_name": "OPA2350UA/2K5.1"
+          },
+          {
+            "pin_number": "1",
+            "pin_name": "OUT A",
+            "sub_part_name": "OPA2350UA/2K5.2"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "IN A+",
+            "sub_part_name": "OPA2350UA/2K5.2"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "IN A-",
+            "sub_part_name": "OPA2350UA/2K5.2"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "V-",
+            "sub_part_name": "OPA2350UA/2K5.2"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "V+",
+            "sub_part_name": "OPA2350UA/2K5.2"
+          }
+        ],
+        "description": "放大器数:双路;输入失调电压(Vos):150uV;增益带宽积(GBW):38MHz;轨到轨:轨到轨输入,轨到轨输出;压摆率(SR):22V/us;输入偏置电流(Ib):0.5pA;",
+        "notes": "TI 38MHz 22V/us high-speed low-noise RRIO dual op-amp (NOTE: .2=ChA+PWR, .1=ChB).",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "OPA2350UA/2K5.2",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT A",
+              "2": "IN A-",
+              "3": "IN A+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "OPA2350UA/2K5.1",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "IN B+",
+              "6": "IN B-",
+              "7": "OUT B"
+            }
+          },
+          "power": {
+            "sub_part_name": "OPA2350UA/2K5.2",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "V+",
+              "4": "V-"
+            }
+          }
+        }
+      },
+      "TL072": {
+        "role": "dual_opamp_tl072",
+        "lcsc_part_id": "C6962",
+        "device_name": "TL072IDR",
+        "device_uuid": "289727a0f0e347d4a44cb85208f7923c",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "TI(德州仪器)",
+        "manufacturer_part": "TL072IDR",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_uuid": "f7d15c2fdb6442c7924d73bb1cadcb47",
+        "symbol_name": "TL072IDR",
+        "symbol_uuid": "f6d611b79d3c462697a2d64bb0829e04",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "TL072IDR.1",
+            "pin_count": 5,
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "8"
+            ]
+          },
+          {
+            "sub_part_name": "TL072IDR.2",
+            "pin_count": 5,
+            "pin_numbers": [
+              "5",
+              "6",
+              "7",
+              "4",
+              "8"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "OUT1",
+            "sub_part_name": "TL072IDR.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "IN1-",
+            "sub_part_name": "TL072IDR.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "IN1+",
+            "sub_part_name": "TL072IDR.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "VCC-",
+            "sub_part_name": "TL072IDR.1"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "VCC+",
+            "sub_part_name": "TL072IDR.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "IN2+",
+            "sub_part_name": "TL072IDR.2"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "IN2-",
+            "sub_part_name": "TL072IDR.2"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "OUT2",
+            "sub_part_name": "TL072IDR.2"
+          }
+        ],
+        "description": "放大器数:双路;增益带宽积(GBW):3MHz;输入偏置电流(Ib):65pA;输入失调电压(Vos):3mV;压摆率(SR):13V/us;轨到轨:-;",
+        "notes": "TI classic JFET high-Z dual op-amp (requires >=7V rail or dual +/-5V via TPS60403).",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "TL072IDR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT1",
+              "2": "IN1-",
+              "3": "IN1+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "TL072IDR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "IN2+",
+              "6": "IN2-",
+              "7": "OUT2"
+            }
+          },
+          "power": {
+            "sub_part_name": "TL072IDR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "VCC+",
+              "4": "VCC-"
+            }
+          }
+        }
+      },
+      "OPA2188": {
+        "role": "dual_opamp_opa2188",
+        "lcsc_part_id": "C17271",
+        "device_name": "OPA2188AIDR",
+        "device_uuid": "5a5af91a09cf4097b20b24fd9780316e",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "TI(德州仪器)",
+        "manufacturer_part": "OPA2188AIDR",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "symbol_name": "OPA2188AIDR",
+        "symbol_uuid": "8d8a4f5a34c14c16b63a8e3ec9d51338",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": true,
+        "sub_parts": [
+          {
+            "sub_part_name": "OPA2188AIDR.1",
+            "pin_count": 5,
+            "pin_numbers": [
+              "1",
+              "3",
+              "2",
+              "4",
+              "8"
+            ]
+          },
+          {
+            "sub_part_name": "OPA2188AIDR.2",
+            "pin_count": 3,
+            "pin_numbers": [
+              "7",
+              "5",
+              "6"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "OUT A",
+            "sub_part_name": "OPA2188AIDR.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "IN A+",
+            "sub_part_name": "OPA2188AIDR.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "IN A-",
+            "sub_part_name": "OPA2188AIDR.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "V-",
+            "sub_part_name": "OPA2188AIDR.1"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "V+",
+            "sub_part_name": "OPA2188AIDR.1"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "OUT B",
+            "sub_part_name": "OPA2188AIDR.2"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "IN B+",
+            "sub_part_name": "OPA2188AIDR.2"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "IN B-",
+            "sub_part_name": "OPA2188AIDR.2"
+          }
+        ],
+        "description": "放大器数:双路;输入失调电压(Vos):6uV;增益带宽积(GBW):2MHz;轨到轨:轨到轨输出;压摆率(SR):0.8V/us;输入偏置电流(Ib):160pA;",
+        "notes": "TI 36V zero-drift precision low-noise dual op-amp (8.8nV/rtHz, 25uV Vos).",
+        "pin_map": {
+          "channel_a": {
+            "sub_part_name": "OPA2188AIDR.1",
+            "out": "1",
+            "in_neg": "2",
+            "in_pos": "3",
+            "pin_names": {
+              "1": "OUT A",
+              "2": "IN A-",
+              "3": "IN A+"
+            }
+          },
+          "channel_b": {
+            "sub_part_name": "OPA2188AIDR.2",
+            "in_pos": "5",
+            "in_neg": "6",
+            "out": "7",
+            "pin_names": {
+              "5": "IN B+",
+              "6": "IN B-",
+              "7": "OUT B"
+            }
+          },
+          "power": {
+            "sub_part_name": "OPA2188AIDR.1",
+            "vcc": "8",
+            "gnd": "4",
+            "pin_names": {
+              "8": "V+",
+              "4": "V-"
+            }
+          }
         }
       }
     },
@@ -1868,7 +3203,8 @@
           }
         ],
         "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
-        "notes": "JLCPCB Basic Part 0805 1% 1/8W resistor template; override Value property for other E24 values."
+        "notes": "JLCPCB Basic Part 0805 1% 1/8W resistor template; override Value property for other E24 values.",
+        "jlc_part_type": "basic"
       },
       "capacitor_0805_100nf_decoupling": {
         "role": "capacitor_0805_100nf_decoupling",
@@ -1933,7 +3269,8 @@
           }
         ],
         "description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
-        "notes": "JLCPCB Basic Part 0805 100nF 50V X7R power decoupling cap & general 0805 X7R cap template."
+        "notes": "JLCPCB Basic Part 0805 100nF 50V X7R power decoupling cap & general 0805 X7R cap template.",
+        "jlc_part_type": "basic"
       },
       "capacitor_0805_c0g_template": {
         "role": "capacitor_0805_c0g_template",
@@ -1998,7 +3335,8 @@
           }
         ],
         "description": "容值:10nF;精度:±5%;额定电压:50V;温度系数:C0G;",
-        "notes": "0805 50V C0G/NP0 precision filter capacitor template (C0805)."
+        "notes": "0805 50V C0G/NP0 precision filter capacitor template (C0805).",
+        "jlc_part_type": "extended"
       },
       "resistor_0805_5pct_template": {
         "role": "resistor_0805_5pct_template",
@@ -2065,7 +3403,8 @@
         "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±5%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
         "notes": "0805 +/-5% 1/8W thick-film general-purpose resistor template (R0805, low-cost tier).",
         "tolerance_pct": 5.0,
-        "usage_role": "bias_pullup_general"
+        "usage_role": "bias_pullup_general",
+        "jlc_part_type": "extended"
       },
       "resistor_0805_1pct_template": {
         "role": "resistor_0805_1pct_template",
@@ -2132,7 +3471,8 @@
         "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;",
         "notes": "JLCPCB Basic Part 0805 1% 1/8W resistor template; override Value property for other E24 values.",
         "tolerance_pct": 1.0,
-        "usage_role": "gain_filter_precision"
+        "usage_role": "gain_filter_precision",
+        "jlc_part_type": "basic"
       },
       "capacitor_0805_c0g_filter_template": {
         "role": "capacitor_0805_c0g_filter_template",
@@ -2200,7 +3540,8 @@
         "notes": "0805 50V C0G/NP0 precision filter capacitor template (C0805).",
         "dielectric": "C0G/NP0",
         "tolerance_pct": 5.0,
-        "usage_role": "filter_precision"
+        "usage_role": "filter_precision",
+        "jlc_part_type": "extended"
       },
       "capacitor_0805_x7r_decoupling_template": {
         "role": "capacitor_0805_x7r_decoupling_template",
@@ -2268,7 +3609,152 @@
         "notes": "JLCPCB Basic Part 0805 100nF 50V X7R power decoupling cap & general 0805 X7R cap template.",
         "dielectric": "X7R",
         "tolerance_pct": 10.0,
-        "usage_role": "decoupling_ac_coupling"
+        "usage_role": "decoupling_ac_coupling",
+        "jlc_part_type": "basic"
+      },
+      "resistor_0603_1pct_template": {
+        "role": "resistor_0603_1pct_basic",
+        "lcsc_part_id": "C25804",
+        "device_name": "0603WAF1002T5E",
+        "device_uuid": "b948db94476e4027ac8953235755ec96",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "UNI-ROYAL(厚声)",
+        "manufacturer_part": "0603WAF1002T5E",
+        "jlcpcb_part_class": "Basic Part",
+        "jlc_part_type": "basic",
+        "supplier_footprint": "R0603",
+        "footprint_name": "R0603",
+        "footprint_uuid": "50b4943912284dab97752312e589e9e2",
+        "symbol_name": "0603WAF1002T5E",
+        "symbol_uuid": "e23085a8f904493eb2ce369cbc1b267c",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "0603WAF1002T5E.1",
+            "pin_count": 2,
+            "pin_numbers": [
+              "2",
+              "1"
+            ]
+          }
+        ],
+        "pin_count": 2,
+        "pins": [
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "0603WAF1002T5E.1"
+          },
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "0603WAF1002T5E.1"
+          }
+        ],
+        "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:75V;温度系数:±100ppm/℃;",
+        "notes": "JLCPCB Basic Part 0603 10k 1% resistor for compact SMT builds.",
+        "pin_map": {
+          "pin1": "1",
+          "pin2": "2"
+        }
+      },
+      "capacitor_0603_x7r_100nf_template": {
+        "role": "capacitor_0603_x7r_basic",
+        "lcsc_part_id": "C14663",
+        "device_name": "CC0603KRX7R9BB104",
+        "device_uuid": "96b39256cc3f4d80bd3b503deb4f3328",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "YAGEO(国巨)",
+        "manufacturer_part": "CC0603KRX7R9BB104",
+        "jlcpcb_part_class": "Basic Part",
+        "jlc_part_type": "basic",
+        "supplier_footprint": "C0603",
+        "footprint_name": "C0603",
+        "footprint_uuid": "76d6c29a47804db487f8a92b2621751b",
+        "symbol_name": "CC0603KRX7R9BB104",
+        "symbol_uuid": "061a2c804ac94030b09af596bddca03c",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "CC0603KRX7R9BB104.1",
+            "pin_count": 2,
+            "pin_numbers": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "pin_count": 2,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "CC0603KRX7R9BB104.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "CC0603KRX7R9BB104.1"
+          }
+        ],
+        "description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;",
+        "notes": "JLCPCB Basic Part 0603 100nF 50V X7R decoupling capacitor.",
+        "pin_map": {
+          "pin1": "1",
+          "pin2": "2"
+        }
+      },
+      "capacitor_0603_c0g_10nf_template": {
+        "role": "capacitor_0603_c0g_filter",
+        "lcsc_part_id": "C82282",
+        "device_name": "0603CG103J500NT",
+        "device_uuid": "5d4b051f43a4486fbaab4880743b7f8d",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "FH(风华)",
+        "manufacturer_part": "0603CG103J500NT",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "C0603",
+        "footprint_name": "C0603",
+        "footprint_uuid": "76d6c29a47804db487f8a92b2621751b",
+        "symbol_name": "0603CG103J500NT",
+        "symbol_uuid": "075f906d02a74a379eb968c8bd354d4e",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "0603CG103J500NT.1",
+            "pin_count": 2,
+            "pin_numbers": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "pin_count": 2,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "0603CG103J500NT.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "0603CG103J500NT.1"
+          }
+        ],
+        "description": "容值:10nF;精度:±5%;额定电压:50V;温度系数:C0G;",
+        "notes": "0603 10nF 50V 5% C0G/NP0 compact filter capacitor.",
+        "pin_map": {
+          "pin1": "1",
+          "pin2": "2"
+        }
       }
     },
     "headers_2p54mm": {
@@ -2324,7 +3810,8 @@
           }
         ],
         "description": "",
-        "notes": "Single-pin 2.54mm vertical through-hole header (test point / single signal pin)."
+        "notes": "Single-pin 2.54mm vertical through-hole header (test point / single signal pin).",
+        "jlc_part_type": "extended"
       },
       "1x2P": {
         "role": "header_2p54_1x2p",
@@ -2389,7 +3876,8 @@
           }
         ],
         "description": "插针结构:1x2P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
-        "notes": "1x2P 2.54mm vertical header for VCC/GND power input or VIN/GND, VOUT/GND signal ports."
+        "notes": "1x2P 2.54mm vertical header for VCC/GND power input or VIN/GND, VOUT/GND signal ports.",
+        "jlc_part_type": "extended"
       },
       "1x3P": {
         "role": "header_2p54_1x3p",
@@ -2465,7 +3953,8 @@
           }
         ],
         "description": "插针结构:1x3P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:3P;额定电流:3A;额定电压:250V;配合针长度:6mm;塑高:2.54mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;",
-        "notes": "1x3P 2.54mm vertical header (e.g. VCC/VBIAS/GND or 3-pin analog port)."
+        "notes": "1x3P 2.54mm vertical header (e.g. VCC/VBIAS/GND or 3-pin analog port).",
+        "jlc_part_type": "extended"
       },
       "1x4P": {
         "role": "header_2p54_1x4p",
@@ -2552,7 +4041,8 @@
           }
         ],
         "description": "圆针/方针:-;额定电流:-;额定电压:-;配合针长度:-;塑高:-;触头材质:-;",
-        "notes": "1x4P 2.54mm vertical header for combined VCC/GND/VIN/VOUT interface."
+        "notes": "1x4P 2.54mm vertical header for combined VCC/GND/VIN/VOUT interface.",
+        "jlc_part_type": "extended"
       }
     },
     "instrumentation_amps": {
@@ -2705,6 +4195,207 @@
             "7": "V+",
             "8": "RG"
           }
+        },
+        "jlc_part_type": "extended"
+      },
+      "AD620": {
+        "role": "ina_ad620",
+        "lcsc_part_id": "C9675",
+        "device_name": "AD620ARZ-REEL7",
+        "device_uuid": "0dc81de34bb64609af433b02007d911a",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "ADI(亚德诺)",
+        "manufacturer_part": "AD620ARZ-REEL7",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_uuid": "f7d15c2fdb6442c7924d73bb1cadcb47",
+        "symbol_name": "AD620ARZ-REEL",
+        "symbol_uuid": "5960e699c88f4b738f03796fb6a73f23",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "AD620ARZ-REEL.1",
+            "pin_count": 8,
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "RG/2",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "-IN",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "+IN",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "-VS",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "REF",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "OUTPUT",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "+VS",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "RG",
+            "sub_part_name": "AD620ARZ-REEL.1"
+          }
+        ],
+        "description": "放大器数:单路;共模抑制比(CMRR):100dB;输入偏置电流(Ib):500pA;输入失调电压(Vos):30uV;带宽(-3db):1MHz;压摆率(SR):0.75V/us;",
+        "notes": "ADI AD620 classic HV instrumentation amplifier (G = 1 + 49.4k/Rg, 9nV/rtHz, +/-2.3V..+/-18V).",
+        "pin_map": {
+          "rg1": "1",
+          "in_neg": "2",
+          "in_pos": "3",
+          "vee": "4",
+          "ref": "5",
+          "out": "6",
+          "vcc": "7",
+          "rg2": "8",
+          "pin_names": {
+            "1": "RG/2",
+            "2": "-IN",
+            "3": "+IN",
+            "4": "-VS",
+            "5": "REF",
+            "6": "OUTPUT",
+            "7": "+VS",
+            "8": "RG"
+          }
+        }
+      },
+      "INA128": {
+        "role": "ina_ina128",
+        "lcsc_part_id": "C22233",
+        "device_name": "INA128UA/2K5",
+        "device_uuid": "99a8c7bf8cc243feaafc1d178fcb3395",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "TI(德州仪器)",
+        "manufacturer_part": "INA128UA/2K5",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "symbol_name": "INA128UA/2K5",
+        "symbol_uuid": "836fbd813bbd4ba19286abdd3f22783b",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "INA128UA/2K5.1",
+            "pin_count": 8,
+            "pin_numbers": [
+              "1",
+              "2",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "3"
+            ]
+          }
+        ],
+        "pin_count": 8,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "RG",
+            "sub_part_name": "INA128UA/2K5.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "V–IN",
+            "sub_part_name": "INA128UA/2K5.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "V–",
+            "sub_part_name": "INA128UA/2K5.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "Ref",
+            "sub_part_name": "INA128UA/2K5.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "VO",
+            "sub_part_name": "INA128UA/2K5.1"
+          },
+          {
+            "pin_number": "7",
+            "pin_name": "V+",
+            "sub_part_name": "INA128UA/2K5.1"
+          },
+          {
+            "pin_number": "8",
+            "pin_name": "RG",
+            "sub_part_name": "INA128UA/2K5.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "V+IN",
+            "sub_part_name": "INA128UA/2K5.1"
+          }
+        ],
+        "description": "放大器数:单路;共模抑制比(CMRR):120dB;输入偏置电流(Ib):5nA;输入失调电压(Vos):50uV;带宽(-3db):1.3MHz;压摆率(SR):4V/us;",
+        "notes": "TI INA128 precision HV instrumentation amplifier (G = 1 + 50k/Rg, 8nV/rtHz, CMRR 120dB).",
+        "pin_map": {
+          "rg1": "1",
+          "in_neg": "2",
+          "in_pos": "3",
+          "vee": "4",
+          "ref": "5",
+          "out": "6",
+          "vcc": "7",
+          "rg2": "8",
+          "pin_names": {
+            "1": "RG",
+            "2": "V–IN",
+            "4": "V–",
+            "5": "Ref",
+            "6": "VO",
+            "7": "V+",
+            "8": "RG",
+            "3": "V+IN"
+          }
         }
       }
     },
@@ -2793,7 +4484,8 @@
             "2": "OUT",
             "3": "GND"
           }
-        }
+        },
+        "jlc_part_type": "extended"
       },
       "TL431": {
         "role": "vref_tl431_economy_shunt",
@@ -2879,7 +4571,8 @@
             "2": "C",
             "3": "A"
           }
-        }
+        },
+        "jlc_part_type": "extended"
       },
       "BAT54S": {
         "role": "diode_bat54s_input_clamp",
@@ -2965,6 +4658,159 @@
             "2": "K2",
             "3": "A"
           }
+        },
+        "jlc_part_type": "extended"
+      },
+      "USBLC6_2SC6": {
+        "role": "esd_protection_usblc6_2sc6",
+        "lcsc_part_id": "C7519",
+        "device_name": "USBLC6-2SC6_C7519",
+        "device_uuid": "41567551402d47e3a0236ab3d895b322",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "ST(意法半导体)",
+        "manufacturer_part": "USBLC6-2SC6",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+        "footprint_name": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+        "footprint_uuid": "3c60dc918974420eb4105dc403eb98d3",
+        "symbol_name": "USBLC6-2SC6",
+        "symbol_uuid": "0f94f580b82e472f955382ed98bcde1a",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "USBLC6-2SC6.1",
+            "pin_count": 6,
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          }
+        ],
+        "pin_count": 6,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "USBLC6-2SC6.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "USBLC6-2SC6.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "3",
+            "sub_part_name": "USBLC6-2SC6.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "4",
+            "sub_part_name": "USBLC6-2SC6.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "5",
+            "sub_part_name": "USBLC6-2SC6.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "6",
+            "sub_part_name": "USBLC6-2SC6.1"
+          }
+        ],
+        "description": "极性:单向;反向截止电压(Vrwm):5.25V;钳位电压:17V;峰值脉冲电流(Ipp):5A;击穿电压(VBR):6V;",
+        "notes": "ST USBLC6-2SC6 low-capacitance 2-line ESD protection array (SOT-23-6).",
+        "pin_map": {
+          "io1": "1",
+          "gnd": "2",
+          "io2": "3",
+          "io3": "4",
+          "vbus": "5",
+          "io4": "6"
+        }
+      },
+      "SRV05_4": {
+        "role": "esd_protection_srv05_4",
+        "lcsc_part_id": "C85364",
+        "device_name": "SRV05-4-P-T7_C85364",
+        "device_uuid": "467e27976c5c46e28081eae7d246b40d",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "PROTEK",
+        "manufacturer_part": "SRV05-4-P-T7",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+        "footprint_name": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+        "footprint_uuid": "47d9e12405e949c2b190fdcf22199fbb",
+        "symbol_name": "SRV05-4-P-T7",
+        "symbol_uuid": "0f1616bbea7d4a6bb0b490d78245bef4",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "SRV05-4-P-T7.1",
+            "pin_count": 6,
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          }
+        ],
+        "pin_count": 6,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "1",
+            "sub_part_name": "SRV05-4-P-T7.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "2",
+            "sub_part_name": "SRV05-4-P-T7.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "3",
+            "sub_part_name": "SRV05-4-P-T7.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "4",
+            "sub_part_name": "SRV05-4-P-T7.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "5",
+            "sub_part_name": "SRV05-4-P-T7.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "6",
+            "sub_part_name": "SRV05-4-P-T7.1"
+          }
+        ],
+        "description": "反向工作电压(Vrwm):5V;钳位电压:12V;峰值脉冲电流(Ipp):1A@8/20us;峰值脉冲功率(Ppp):500W@8/20us;击穿电压(VBR):6V;",
+        "notes": "4-line low-capacitance TVS/ESD protection array (SOT-23-6).",
+        "pin_map": {
+          "io1": "1",
+          "gnd": "2",
+          "io2": "3",
+          "io3": "4",
+          "vbus": "5",
+          "io4": "6"
         }
       }
     },
@@ -3079,7 +4925,8 @@
             "4": "NC",
             "5": "VOUT"
           }
-        }
+        },
+        "jlc_part_type": "extended"
       },
       "XC6206P332MR": {
         "role": "ldo_3v3_economy_xc6206",
@@ -3165,7 +5012,8 @@
             "2": "Vout",
             "3": "Vin"
           }
-        }
+        },
+        "jlc_part_type": "basic"
       },
       "ADS1115": {
         "role": "adc_16bit_i2c_ads1115",
@@ -3342,7 +5190,8 @@
             "9": "SDA",
             "10": "SCL"
           }
-        }
+        },
+        "jlc_part_type": "extended"
       },
       "TP_SMD_5015": {
         "role": "testpoint_smd_5015",
@@ -3402,6 +5251,171 @@
           "pin_names": {
             "1": "1"
           }
+        },
+        "jlc_part_type": "extended"
+      }
+    },
+    "current_sense_amps": {
+      "INA199B1": {
+        "role": "current_sense_ina199b1",
+        "lcsc_part_id": "C398920",
+        "device_name": "INA199B1DCKR",
+        "device_uuid": "adfa9e028e0340e8affce8aff19739ec",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "TI(德州仪器)",
+        "manufacturer_part": "INA199B1DCKR",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BR",
+        "footprint_name": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BR",
+        "footprint_uuid": "9a330370d13e4956a1ce320df2046066",
+        "symbol_name": "INA199B1DCKR",
+        "symbol_uuid": "0a72cfd6f7a548eea9fe94d1c14e535b",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "INA199B1DCKR.1",
+            "pin_count": 6,
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          }
+        ],
+        "pin_count": 6,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "REF",
+            "sub_part_name": "INA199B1DCKR.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "GND",
+            "sub_part_name": "INA199B1DCKR.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "V+",
+            "sub_part_name": "INA199B1DCKR.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "IN+",
+            "sub_part_name": "INA199B1DCKR.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "IN-",
+            "sub_part_name": "INA199B1DCKR.1"
+          },
+          {
+            "pin_number": "6",
+            "pin_name": "OUT",
+            "sub_part_name": "INA199B1DCKR.1"
+          }
+        ],
+        "description": "放大器数:1;共模电压:-100mV~26V;增益:50V/V;带宽(-3db):80kHz;",
+        "notes": "TI INA199B1 26V common-mode bidirectional 50V/V zero-drift current-shunt monitor.",
+        "pin_map": {
+          "ref": "1",
+          "gnd": "2",
+          "vcc": "3",
+          "in_pos": "4",
+          "in_neg": "5",
+          "out": "6",
+          "pin_names": {
+            "1": "REF",
+            "2": "GND",
+            "3": "V+",
+            "4": "IN+",
+            "5": "IN-",
+            "6": "OUT"
+          }
+        }
+      }
+    },
+    "power_inverters": {
+      "TPS60403": {
+        "role": "charge_pump_inverter_tps60403",
+        "lcsc_part_id": "C11338",
+        "device_name": "TPS60403DBVR",
+        "device_uuid": "e9a478e780f6498e919c5172cb6d1a96",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "manufacturer": "TI(德州仪器)",
+        "manufacturer_part": "TPS60403DBVR",
+        "jlcpcb_part_class": "Extended Part",
+        "jlc_part_type": "extended",
+        "supplier_footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "footprint_name": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "footprint_uuid": "124f07aad233471aaaadd3ad027839dc",
+        "symbol_name": "TPS60403DBVR",
+        "symbol_uuid": "ea3d2068bce74d8b9b90a0bb21439bdb",
+        "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator_prefix": "U?",
+        "is_multi_part": false,
+        "sub_parts": [
+          {
+            "sub_part_name": "TPS60403DBVR.1",
+            "pin_count": 5,
+            "pin_numbers": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ]
+          }
+        ],
+        "pin_count": 5,
+        "pins": [
+          {
+            "pin_number": "1",
+            "pin_name": "OUT",
+            "sub_part_name": "TPS60403DBVR.1"
+          },
+          {
+            "pin_number": "2",
+            "pin_name": "IN",
+            "sub_part_name": "TPS60403DBVR.1"
+          },
+          {
+            "pin_number": "3",
+            "pin_name": "CFLY-",
+            "sub_part_name": "TPS60403DBVR.1"
+          },
+          {
+            "pin_number": "4",
+            "pin_name": "GND",
+            "sub_part_name": "TPS60403DBVR.1"
+          },
+          {
+            "pin_number": "5",
+            "pin_name": "CFLY+",
+            "sub_part_name": "TPS60403DBVR.1"
+          }
+        ],
+        "description": "TPS60403 具有固定 250kHz 操作的 60mA 充电泵电压反向器",
+        "notes": "TI TPS60403 60mA inverting charge pump (+5V -> -5V rail for bipolar op-amps/INAs).",
+        "pin_map": {
+          "out": "1",
+          "vin": "2",
+          "cfly_neg": "3",
+          "gnd": "4",
+          "cfly_pos": "5",
+          "pin_names": {
+            "1": "OUT",
+            "2": "IN",
+            "3": "CFLY-",
+            "4": "GND",
+            "5": "CFLY+"
+          }
         }
       }
     }
@@ -3424,24 +5438,48 @@
       "MCP6002": 1.65,
       "OPA2333": 6.8,
       "OPA2376": 9.5,
-      "NE5532": 0.95
+      "NE5532": 0.95,
+      "GS8552": 1.15,
+      "TP5552": 1.45,
+      "COS722": 0.85,
+      "LM358_BASIC": 0.38,
+      "OPA2350": 16.5,
+      "TL072": 1.2,
+      "OPA2188": 14.8
     },
     "headers_2p54mm": {
       "1x2P": 0.08
     },
     "instrumentation_amps": {
-      "INA333": 14.5
+      "INA333": 14.5,
+      "AD620": 18.5,
+      "INA128": 22.0
     },
     "references_and_protection": {
       "REF3025": 3.8,
       "TL431": 0.12,
-      "BAT54S": 0.15
+      "BAT54S": 0.15,
+      "USBLC6_2SC6": 0.45,
+      "SRV05_4": 0.35
     },
     "mixed_signal_and_test": {
       "ME6211C33M5G": 0.28,
       "XC6206P332MR": 0.14,
       "ADS1115": 12.5,
       "TP_SMD_5015": 0.45
+    },
+    "current_sense_amps": {
+      "INA199B1": 3.6
+    },
+    "power_inverters": {
+      "TPS60403": 4.2
+    },
+    "resistor_0603": {
+      "1pct": 0.005
+    },
+    "capacitor_0603": {
+      "10pct_x7r": 0.009,
+      "5pct_c0g": 0.028
     }
   },
   "instrumentation_amps": {
@@ -3490,6 +5528,107 @@
             "6": "VOUT",
             "7": "V+",
             "8": "RG"
+          }
+        }
+      },
+      "jlc_part_type": "extended"
+    },
+    "AD620": {
+      "part_name": "AD620",
+      "tier": "classic_hv_ina",
+      "spice_subckt": "AD620_AFE",
+      "spice_lib": "models/ina_models.lib",
+      "package": "SOIC-8",
+      "vcc_min_v": 4.6,
+      "vcc_max_v": 36.0,
+      "voh_drop_v": 1.2,
+      "vol_offset_v": 1.1,
+      "gain_formula": "G = 1 + 49400 / Rg_ohm",
+      "gain_numerator_ohm": 49400.0,
+      "gbw_hz": 1000000.0,
+      "slew_rate_v_per_us": 1.2,
+      "cmrr_db": 100.0,
+      "noise_nv_rt_hz": 9.0,
+      "vos_mv": 0.05,
+      "rail_to_rail_out": false,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 18.5,
+      "notes": "ADI AD620 classic HV instrumentation amplifier (G = 1 + 49.4k/Rg, 9nV/rtHz, +/-2.3V..+/-18V).",
+      "jlc_part": {
+        "lcsc_part_id": "C9675",
+        "device_name": "AD620ARZ-REEL7",
+        "device_uuid": "0dc81de34bb64609af433b02007d911a",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+        "footprint_uuid": "f7d15c2fdb6442c7924d73bb1cadcb47",
+        "pin_map": {
+          "rg1": "1",
+          "in_neg": "2",
+          "in_pos": "3",
+          "vee": "4",
+          "ref": "5",
+          "out": "6",
+          "vcc": "7",
+          "rg2": "8",
+          "pin_names": {
+            "1": "RG/2",
+            "2": "-IN",
+            "3": "+IN",
+            "4": "-VS",
+            "5": "REF",
+            "6": "OUTPUT",
+            "7": "+VS",
+            "8": "RG"
+          }
+        }
+      }
+    },
+    "INA128": {
+      "part_name": "INA128",
+      "tier": "precision_hv_ina",
+      "spice_subckt": "INA128_AFE",
+      "spice_lib": "models/ina_models.lib",
+      "package": "SOIC-8",
+      "vcc_min_v": 4.5,
+      "vcc_max_v": 36.0,
+      "voh_drop_v": 0.9,
+      "vol_offset_v": 0.9,
+      "gain_formula": "G = 1 + 50000 / Rg_ohm",
+      "gain_numerator_ohm": 50000.0,
+      "gbw_hz": 1300000.0,
+      "slew_rate_v_per_us": 4.0,
+      "cmrr_db": 120.0,
+      "noise_nv_rt_hz": 8.0,
+      "vos_mv": 0.05,
+      "rail_to_rail_out": false,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 22.0,
+      "notes": "TI INA128 precision HV instrumentation amplifier (G = 1 + 50k/Rg, 8nV/rtHz, CMRR 120dB).",
+      "jlc_part": {
+        "lcsc_part_id": "C22233",
+        "device_name": "INA128UA/2K5",
+        "device_uuid": "99a8c7bf8cc243feaafc1d178fcb3395",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+        "footprint_uuid": "2e6932429ae745aea190762fe65ff34b",
+        "pin_map": {
+          "rg1": "1",
+          "in_neg": "2",
+          "in_pos": "3",
+          "vee": "4",
+          "ref": "5",
+          "out": "6",
+          "vcc": "7",
+          "rg2": "8",
+          "pin_names": {
+            "1": "RG",
+            "2": "V–IN",
+            "4": "V–",
+            "5": "Ref",
+            "6": "VO",
+            "7": "V+",
+            "8": "RG",
+            "3": "V+IN"
           }
         }
       }
@@ -3583,6 +5722,60 @@
             "2": "K2",
             "3": "A"
           }
+        }
+      }
+    },
+    "USBLC6_2SC6": {
+      "part_name": "USBLC6_2SC6",
+      "tier": "esd_tvs_protection",
+      "spice_subckt": "ESD_CLAMP_5V",
+      "spice_lib": "models/afe_aux_models.lib",
+      "package": "SOT-23-6",
+      "standoff_v": 5.0,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 0.45,
+      "notes": "ST USBLC6-2SC6 low-capacitance 2-line ESD protection array (SOT-23-6).",
+      "jlc_part": {
+        "lcsc_part_id": "C7519",
+        "device_name": "USBLC6-2SC6_C7519",
+        "device_uuid": "41567551402d47e3a0236ab3d895b322",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+        "footprint_uuid": "3c60dc918974420eb4105dc403eb98d3",
+        "pin_map": {
+          "io1": "1",
+          "gnd": "2",
+          "io2": "3",
+          "io3": "4",
+          "vbus": "5",
+          "io4": "6"
+        }
+      }
+    },
+    "SRV05_4": {
+      "part_name": "SRV05_4",
+      "tier": "esd_tvs_protection",
+      "spice_subckt": "ESD_CLAMP_5V",
+      "spice_lib": "models/afe_aux_models.lib",
+      "package": "SOT-23-6",
+      "standoff_v": 5.0,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 0.35,
+      "notes": "4-line low-capacitance TVS/ESD protection array (SOT-23-6).",
+      "jlc_part": {
+        "lcsc_part_id": "C85364",
+        "device_name": "SRV05-4-P-T7_C85364",
+        "device_uuid": "467e27976c5c46e28081eae7d246b40d",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+        "footprint_uuid": "47d9e12405e949c2b190fdcf22199fbb",
+        "pin_map": {
+          "io1": "1",
+          "gnd": "2",
+          "io2": "3",
+          "io3": "4",
+          "vbus": "5",
+          "io4": "6"
         }
       }
     }
@@ -3722,6 +5915,101 @@
           "tp": "1",
           "pin_names": {
             "1": "1"
+          }
+        }
+      }
+    }
+  },
+  "smt_cost_model": {
+    "currency": "CNY",
+    "basic_part_setup_fee_cny": 0.0,
+    "extended_part_setup_fee_cny": 20.0,
+    "default_prototype_batch_qty": 5,
+    "default_mass_batch_qty": 100,
+    "formula": "effective_board_cost(Q) = unit_bom_cny + (unique_extended_parts * extended_part_setup_fee_cny) / Q",
+    "notes": "JLCPCB/JLCEDA SMT charges ~¥20 setup fee per unique Extended Part per production run; Basic Parts incur ¥0."
+  },
+  "current_sense_amps": {
+    "INA199B1": {
+      "part_name": "INA199B1",
+      "tier": "zero_drift_current_sense",
+      "spice_subckt": "INA199B1_AFE",
+      "spice_lib": "models/ina_models.lib",
+      "package": "SC-70-6",
+      "vcc_min_v": 2.7,
+      "vcc_max_v": 26.0,
+      "vcm_min_v": -0.3,
+      "vcm_max_v": 26.0,
+      "fixed_gain_vv": 50.0,
+      "voh_drop_v": 0.05,
+      "vol_offset_v": 0.02,
+      "bw_hz": 80000.0,
+      "slew_rate_v_per_us": 0.4,
+      "noise_nv_rt_hz": 40.0,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 3.6,
+      "notes": "TI INA199B1 26V common-mode bidirectional 50V/V zero-drift current-shunt monitor.",
+      "jlc_part": {
+        "lcsc_part_id": "C398920",
+        "device_name": "INA199B1DCKR",
+        "device_uuid": "adfa9e028e0340e8affce8aff19739ec",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BR",
+        "footprint_uuid": "9a330370d13e4956a1ce320df2046066",
+        "pin_map": {
+          "ref": "1",
+          "gnd": "2",
+          "vcc": "3",
+          "in_pos": "4",
+          "in_neg": "5",
+          "out": "6",
+          "pin_names": {
+            "1": "REF",
+            "2": "GND",
+            "3": "V+",
+            "4": "IN+",
+            "5": "IN-",
+            "6": "OUT"
+          }
+        }
+      }
+    }
+  },
+  "power_inverters": {
+    "TPS60403": {
+      "part_name": "TPS60403",
+      "tier": "inverting_charge_pump",
+      "spice_subckt": "TPS60403_AFE",
+      "spice_lib": "models/afe_aux_models.lib",
+      "package": "SOT-23-5",
+      "vcc_min_v": 1.6,
+      "vcc_max_v": 5.5,
+      "vin_min_v": 1.6,
+      "vin_max_v": 5.5,
+      "iout_max_ma": 60.0,
+      "rout_ohm": 15.0,
+      "jlc_part_type": "extended",
+      "unit_price_cny": 4.2,
+      "notes": "TI TPS60403 60mA inverting charge pump (+5V -> -5V rail for bipolar op-amps/INAs).",
+      "jlc_part": {
+        "lcsc_part_id": "C11338",
+        "device_name": "TPS60403DBVR",
+        "device_uuid": "e9a478e780f6498e919c5172cb6d1a96",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "footprint_name": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "footprint_uuid": "124f07aad233471aaaadd3ad027839dc",
+        "pin_map": {
+          "out": "1",
+          "vin": "2",
+          "cfly_neg": "3",
+          "gnd": "4",
+          "cfly_pos": "5",
+          "pin_names": {
+            "1": "OUT",
+            "2": "IN",
+            "3": "CFLY-",
+            "4": "GND",
+            "5": "CFLY+"
           }
         }
       }

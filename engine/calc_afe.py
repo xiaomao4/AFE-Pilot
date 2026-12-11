@@ -387,9 +387,11 @@ def select_opamp(
             raise ValueError(f"Unknown op-amp '{spec.opamp}'. Available: {list(opamps.keys())}")
         return opamps[spec.opamp], all_evals[spec.opamp], all_evals
 
-    # Prefer passing op-amp with best rail headroom (MCP6002 for <=6V rail-to-rail, LM358 for >6V)
+    # Prefer passing op-amp with best rail headroom (keep v1.0 mainstream baseline MCP6002 for <=6V when passing)
     passing = [name for name, ev in all_evals.items() if ev["overall_pass"]]
     if passing:
+        if spec.vcc_v <= 6.0 and "MCP6002" in passing:
+            return opamps["MCP6002"], all_evals["MCP6002"], all_evals
         best_name = max(
             passing,
             key=lambda n: (

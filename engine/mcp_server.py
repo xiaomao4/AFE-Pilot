@@ -169,6 +169,10 @@ def _tool_explore_pareto_candidates(args: dict[str, Any]) -> dict[str, Any]:
     mc_trials = _opt_int(args, "mc_trials", 30)
     if mc_trials < 5 or mc_trials > 200:
         raise InvalidParamsError("Parameter 'mc_trials' must be in [5, 200].")
+    include_domestic_alt = _opt_bool(args, "include_domestic_alt", False)
+    batch_qty = _opt_int(args, "batch_qty", 100)
+    if batch_qty < 1 or batch_qty > 100000:
+        raise InvalidParamsError("Parameter 'batch_qty' must be in [1, 100000].")
 
     out_dir = _resolve_work_dir(args.get("output_dir"), "pareto")
     spec = AFESpec(
@@ -190,8 +194,12 @@ def _tool_explore_pareto_candidates(args: dict[str, Any]) -> dict[str, Any]:
         out_json=out_dir / "pareto_report.json",
         out_md=out_dir / "pareto_summary.md",
         out_png=out_dir / "pareto_frontier.png",
+        include_domestic_alt=include_domestic_alt,
+        batch_qty=batch_qty,
     )
     return {
+        "batch_qty": batch_qty,
+        "include_domestic_alt": include_domestic_alt,
         "eligible_opamps": rep["eligible_opamps"],
         "excluded_opamps": rep["excluded_opamps"],
         "recommendation": rep["recommendation"],
@@ -202,6 +210,7 @@ def _tool_explore_pareto_candidates(args: dict[str, Any]) -> dict[str, Any]:
                 "opamp": b["opamp"],
                 "opamp_lcsc": b["opamp_lcsc"],
                 "total_board_cny": b["bom"]["total_board_cny"],
+                "smt_cost": b["bom"].get("smt_cost"),
                 "sim_status": b["sim_status"],
                 "clipping_detected": b["clipping_detected"],
                 "thd_pct": b["metrics"]["thd_pct"],
@@ -563,8 +572,52 @@ def _tool_build_afe_in_jlceda(args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _tool_onboard_custom_part(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.part_onboarder import onboard_part
+
+    spec = args.get("spec")
+    if not isinstance(spec, dict) or not spec:
+        raise InvalidParamsError("Parameter 'spec' is required and must be a non-empty JSON object.")
+
+    mode = str(args.get("mode") or "offline").strip().lower()
+    if mode not in ("offline", "cli"):
+        raise InvalidParamsError("Parameter 'mode' must be 'offline' or 'cli'.")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "onboard_part")
+    reg_path = (
+        Path(str(args["custom_registry_path"])).expanduser().resolve()
+        if args.get("custom_registry_path")
+        else (out_dir / "custom_parts_registry.json")
+    )
+    lib_path = (
+        Path(str(args["custom_models_lib_path"])).expanduser().resolve()
+        if args.get("custom_models_lib_path")
+        else (out_dir / "custom_parts_models.lib")
+    )
+    # Guard against accidental mutation of the built-in repo golden whitelist via MCP
+    golden_whitelist = (PROJECT_ROOT / "configs" / "jlc_basic_parts.json").resolve()
+    if reg_path == golden_whitelist:
+        raise InvalidParamsError(
+            "Direct mutation of built-in configs/jlc_basic_parts.json is blocked via MCP; pass an isolated custom_registry_path."
+        )
+
+    res = onboard_part(
+        spec,
+        mode=mode,
+        custom_registry_path=reg_path,
+        custom_models_lib_path=lib_path,
+        run_spice_smoke=_opt_bool(args, "run_spice_smoke", True),
+        work_dir=out_dir / "smoke_work",
+    )
+    if res.get("registry_path"):
+        res["registry_path"] = _rel_or_name(res["registry_path"])
+    if res.get("models_lib_path"):
+        res["models_lib_path"] = _rel_or_name(res["models_lib_path"])
+    return res
+
+
 # ============================================================================
-# Tool Registry (8 Cohesive MCP Tools)
+# Tool Registry (9 Cohesive MCP Tools)
 # ============================================================================
 
 TOOLS_REGISTRY: list[dict[str, Any]] = [
@@ -612,6 +665,8 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
                 "vin_pp_v": {"type": "number", "description": "Input peak-to-peak amplitude V (default 0.06)."},
                 "target_vbias_v": {"type": "number", "description": "Virtual ground bias voltage V (default Vcc/2)."},
                 "mc_trials": {"type": "integer", "description": "Monte Carlo trials per branch, 5-200 (default 30)."},
+                "include_domestic_alt": {"type": "boolean", "description": "Include 4th domestic RRIO op-amp branch (TP5552/GS8552) with JLCPCB SMT setup-fee modeling (default false)."},
+                "batch_qty": {"type": "integer", "description": "SMT production batch quantity for extended-part setup fee amortization, e.g. 5 or 100 (default 100)."},
                 "output_dir": {"type": "string", "description": "Optional isolated output directory."},
             },
             "additionalProperties": False,
@@ -717,6 +772,24 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
         "handler": _tool_build_afe_in_jlceda,
+    },
+    {
+        "name": "onboard_custom_part",
+        "description": "Safely onboard an external op-amp, INA, or current-sense amplifier outside the built-in whitelist via a 4-gate pipeline: static spec/pin_map check, offline or live lceda-pro CLI metadata check, physical ngspice-47 .subckt synthesis, and real .op/.ac/.noise/rail-clamp smoke verification. Registers into an isolated custom registry only if all 4 gates PASS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {"type": "object", "description": "Part specification object (part_name, lcsc_part_id, category, vcc_min_v, vcc_max_v, voh_drop_v, vol_offset_v, gbw_hz, slew_rate_v_per_us, noise_nv_rt_hz, footprint_name, pin_map)."},
+                "mode": {"type": "string", "enum": ["offline", "cli"], "description": "Metadata verification mode (default 'offline')."},
+                "run_spice_smoke": {"type": "boolean", "description": "Run real ngspice-47 4-item physical smoke gate (default true)."},
+                "custom_registry_path": {"type": "string", "description": "Optional isolated custom registry JSON output path."},
+                "custom_models_lib_path": {"type": "string", "description": "Optional isolated custom SPICE .lib output path."},
+                "output_dir": {"type": "string", "description": "Optional isolated workspace/output directory."},
+            },
+            "required": ["spec"],
+            "additionalProperties": False,
+        },
+        "handler": _tool_onboard_custom_part,
     },
 ]
 

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -77,11 +78,67 @@ def filter_eligible_opamps(
     return eligible, excluded
 
 
+def compute_smt_setup_cost(
+    *,
+    opamp_name: str,
+    passives: dict[str, dict[str, Any]],
+    tol_map: dict[str, float],
+    use_ref3025: bool,
+    unit_bom_cny: float,
+    catalog: dict[str, Any],
+    batch_qty: int = 100,
+) -> dict[str, Any]:
+    """Compute JLCPCB/JLCEDA SMT Extended-Part feeder setup fee amortization across batch quantities."""
+    smt_cfg = catalog.get("smt_cost_model") or {}
+    ext_fee = float(smt_cfg.get("extended_part_setup_fee_cny", 20.0))
+    basic_fee = float(smt_cfg.get("basic_part_setup_fee_cny", 0.0))
+
+    basic_lines: set[str] = set()
+    ext_lines: set[str] = set()
+
+    op_cfg = catalog["opamps"].get(opamp_name) or {}
+    op_type = str(op_cfg.get("jlc_part_type") or "extended").lower()
+    (basic_lines if op_type == "basic" else ext_lines).add(f"OPAMP:{opamp_name}")
+
+    for ref, info in passives.items():
+        kind = info["kind"]
+        val = round(float(info["value"]), 12)
+        tol = float(tol_map.get(ref, 5.0 if kind == "R" else 10.0))
+        if kind == "R":
+            # 0805 1% resistors are JLCPCB Basic Parts; 5% / 0.1% are Extended Parts
+            line_key = f"R:{val}:{tol}%"
+            (basic_lines if abs(tol - 1.0) < 0.2 else ext_lines).add(line_key)
+        else:
+            # 0805 10% X7R decoupling/coupling caps are Basic; C0G filter caps (<=5%) are Extended
+            line_key = f"C:{val}:{tol}%"
+            (basic_lines if tol >= 9.0 else ext_lines).add(line_key)
+
+    if use_ref3025:
+        ext_lines.add("VREF:REF3025")
+
+    n_basic = len(basic_lines)
+    n_ext = len(ext_lines)
+    setup_total = round(n_basic * basic_fee + n_ext * ext_fee, 2)
+    q = max(1, int(batch_qty))
+    return {
+        "batch_qty": q,
+        "setup_fee_per_extended_cny": ext_fee,
+        "unique_basic_parts": n_basic,
+        "unique_extended_parts": n_ext,
+        "extended_setup_fee_total_cny": setup_total,
+        "effective_cost_qty5_cny": round(unit_bom_cny + setup_total / 5.0, 4),
+        "effective_cost_qty100_cny": round(unit_bom_cny + setup_total / 100.0, 4),
+        "effective_cost_batch_cny": round(unit_bom_cny + setup_total / q, 4),
+    }
+
+
 def _select_branch_opamps(
     spec: AFESpec,
     eligible: dict[str, dict[str, Any]],
+    *,
+    domestic_opamp: str | None = None,
 ) -> dict[str, str]:
-    """Pick 3 differentiated op-amps from supply-eligible parts."""
+    """Pick differentiated op-amps from supply-eligible parts (including optional domestic RRIO alternative)."""
     if not eligible:
         raise ValueError(f"No op-amps in catalog support supply Vcc={spec.vcc_v}V")
 
@@ -98,7 +155,13 @@ def _select_branch_opamps(
         r2r = [k for k, v in eligible.items() if v.get("rail_to_rail_out")]
         b2_op = min(r2r, key=lambda k: float(eligible[k].get("unit_price_cny", 999.0))) if r2r else b1_op
 
-    # Branch 3: precision / low-noise R2R op-amp (prefer OPA2376 for low noise & wideband, else OPA2333, else lowest-noise eligible)
+    # Branch 2B: domestic cost-effective RRIO alternative (prefer TP5552 -> GS8552 -> COS722)
+    if domestic_opamp and domestic_opamp in eligible:
+        b2b_op = domestic_opamp
+    else:
+        b2b_op = next((c for c in ("TP5552", "GS8552", "COS722") if c in eligible), b2_op)
+
+    # Branch 3: precision / low-noise R2R op-amp (prefer OPA2376 for low noise & wideband, else OPA2333)
     if "OPA2376" in eligible:
         b3_op = "OPA2376"
     elif "OPA2333" in eligible:
@@ -109,6 +172,7 @@ def _select_branch_opamps(
     return {
         "branch_1_low_cost": b1_op,
         "branch_2_balanced": b2_op,
+        "branch_2b_domestic_alt": b2b_op,
         "branch_3_precision_low_noise": b3_op,
     }
 
@@ -125,6 +189,7 @@ def _evaluate_single_branch(
     thresholds: VerificationThresholds,
     seed: int,
     strategy: str,
+    batch_qty: int = 100,
 ) -> dict[str, Any]:
     """Design, simulate (.op/.ac/.tran/.noise), run Monte Carlo, and price one hardware branch."""
     branch_spec = AFESpec(
@@ -173,7 +238,7 @@ def _evaluate_single_branch(
         bom = estimate_bom_cost_cny(params, passives, tol_map, catalog)
         passive_tier_desc = "5% R + 10% X7R C (Divider Vbias)"
         upgraded_refs: list[str] = []
-    elif strategy == "balanced":
+    elif strategy in ("balanced", "domestic_alt"):
         # Start with C0G 5% on filter caps (C_sk1, C_sk2) and 5% R / 10% X7R elsewhere;
         # then selectively upgrade highest-sensitivity parts to 1% until Yield >= 95%
         opt = optimize_production_yield(
@@ -201,7 +266,8 @@ def _evaluate_single_branch(
         )
         bom = estimate_bom_cost_cny(params, passives, tol_map, catalog)
         upgraded_refs = list(bom["upgraded_precision_refs"])
-        passive_tier_desc = f"Selective 1% ({','.join(upgraded_refs) or 'none'}) + C0G filter"
+        tag_prefix = "Domestic RRIO + " if strategy == "domestic_alt" else ""
+        passive_tier_desc = f"{tag_prefix}Selective 1% ({','.join(upgraded_refs) or 'none'}) + C0G filter"
     elif strategy == "precision_low_noise":
         # All 1% precision resistors + 1% C0G filter caps + 10% X7R decoupling/coupling + REF3025 precision ref
         overrides: dict[str, float] = {}
@@ -261,6 +327,15 @@ def _evaluate_single_branch(
         or (onoise_pb_uv / max(gain_vv, 1e-6))
     )
     snr_db = float(metrics.get("snr_passband_db") or metrics.get("snr_total_db") or 0.0)
+    smt_cost = compute_smt_setup_cost(
+        opamp_name=opamp_name,
+        passives=passives,
+        tol_map=tol_map,
+        use_ref3025=use_ref3025,
+        unit_bom_cny=float(bom["total_board_cny"]),
+        catalog=catalog,
+        batch_qty=batch_qty,
+    )
 
     return {
         "branch_id": branch_id,
@@ -269,6 +344,7 @@ def _evaluate_single_branch(
         "opamp": opamp_name,
         "opamp_tier": catalog["opamps"][opamp_name].get("tier", "unknown"),
         "opamp_lcsc": catalog["opamps"][opamp_name]["jlc_part"]["lcsc_part_id"],
+        "opamp_jlc_part_type": catalog["opamps"][opamp_name].get("jlc_part_type", "extended"),
         "use_ref3025": use_ref3025,
         "passive_tier_summary": passive_tier_desc,
         "upgraded_precision_refs": upgraded_refs,
@@ -278,6 +354,7 @@ def _evaluate_single_branch(
             "passive_bom_cny": round(float(bom["passive_bom_cny"]), 4),
             "ref3025_cny": round(ref_cost_cny, 4),
             "headers_cny": round(float(bom["headers_cny"]), 4),
+            "smt_cost": smt_cost,
         },
         "sim_status": report["status"],
         "sim_pass": sim_pass,
@@ -434,13 +511,15 @@ def plot_pareto_frontier(
         if b["clipping_detected"]:
             lbl1 += f"\n(CLIPPED, THD={b['metrics']['thd_pct']:.1f}%)"
 
-        # Quadrant-separated offsets on ax1 so LM358 (red), MCP6002 (green), and OPA2376 (blue) never overlap
+        # Quadrant-separated offsets on ax1 so all 3 or 4 branches never overlap
         if status == "ELIMINATED":
             tx1, ty1, ha1, va1 = cost + 0.08 * max_cost, snr - 3.6, "left", "top"
         elif is_winner:
             tx1, ty1, ha1, va1 = cost + 0.14 * max_cost, snr + 3.0, "left", "bottom"
+        elif b["strategy"] == "balanced" and not is_winner:
+            tx1, ty1, ha1, va1 = cost + 0.22 * max_cost, snr - 2.6, "left", "top"
         elif cost > 0.65 * max_cost:
-            tx1, ty1, ha1, va1 = cost - 0.14 * max_cost, snr - 1.2, "right", "center"
+            tx1, ty1, ha1, va1 = cost - 0.08 * max_cost, snr + 3.0, "right", "bottom"
         else:
             tx1, ty1, ha1, va1 = cost + 0.08 * max_cost, snr + 2.2, "left", "bottom"
 
@@ -459,12 +538,17 @@ def plot_pareto_frontier(
         )
 
         lbl2 = f"{b['opamp']}\n¥{cost:.2f} | {yld:.0f}%\n[{tag}]"
+        rad2 = 0.06
         if status == "ELIMINATED":
             tx2, ty2, ha2, va2 = cost + 0.10 * max_cost, max(18.0, yld - 12.0), "left", "top"
         elif is_winner:
-            tx2, ty2, ha2, va2 = cost + 0.14 * max_cost, max(52.0, yld - 20.0), "left", "top"
+            tx2, ty2, ha2, va2 = cost + 0.24 * max_cost, 84.0, "left", "center"
+            rad2 = -0.08
+        elif b["strategy"] == "balanced" and not is_winner:
+            tx2, ty2, ha2, va2 = cost + 0.16 * max_cost, 60.0, "left", "center"
+            rad2 = 0.14
         elif cost > 0.65 * max_cost:
-            tx2, ty2, ha2, va2 = cost - 0.14 * max_cost, max(58.0, yld - 18.0), "right", "top"
+            tx2, ty2, ha2, va2 = cost - 0.08 * max_cost, 76.0, "right", "center"
         else:
             tx2, ty2, ha2, va2 = cost + 0.08 * max_cost, max(20.0, yld - 14.0), "left", "top"
 
@@ -478,7 +562,7 @@ def plot_pareto_frontier(
             ha=ha2,
             va=va2,
             bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFFFFF", edgecolor=c, alpha=0.94),
-            arrowprops=dict(arrowstyle="->", color=c, lw=1.1, connectionstyle="arc3,rad=0.06"),
+            arrowprops=dict(arrowstyle="->", color=c, lw=1.1, connectionstyle=f"arc3,rad={rad2}"),
             zorder=6,
         )
 
@@ -506,7 +590,7 @@ def plot_pareto_frontier(
     spec_d = report["spec"]
     excluded_str = ", ".join(e["part_name"] for e in report["excluded_opamps"]) or "None"
     fig.suptitle(
-        f"AFE-Pilot v2.0 Parallel 3-Branch Pareto Exploration "
+        f"AFE-Pilot v2.0 Parallel {len(branches)}-Branch Pareto Exploration "
         f"(Vcc={spec_d['vcc_v']}V, Vin={spec_d['vin_pp_v']*1e3:.0f}mVpp, G={spec_d['target_gain_vv']:.0f}x, fc={spec_d['target_fc_hz']:.0f}Hz | Excluded: {excluded_str})",
         fontsize=11.5,
         fontweight="bold",
@@ -530,18 +614,22 @@ def format_pareto_markdown(report: dict[str, Any]) -> str:
         f"- **供电硬约束淘汰器件**：{excluded_md}",
         f"- **推荐方案**：`{report['recommendation']['recommended_branch_id']}`（`{report['recommendation']['recommended_opamp']}`）— {report['recommendation']['rationale']}",
         "",
-        "| 分支 | 运放（LCSC） | 阻容与基准配置 | 总 BOM (CNY) | 通带底噪 (µVrms) | SNR (dB) | THD (%) | 削波 | 良率 (%) | 帕累托决策 |",
-        "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
+        "| 分支 | 运放（LCSC） | 阻容与基准配置 | 纯 BOM (CNY) | 含SMT换料(Qty=5 / Qty=100) | SNR (dB) | THD (%) | 良率 (%) | 帕累托决策 |",
+        "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
     ]
     for b in report["branches"]:
-        clip_str = "YES" if b["clipping_detected"] else "NO"
         tag = f"**{b['pareto_status']}**"
         if b["branch_id"] == report["recommendation"]["recommended_branch_id"]:
             tag += " (RECOMMENDED)"
+        smt = (b["bom"].get("smt_cost") or {})
+        smt_str = (
+            f"¥{smt.get('effective_cost_qty5_cny', b['bom']['total_board_cny']):.2f} / "
+            f"¥{smt.get('effective_cost_qty100_cny', b['bom']['total_board_cny']):.2f}"
+        )
         lines.append(
             f"| {b['branch_label']} | `{b['opamp']}` (`{b['opamp_lcsc']}`) | {b['passive_tier_summary']} "
-            f"| ¥{b['bom']['total_board_cny']:.2f} | {b['metrics']['onoise_rms_uv']:.1f} "
-            f"| {b['metrics']['snr_db']:.2f} | {b['metrics']['thd_pct']:.3f} | {clip_str} "
+            f"| ¥{b['bom']['total_board_cny']:.2f} | {smt_str} "
+            f"| {b['metrics']['snr_db']:.2f} | {b['metrics']['thd_pct']:.3f} "
             f"| {b['monte_carlo']['joint_yield_pct']:.1f}% | {tag} |"
         )
     lines.append("")
@@ -559,12 +647,15 @@ def explore_pareto_branches(
     parts_path: Path = DEFAULT_PARTS_PATH,
     thresholds: VerificationThresholds = VerificationThresholds(),
     seed: int = 42,
+    include_domestic_alt: bool = False,
+    domestic_opamp: str | None = None,
+    batch_qty: int = 100,
 ) -> dict[str, Any]:
-    """Run full 3-branch Pareto exploration with real ngspice + Monte Carlo and write deliverables."""
+    """Run multi-branch Pareto exploration with real ngspice, Monte Carlo & JLCPCB SMT setup fee amortization."""
     spec.validate()
     catalog = load_parts_catalog(parts_path)
     eligible, excluded = filter_eligible_opamps(spec.vcc_v, catalog)
-    branch_ops = _select_branch_opamps(spec, eligible)
+    branch_ops = _select_branch_opamps(spec, eligible, domestic_opamp=domestic_opamp)
 
     wroot = work_root if work_root is not None else (PROJECT_ROOT / "workspace" / "pareto")
     wroot.mkdir(parents=True, exist_ok=True)
@@ -572,8 +663,14 @@ def explore_pareto_branches(
     branch_defs = [
         ("branch_1_low_cost", "分支1: 低成本极简", "low_cost", branch_ops["branch_1_low_cost"]),
         ("branch_2_balanced", "分支2: 量产均衡", "balanced", branch_ops["branch_2_balanced"]),
-        ("branch_3_precision_low_noise", "分支3: 精密低噪", "precision_low_noise", branch_ops["branch_3_precision_low_noise"]),
     ]
+    if include_domestic_alt and branch_ops["branch_2b_domestic_alt"] != branch_ops["branch_2_balanced"]:
+        branch_defs.append(
+            ("branch_2b_domestic_alt", "分支2B: 国产平替降本", "domestic_alt", branch_ops["branch_2b_domestic_alt"])
+        )
+    branch_defs.append(
+        ("branch_3_precision_low_noise", "分支3: 精密低噪", "precision_low_noise", branch_ops["branch_3_precision_low_noise"])
+    )
 
     branches = [
         _evaluate_single_branch(
@@ -587,6 +684,7 @@ def explore_pareto_branches(
             thresholds=thresholds,
             seed=seed,
             strategy=strat,
+            batch_qty=batch_qty,
         )
         for bid, blabel, strat, op_name in branch_defs
     ]
@@ -594,8 +692,11 @@ def explore_pareto_branches(
     branches, recommendation = _classify_pareto(branches)
 
     report = {
-        "schema_version": "2.0.0",
+        "schema_version": "2.1.0",
         "spec": asdict(spec),
+        "smt_cost_model": catalog.get("smt_cost_model") or {},
+        "batch_qty": int(batch_qty),
+        "include_domestic_alt": bool(include_domestic_alt),
         "eligible_opamps": sorted(eligible.keys()),
         "excluded_opamps": excluded,
         "branches": branches,
@@ -617,13 +718,18 @@ def explore_pareto_branches(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run AFE-Pilot v2.0 3-branch Pareto exploration.")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser(description="Run AFE-Pilot v2.0 Pareto exploration with SMT cost modeling.")
     parser.add_argument("--vcc", type=float, default=5.0)
     parser.add_argument("--vin-pp", type=float, default=0.060, help="Input peak-to-peak voltage (V)")
     parser.add_argument("--gain", type=float, default=50.0)
     parser.add_argument("--fc", type=float, default=1000.0)
     parser.add_argument("--vbias", type=float, default=2.5)
     parser.add_argument("--mc-trials", type=int, default=50)
+    parser.add_argument("--batch-qty", type=int, default=100, help="SMT production batch quantity (e.g. 5 or 100)")
+    parser.add_argument("--include-domestic-alt", action="store_true", help="Include 4th domestic RRIO branch (TP5552/GS8552)")
+    parser.add_argument("--domestic-opamp", type=str, default=None, help="Explicit domestic op-amp key (default TP5552)")
     args = parser.parse_args()
 
     spec = AFESpec(
@@ -636,7 +742,13 @@ def main() -> int:
         target_vbias_v=args.vbias,
         f_test_hz=100.0,
     )
-    report = explore_pareto_branches(spec, mc_trials=args.mc_trials)
+    report = explore_pareto_branches(
+        spec,
+        mc_trials=args.mc_trials,
+        include_domestic_alt=args.include_domestic_alt,
+        domestic_opamp=args.domestic_opamp,
+        batch_qty=args.batch_qty,
+    )
     print(format_pareto_markdown(report))
     return 0
 

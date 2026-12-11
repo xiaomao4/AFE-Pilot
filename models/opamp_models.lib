@@ -266,3 +266,188 @@ Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4)
 * Stage 4: Output impedance
 Rout n_cl out 30
 .ends NE5532_AFE
+
+* ============================================================================
+* Phase 6B (v4.0.0) Expanded Dual Op-Amp Physical Models (ngspice-47)
+* ============================================================================
+
+* ----------------------------------------------------------------------------
+* GS8552_AFE: Gainsil Domestic Zero-Drift CMOS RRIO Dual Op-Amp (C157716)
+*   Supply: 1.8V..5.5V | VOH=Vcc-25mV, VOL=Vee+25mV | GBW=1.8MHz | SR=1.2V/us | en=35nV/rtHz
+* ----------------------------------------------------------------------------
+.subckt GS8552_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+Ren n_en 0 73.9k
+Een inp_eff inp n_en 0 1.0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.025
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.025
+Rlo vlo 0 1G
+Bgm vmid n1 I = 31.6228 * 0.106103 * tanh((v(inp_eff) - v(inn)) / 0.106103)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 2.79606u
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 17.6839p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+Rout n_cl out 80
+.ends GS8552_AFE
+
+* ----------------------------------------------------------------------------
+* TP5552_AFE: 3PEAK Domestic Low-Noise Zero-Drift CMOS RRIO Dual Op-Amp (C139523)
+*   Supply: 1.8V..5.5V | VOH=Vcc-25mV, VOL=Vee+25mV | GBW=3.5MHz | SR=2.0V/us | en=18nV/rtHz
+* ----------------------------------------------------------------------------
+.subckt TP5552_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+Ren n_en 0 19.55k
+Een inp_eff inp n_en 0 1.0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.025
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.025
+Rlo vlo 0 1G
+Bgm vmid n1 I = 31.6228 * 0.090946 * tanh((v(inp_eff) - v(inn)) / 0.090946)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 1.43798u
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 9.0946p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+Rout n_cl out 60
+.ends TP5552_AFE
+
+* ----------------------------------------------------------------------------
+* COS722_AFE: COSINE Domestic 10MHz Low-Cost RRIO Dual Op-Amp (C693063)
+*   Supply: 1.8V..5.5V | VOH=Vcc-30mV, VOL=Vee+30mV | GBW=10MHz | SR=6.0V/us | en=12nV/rtHz
+* ----------------------------------------------------------------------------
+.subckt COS722_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+Ren n_en 0 8.687k
+Een inp_eff inp n_en 0 1.0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.030
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.030
+Rlo vlo 0 1G
+Bgm vmid n1 I = 3.16228 * 0.095493 * tanh((v(inp_eff) - v(inn)) / 0.095493)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 50.3292n
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 3.1831p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+Rout n_cl out 50
+.ends COS722_AFE
+
+* ----------------------------------------------------------------------------
+* LM358_BASIC_AFE: JLCPCB Basic Part LM358DR2G (C7950) — same electrical physics as LM358_AFE
+* ----------------------------------------------------------------------------
+.subckt LM358_BASIC_AFE inp inn vcc vee out
+Xcore inp inn vcc vee out LM358_AFE
+.ends LM358_BASIC_AFE
+
+* ----------------------------------------------------------------------------
+* OPA2350_AFE: TI 38MHz High-Speed Wideband RRIO Dual Op-Amp (C55904)
+*   Supply: 2.7V..5.5V | VOH=Vcc-50mV, VOL=Vee+50mV | GBW=38MHz | SR=22V/us | en=5nV/rtHz
+* ----------------------------------------------------------------------------
+.subckt OPA2350_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+Ren n_en 0 1.508k
+Een inp_eff inp n_en 0 1.0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.050
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.050
+Rlo vlo 0 1G
+Bgm vmid n1 I = 12.5893 * 0.092142 * tanh((v(inp_eff) - v(inn)) / 0.092142)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 52.7267n
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 0.8377p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+Rout n_cl out 25
+.ends OPA2350_AFE
+
+* ----------------------------------------------------------------------------
+* TL072_AFE: TI JFET High-Impedance Dual Op-Amp (C6962)
+*   Supply: 7V..36V (or +/-5V..+/-15V) | VOH=Vcc-1.5V, VOL=Vee+1.5V | GBW=3MHz | SR=13V/us | en=18nV/rtHz
+* ----------------------------------------------------------------------------
+.subckt TL072_AFE inp inn vcc vee out
+Rin inp inn 1e12
+Rcm1 inp vmid 1e12
+Rcm2 inn vmid 1e12
+Ren n_en 0 19.55k
+Een inp_eff inp n_en 0 1.0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 1.5
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 1.5
+Rlo vlo 0 1G
+Bgm vmid n1 I = 1.99526 * 0.689671 * tanh((v(inp_eff) - v(inn)) / 0.689671)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 105.852n
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 10.6103p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 1e-4))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
+Rout n_cl out 50
+.ends TL072_AFE
+
+* ----------------------------------------------------------------------------
+* OPA2188_AFE: TI 36V High-Voltage Zero-Drift Precision Dual Op-Amp (C17271)
+*   Supply: 4.0V..36.0V | VOH=Vcc-0.25V, VOL=Vee+0.25V | GBW=2MHz | SR=0.8V/us | en=8.8nV/rtHz
+* ----------------------------------------------------------------------------
+.subckt OPA2188_AFE inp inn vcc vee out
+Rin inp inn 1e10
+Rcm1 inp vmid 1e11
+Rcm2 inn vmid 1e11
+Ren n_en 0 4.672k
+Een inp_eff inp n_en 0 1.0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G
+Bhi vhi 0 V = v(vcc) - 0.25
+Rhi vhi 0 1G
+Blo vlo 0 V = v(vee) + 0.25
+Rlo vlo 0 1G
+Bgm vmid n1 I = 63.0957 * 0.063662 * tanh((v(inp_eff) - v(inn)) / 0.063662)
+Rp1 n1 vmid 100k
+Cp1 n1 vmid 5.02100u
+Dhi n1 vhi D_AFE_CLAMP
+Dlo vlo n1 D_AFE_CLAMP
+Ebuf2 n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k
+Cp2 n2 0 15.9155p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 1e-4))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
+Rout n_cl out 60
+.ends OPA2188_AFE

@@ -109,3 +109,111 @@ Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-
 * Output impedance
 Rout n_cl out 50 noisy=0
 .ends INA333_AFE
+
+* ----------------------------------------------------------------------------
+* Internal input amp cell for HV INAs (AD620 / INA128): GBW = 1.2 MHz, SR = 2 V/us
+* ----------------------------------------------------------------------------
+.subckt HV_INA_IN_CELL inp inn vcc vee out
+Rin inp inn 10G noisy=0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G noisy=0
+Bhi vhi 0 V = v(vcc) - 0.9
+Rhi vhi 0 1G noisy=0
+Blo vlo 0 V = v(vee) + 0.9
+Rlo vlo 0 1G noisy=0
+Bgm vmid n1 I = 10.0 * 0.265258 * tanh((v(inp) - v(inn)) / 0.265258)
+Rp1 n1 vmid 100k noisy=0
+Cp1 n1 vmid 1.32629u
+Dhi n1 vhi D_INA_CLAMP
+Dlo vlo n1 D_INA_CLAMP
+Ebuf n2_drv 0 n1 0 1.0
+Rp2 n2_drv n2 1k noisy=0
+Cp2 n2 0 26.5258p
+Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 1e-4))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
+Rout n_cl out 20 noisy=0
+.ends HV_INA_IN_CELL
+
+* ----------------------------------------------------------------------------
+* AD620_AFE: ADI AD620 Classic HV Instrumentation Amplifier (C9675)
+*   Supply: 4.6V..36V (+/-2.3V..+/-18V) | G = 1 + 49.4k / Rg | en = 9 nV/rtHz
+*   VOH = Vcc - 1.2V, VOL = Vee + 1.1V | CMRR = 100 dB
+* ----------------------------------------------------------------------------
+.subckt AD620_AFE inp inn rg1 rg2 vcc vee ref out
+Rin_diff inp inn 10G noisy=0
+Rcm_p inp vmid 10G noisy=0
+Rcm_n inn vmid 10G noisy=0
+Rrg_open rg1 rg2 100G noisy=0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G noisy=0
+Bhi vhi 0 V = v(vcc) - 1.2
+Rhi vhi 0 1G noisy=0
+Blo vlo 0 V = v(vee) + 1.1
+Rlo vlo 0 1G noisy=0
+Ren n_en 0 4.887k
+Een inp_eff inp n_en 0 1.0
+XA1 inp_eff rg1 vcc vee a1_out HV_INA_IN_CELL
+XA2 inn rg2 vcc vee a2_out HV_INA_IN_CELL
+Rf1 a1_out rg1 24.7k noisy=0
+Rf2 a2_out rg2 24.7k noisy=0
+Bdiff diff_drv 0 V = (v(a1_out) - v(a2_out)) + v(ref) + 1e-5 * (0.5 * (v(inp) + v(inn)) - v(vmid))
+Rdiff diff_drv diff_f 1k noisy=0
+Cdiff diff_f 0 159.155p
+Bclamp_hi n_hi 0 V = 0.5 * (v(diff_f) + v(vhi) - sqrt((v(diff_f) - v(vhi))^2 + 1e-4))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
+Rout n_cl out 20 noisy=0
+.ends AD620_AFE
+
+* ----------------------------------------------------------------------------
+* INA128_AFE: TI INA128 Precision HV Instrumentation Amplifier (C22233)
+*   Supply: 4.5V..36V (+/-2.25V..+/-18V) | G = 1 + 50k / Rg | en = 8 nV/rtHz
+*   VOH = Vcc - 0.9V, VOL = Vee + 0.9V | CMRR = 120 dB
+* ----------------------------------------------------------------------------
+.subckt INA128_AFE inp inn rg1 rg2 vcc vee ref out
+Rin_diff inp inn 10G noisy=0
+Rcm_p inp vmid 10G noisy=0
+Rcm_n inn vmid 10G noisy=0
+Rrg_open rg1 rg2 100G noisy=0
+Bmid vmid 0 V = 0.5 * (v(vcc) + v(vee))
+Rmid vmid 0 1G noisy=0
+Bhi vhi 0 V = v(vcc) - 0.9
+Rhi vhi 0 1G noisy=0
+Blo vlo 0 V = v(vee) + 0.9
+Rlo vlo 0 1G noisy=0
+Ren n_en 0 3.861k
+Een inp_eff inp n_en 0 1.0
+XA1 inp_eff rg1 vcc vee a1_out HV_INA_IN_CELL
+XA2 inn rg2 vcc vee a2_out HV_INA_IN_CELL
+Rf1 a1_out rg1 25k noisy=0
+Rf2 a2_out rg2 25k noisy=0
+Bdiff diff_drv 0 V = (v(a1_out) - v(a2_out)) + v(ref) + 1e-6 * (0.5 * (v(inp) + v(inn)) - v(vmid))
+Rdiff diff_drv diff_f 1k noisy=0
+Cdiff diff_f 0 122.427p
+Bclamp_hi n_hi 0 V = 0.5 * (v(diff_f) + v(vhi) - sqrt((v(diff_f) - v(vhi))^2 + 1e-4))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
+Rout n_cl out 20 noisy=0
+.ends INA128_AFE
+
+* ----------------------------------------------------------------------------
+* INA199B1_AFE: TI INA199B1 Bidirectional Current-Shunt Monitor (C398920)
+*   Pin order: inp inn vcc gnd ref out
+*   Fixed Gain = 50 V/V | Vcm = -0.3..26V | BW = 80 kHz | en = 40 nV/rtHz
+*   VOH = Vcc - 0.05V, VOL = gnd + 0.02V
+* ----------------------------------------------------------------------------
+.subckt INA199B1_AFE inp inn vcc gnd ref out
+Rin inp inn 1Meg noisy=0
+Rcm1 inp gnd 1Meg noisy=0
+Rcm2 inn gnd 1Meg noisy=0
+Ren n_en 0 96.5k
+Een inp_eff inp n_en 0 1.0
+Bhi vhi 0 V = v(vcc) - 0.05
+Rhi vhi 0 1G noisy=0
+Blo vlo 0 V = v(gnd) + 0.02
+Rlo vlo 0 1G noisy=0
+Bgain n_raw 0 V = 50.0 * (v(inp_eff) - v(inn)) + v(ref)
+Rbw n_raw n_filt 1k noisy=0
+Cbw n_filt 0 1.98944n
+Bclamp_hi n_hi 0 V = 0.5 * (v(n_filt) + v(vhi) - sqrt((v(n_filt) - v(vhi))^2 + 2.5e-5))
+Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
+Rout n_cl out 30 noisy=0
+.ends INA199B1_AFE

@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "spec": {
     "vin_pp_v": 0.06,
     "f_sig_min_hz": 10.0,
@@ -12,11 +12,28 @@
     "opamp": "auto",
     "r_load_ohm": 100000.0
   },
+  "smt_cost_model": {
+    "currency": "CNY",
+    "basic_part_setup_fee_cny": 0.0,
+    "extended_part_setup_fee_cny": 20.0,
+    "default_prototype_batch_qty": 5,
+    "default_mass_batch_qty": 100,
+    "formula": "effective_board_cost(Q) = unit_bom_cny + (unique_extended_parts * extended_part_setup_fee_cny) / Q",
+    "notes": "JLCPCB/JLCEDA SMT charges ~¥20 setup fee per unique Extended Part per production run; Basic Parts incur ¥0."
+  },
+  "batch_qty": 100,
+  "include_domestic_alt": false,
   "eligible_opamps": [
+    "COS722",
+    "GS8552",
     "LM358",
+    "LM358_BASIC",
     "MCP6002",
+    "OPA2188",
     "OPA2333",
-    "OPA2376"
+    "OPA2350",
+    "OPA2376",
+    "TP5552"
   ],
   "excluded_opamps": [
     {
@@ -27,6 +44,15 @@
         30.0
       ],
       "reason": "Supply Vcc=5.0V < vcc_min_v=10.0V"
+    },
+    {
+      "part_name": "TL072",
+      "tier": "jfet_high_z_dual",
+      "vcc_range_v": [
+        7.0,
+        36.0
+      ],
+      "reason": "Supply Vcc=5.0V < vcc_min_v=7.0V"
     }
   ],
   "branches": [
@@ -37,6 +63,7 @@
       "opamp": "LM358",
       "opamp_tier": "economy_general",
       "opamp_lcsc": "C5145450",
+      "opamp_jlc_part_type": "extended",
       "use_ref3025": false,
       "passive_tier_summary": "5% R + 10% X7R C (Divider Vbias)",
       "upgraded_precision_refs": [],
@@ -45,7 +72,17 @@
         "opamp_cny": 0.35,
         "passive_bom_cny": 0.104,
         "ref3025_cny": 0.0,
-        "headers_cny": 0.24
+        "headers_cny": 0.24,
+        "smt_cost": {
+          "batch_qty": 100,
+          "setup_fee_per_extended_cny": 20.0,
+          "unique_basic_parts": 4,
+          "unique_extended_parts": 7,
+          "extended_setup_fee_total_cny": 140.0,
+          "effective_cost_qty5_cny": 28.694,
+          "effective_cost_qty100_cny": 2.094,
+          "effective_cost_batch_cny": 2.094
+        }
       },
       "sim_status": "FAIL",
       "sim_pass": false,
@@ -83,6 +120,7 @@
       "opamp": "MCP6002",
       "opamp_tier": "mainstream_r2r",
       "opamp_lcsc": "C116706",
+      "opamp_jlc_part_type": "extended",
       "use_ref3025": false,
       "passive_tier_summary": "Selective 1% (C_sk2,R_f,R_sk1,R_sk2) + C0G filter",
       "upgraded_precision_refs": [
@@ -96,7 +134,17 @@
         "opamp_cny": 1.65,
         "passive_bom_cny": 0.247,
         "ref3025_cny": 0.0,
-        "headers_cny": 0.24
+        "headers_cny": 0.24,
+        "smt_cost": {
+          "batch_qty": 100,
+          "setup_fee_per_extended_cny": 20.0,
+          "unique_basic_parts": 5,
+          "unique_extended_parts": 6,
+          "extended_setup_fee_total_cny": 120.0,
+          "effective_cost_qty5_cny": 26.137,
+          "effective_cost_qty100_cny": 3.337,
+          "effective_cost_batch_cny": 3.337
+        }
       },
       "sim_status": "PASS",
       "sim_pass": true,
@@ -130,6 +178,7 @@
       "opamp": "OPA2376",
       "opamp_tier": "low_noise_precision_r2r",
       "opamp_lcsc": "C46316",
+      "opamp_jlc_part_type": "extended",
       "use_ref3025": true,
       "passive_tier_summary": "All 1% R + 1% C0G filter + REF3025",
       "upgraded_precision_refs": [
@@ -149,7 +198,17 @@
         "opamp_cny": 9.5,
         "passive_bom_cny": 0.352,
         "ref3025_cny": 3.8,
-        "headers_cny": 0.24
+        "headers_cny": 0.24,
+        "smt_cost": {
+          "batch_qty": 100,
+          "setup_fee_per_extended_cny": 20.0,
+          "unique_basic_parts": 8,
+          "unique_extended_parts": 4,
+          "extended_setup_fee_total_cny": 80.0,
+          "effective_cost_qty5_cny": 29.892,
+          "effective_cost_qty100_cny": 14.692,
+          "effective_cost_batch_cny": 14.692
+        }
       },
       "sim_status": "PASS",
       "sim_pass": true,

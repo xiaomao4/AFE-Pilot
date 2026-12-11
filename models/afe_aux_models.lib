@@ -30,3 +30,19 @@ Rout n_pos vout 10 noisy=0
 Rref ref anode 10Meg noisy=0
 Bshunt cathode anode I = 0.05 * (1 + tanh((v(ref, anode) - 2.495) / 0.002)) + 1e-4 * v(cathode, anode)
 .ends TL431_AFE
+
+* TPS60403_AFE: TI 60mA Unregulated Inverting Charge Pump (C11338, SOT-23-5)
+*   Pin order: vin gnd out  (generates Vout = -Vin with Rout = 15 ohm, Vin <= 5.5V)
+.subckt TPS60403_AFE vin gnd out
+Rin vin gnd 100k noisy=0
+Binv n_inv gnd V = -min(max(v(vin, gnd), 0.0), 5.5)
+Rout n_inv out 15 noisy=0
+.ends TPS60403_AFE
+
+* ESD_CLAMP_5V: Low-capacitance 5V ESD/TVS Protection Cell (USBLC6-2SC6 C7519 / SRV05-4 C85364)
+*   Pin order: io vbus gnd
+.model D_ESD_5V D(Is=1e-11 N=1.05 Rs=0.8 Cjo=3p Vj=0.7 M=0.33 Bv=6.2 Ibv=1m)
+.subckt ESD_CLAMP_5V io vbus gnd
+Dlo gnd io D_ESD_5V
+Dhi io vbus D_ESD_5V
+.ends ESD_CLAMP_5V

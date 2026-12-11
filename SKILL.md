@@ -22,12 +22,12 @@ description: End-to-end Analog Front-End (AFE) automated hardware design, ngspic
 
 ## 二、强制工程闭环顺序（MCP 优先，CLI 兜底）
 
-优先通过 [`engine/mcp_server.py`](engine/mcp_server.py) 暴露的 8 个 MCP 工具执行（配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)）；无 MCP 宿主时执行 [`AGENTS.md`](AGENTS.md) 中的等价 Python CLI 命令。
+优先通过 [`engine/mcp_server.py`](engine/mcp_server.py) 暴露的 9 个 MCP 工具执行（配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)）；无 MCP 宿主时执行 [`AGENTS.md`](AGENTS.md) 中的等价 Python CLI 命令。
 
 ### 路径 A：正向全新设计闭环（7 步严格顺序）
 1. **先查长期记忆（`query_engineering_memory`）**：算参前检索 [`memory/lessons_learned.json`](memory/lessons_learned.json)，提前注入历史避坑约束（如 5V 大摆幅直接跳过会削波的 `LM358`）。
 2. **解析需求与补全边界（`parse_afe_spec`）**：解析自然语言需求；若供电电压、输入幅值/电流、目标带宽等关键边界缺失，必须先向用户反问确认或显式声明默认假设。
-3. **帕累托多方案博弈（`explore_pareto_candidates`）**：依据 `vcc_min_v` 硬约束过滤不合规运放（如 5V/3.3V 自动排除 `NE5532`），并行跑通三分支真实 `ngspice-47` + 蒙特卡洛良率评估。
+3. **帕累托多方案博弈（`explore_pareto_candidates`）**：依据 `vcc_min_v` 硬约束过滤不合规运放（如 5V/3.3V 自动排除 `NE5532` 与 `TL072`），支持开启 `include_domestic_alt=true` 评估国产平替分支（`TP5552`/`GS8552`）及嘉立创 SMT 扩展库换料费摊销（`batch_qty=5` vs `100`），并行跑通真实 `ngspice-47` + 蒙特卡洛良率评估。
 4. **物理仿真自愈闭环（`simulate_and_heal_afe`）**：执行 E24/0805 确定性算参与 `ngspice-47` 仿真自愈（支持 `standard_afe`、`ina_afe`、`tia_afe`、`notch_50hz`），确认无削波、增益/截止频率达标、峰化或陷波深度合规。
 5. **红队规则审计（`run_red_team_audit`）**：拦截原生 ERC/DRC 无法发现的隐蔽硬伤（滤波级 X7R 电容、运放欠压/非轨到轨风险、缺少 1% 精密件、缺少 `TP_*` 测试点或软件校准），要求达到 `100/100 PASS`。
 6. **嘉立创 CLI 成板与视觉审板（`build_afe_in_jlceda` + `engine/visual_auditor.py`）**：先以 `dry_run=true` 校验确定性分区布局与 `TP_*` 位号，再按需驱动本地 `lceda-pro` 完成原理图/PCB/铺铜/DRC=0/像素级视觉审板与 Gerber/BOM/CPL 导出。
@@ -36,11 +36,14 @@ description: End-to-end Analog Front-End (AFE) automated hardware design, ngspic
 ### 路径 B：存量 `.eprj3` 工程反向体检与自动重构闭环
 1. **只读隔离与三重体检重构（`audit_and_refactor_eprj3`）**：自动计算源 `.eprj3` 全树 SHA-256 哈希并克隆至隔离目录，执行 SPICE + 红队 + 视觉 + `lceda-pro format validate` 四重体检与记忆驱动增量修板，直到缺陷清零并二次复核源工程哈希 100% 一致。
 
+### 路径 C：白名单外任意新器件安全动态入库
+1. **四重门禁动态入库（`onboard_custom_part`）**：当任务需要黄金白名单（v4.0.0）之外的新运放、仪放或电流检测芯片时，严禁盲猜引脚或直接改写内置库；必须通过 `onboard_custom_part` 走完「静态规格与 `pin_map` 校验 → 离线或实机 CLI 元数据核查 → 物理 `.subckt` 自动合成 → 真实 `ngspice-47` OP/AC/Noise/轨限幅四项冒烟」全绿后，才注册至隔离自定义库。
+
 ---
 
 ## 三、四条不可违背的硬件铁律
 
-1. **`INA333_AFE` 端口与物理引脚严格解耦**：`models/ina_models.lib` 中的 `INA333_AFE` 子电路采用逻辑端口顺序，映射到 PCB/原理图时必须严格读取 [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json) 的 `pin_map`，严禁在代码中硬编码物理引脚号。
-2. **`NE5532` 供电硬约束与动态子符号读取**：`NE5532`（`C7426`）最低供电 `vcc_min_v = 10.0V`，在 3.3V/5V 单电源方案中必须强制过滤；且其立创符号子部件为 `.2` / `.3`（非常规 `.1` / `.2`），所有双运放必须动态读取 `pin_map.channel_a/b.sub_part_name`。
+1. **`INA333_AFE` 端口与物理引脚严格解耦**：`models/ina_models.lib` 中的 `INA333_AFE`（及 `AD620_AFE`、`INA128_AFE`）子电路采用逻辑端口顺序，映射到 PCB/原理图时必须严格读取 [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json) 的 `pin_map`，严禁在代码中硬编码物理引脚号。
+2. **`NE5532`/`TL072` 供电硬约束与动态子符号读取**：`NE5532`（`C7426`, `vcc_min_v=10.0V`）与 `TL072`（`C6962`, `vcc_min_v=7.0V`）在 3.3V/5V 单电源方案中必须强制过滤；且 `NE5532` 子部件为 `.2`/`.3`、`MCP6002` 与 `OPA2350`（`C55904`）存在 ChA=`.2` / ChB=`.1` 交换，所有双运放必须动态读取 `pin_map.channel_a/b.sub_part_name`。
 3. **`TP_SMD_5015` 强制覆写 `TP_*` 位号**：立创贴片测试点 `TP_SMD_5015`（`C2906768`）库默认前缀为 `U?`，布放或修板时必须强制改写为 `TP_GND`、`TP_VBIAS`、`TP_S1`、`TP_VOUT`，严禁原理图或丝印残留 `U?` 或 `U2/U3`。
 4. **存量 `.eprj3` 只读 SHA-256 隔离**：禁止对任何原始 `.eprj3` 原地修改；必须克隆至隔离目录操作，并在流程结束时验证源目录全树 SHA-256 哈希 100% 不变；单元测试或试跑时必须通过 `memory_path` 隔离记忆文件，禁止污染仓库 [`memory/lessons_learned.json`](memory/lessons_learned.json)。

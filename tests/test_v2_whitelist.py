@@ -43,7 +43,7 @@ def _parse_measure(stdout: str, name: str) -> float:
 
 def test_v2_opamp_tier_ladder_and_pin_maps() -> None:
     data = _load_parts()
-    assert data["metadata"]["version"] == "3.0.0"
+    assert data["metadata"]["version"] in ("3.0.0", "4.0.0")
     opamps = data["opamps"]
     wl_opamps = data["jlc_whitelist"]["opamps"]
     pricing = data["pricing_cny"]["opamps"]
