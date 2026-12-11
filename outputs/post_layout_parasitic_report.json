@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T04:45:07+00:00",
+  "topology_mode": "both",
+  "standard_afe_post_layout": {
+    "topology": "standard_afe",
+    "extraction": {
+      "stackup": {
+        "name": "jlcpcb_2layer_1p6mm",
+        "er": 4.4,
+        "dielectric_h_mm": 1.6,
+        "trace_w_mm": 0.254,
+        "bottom_gnd_pour": true,
+        "top_gnd_pour": false,
+        "routing_detour_factor": 1.0,
+        "via_cap_pf": 0.45
+      },
+      "physics_assumptions": {
+        "model": "IPC-2141 / Hammerstad microstrip + parallel-plate fringing pad capacitance",
+        "eps_eff": 2.8943,
+        "z0_ohm": 138.27,
+        "c_microstrip_pf_per_mm": 0.04104,
+        "c_cpw_pf_per_mm": 0.0,
+        "c_total_pf_per_mm": 0.04104
+      },
+      "nodes": {
+        "S1_INN": {
+          "net": "S1_INN",
+          "pad_count": 3,
+          "connected_pins": [
+            "R_F.1",
+            "R_G.2",
+            "U1.2"
+          ],
+          "mst_euclidean_mm": 11.277,
+          "mst_manhattan_mm": 14.265,
+          "effective_trace_mm": 14.265,
+          "via_count": 0,
+          "c_trace_pf": 0.5854,
+          "c_pads_pf": 0.142,
+          "c_vias_pf": 0.0,
+          "c_stub_pf": 0.0,
+          "c_par_total_pf": 0.7274
+        },
+        "S1_INP": {
+          "net": "S1_INP",
+          "pad_count": 3,
+          "connected_pins": [
+            "C_IN.2",
+            "R_IN_BIAS.2",
+            "U1.3"
+          ],
+          "mst_euclidean_mm": 16.463,
+          "mst_manhattan_mm": 20.536,
+          "effective_trace_mm": 20.536,
+          "via_count": 0,
+          "c_trace_pf": 0.8428,
+          "c_pads_pf": 0.142,
+          "c_vias_pf": 0.0,
+          "c_stub_pf": 0.0,
+          "c_par_total_pf": 0.9848
+        },
+        "SK_MID": {
+          "net": "SK_MID",
+          "pad_count": 3,
+          "connected_pins": [
+            "C_SK1.1",
+            "R_SK1.2",
+            "R_SK2.1"
+          ],
+          "mst_euclidean_mm": 12.326,
+          "mst_manhattan_mm": 14.001,
+          "effective_trace_mm": 14.001,
+          "via_count": 0,
+          "c_trace_pf": 0.5746,
+          "c_pads_pf": 0.1656,
+          "c_vias_pf": 0.0,
+          "c_stub_pf": 0.0,
+          "c_par_total_pf": 0.7402
+        },
+        "S2_INP": {
+          "net": "S2_INP",
+          "pad_count": 3,
+          "connected_pins": [
+            "C_SK2.2",
+            "R_SK2.2",
+            "U1.5"
+          ],
+          "mst_euclidean_mm": 18.786,
+          "mst_manhattan_mm": 20.195,
+          "effective_trace_mm": 20.195,
+          "via_count": 0,
+          "c_trace_pf": 0.8288,
+          "c_pads_pf": 0.142,
+          "c_vias_pf": 0.0,
+          "c_stub_pf": 0.0,
+          "c_par_total_pf": 0.9708
+        }
+      }
+    },
+    "pre_layout": {
+      "gain_pb_db": 33.8815,
+      "fc_hz": 998.466,
+      "peaking_db": 0.0072,
+      "f_peak_hz": 162.18,
+      "vout_pp_v": 4.1833
+    },
+    "post_layout": {
+      "gain_pb_db": 33.8814,
+      "fc_hz": 998.161,
+      "peaking_db": 0.0071,
+      "f_peak_hz": 162.18,
+      "vout_pp_v": 4.1833
+    },
+    "deltas": {
+      "delta_gain_db": -0.0001,
+      "delta_fc_hz": -0.305,
+      "delta_fc_pct": -0.0305,
+      "delta_peaking_db": -0.0001
+    },
+    "post_layout_alert": false,
+    "status": "PASS",
+    "verdict_note": "Real 50x40mm 2-layer board parasitics (S1_INN=0.73pF, S2_INP=0.97pF) shift fc by -0.031% (998.47 -> 998.16 Hz), peaking=0.007 dB."
+  },
+  "tia_post_layout": {
+    "topology": "tia_afe",
+    "opamp": "OPA2376",
+    "rf_ohm": 100000.0,
+    "c_pd_pf": 15.0,
+    "c_amp_in_pf": 5.0,
+    "peaking_alert_threshold_db": 1.5,
+    "extraction": {
+      "stackup": {
+        "name": "jlcpcb_4layer_7628",
+        "er": 4.4,
+        "dielectric_h_mm": 0.21,
+        "trace_w_mm": 0.254,
+        "bottom_gnd_pour": true,
+        "top_gnd_pour": true,
+        "routing_detour_factor": 1.15,
+        "via_cap_pf": 0.65
+      },
+      "physics_assumptions": {
+        "model": "IPC-2141 / Hammerstad microstrip + parallel-plate fringing pad capacitance",
+        "eps_eff": 3.2144,
+        "z0_ohm": 64.63,
+        "c_microstrip_pf_per_mm": 0.09253,
+        "c_cpw_pf_per_mm": 0.048,
+        "c_total_pf_per_mm": 0.14053
+      },
+      "nodes": {
+        "SUM_N": {
+          "net": "SUM_N",
+          "pad_count": 4,
+          "connected_pins": [
+            "J_PD.1",
+            "R_F.1",
+            "C_F.1",
+            "U1.2"
+          ],
+          "mst_euclidean_mm": 49.31,
+          "mst_manhattan_mm": 64.0,
+          "effective_trace_mm": 73.6,
+          "via_count": 4,
+          "c_trace_pf": 10.343,
+          "c_pads_pf": 2.532,
+          "c_vias_pf": 2.6,
+          "c_stub_pf": 12.0,
+          "c_par_total_pf": 27.475
+        }
+      }
+    },
+    "pre_layout": {
+      "cf_pf": 2.7,
+      "c_par_pf": 0.0,
+      "zt_low_ohm": 99999.98,
+      "zt_low_db_ohm": 100.0,
+      "peaking_db": 0.504,
+      "f_peak_hz": 365756.73,
+      "fc_3db_hz": 739249.05,
+      "step_overshoot_pct": 16.67
+    },
+    "post_layout": {
+      "cf_pf": 2.7,
+      "c_par_pf": 27.475,
+      "zt_low_ohm": 99999.98,
+      "zt_low_db_ohm": 100.0,
+      "peaking_db": 2.938,
+      "f_peak_hz": 355377.48,
+      "fc_3db_hz": 582092.38,
+      "step_overshoot_pct": 31.06
+    },
+    "compensated": {
+      "cf_pf": 4.7,
+      "c_par_pf": 27.475,
+      "zt_low_ohm": 99999.98,
+      "zt_low_db_ohm": 100.0,
+      "peaking_db": 0.144,
+      "f_peak_hz": 178086.75,
+      "fc_3db_hz": 452150.39,
+      "step_overshoot_pct": 9.16
+    },
+    "peaking_alert_triggered": true,
+    "self_heal_status": "HEALED",
+    "mitigation_recommendations": {
+      "circuit_compensation": "Upgrade feedback compensation C_f from 2.7 pF to 4.7 pF (0805 C0G/NP0) to absorb 27.48 pF PCB parasitic on SUM_N; peaking drops from 2.94 dB -> 0.14 dB.",
+      "layout_optimization": "Alternatively keep C_f=2.7 pF and shorten SUM_N trace from 73.6 mm to <= 2.0 mm (total C_par <= 1.0 pF) with GND plane void beneath SUM_N pads.",
+      "max_allowed_c_par_pf": 1.0,
+      "max_recommended_trace_mm": 2.0
+    }
+  },
+  "artifacts": {
+    "report_json": "post_layout_parasitic_report.json",
+    "bode_png": "post_layout_parasitic_bode.png"
+  }
+}

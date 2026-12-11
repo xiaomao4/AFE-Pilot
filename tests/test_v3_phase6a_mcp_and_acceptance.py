@@ -22,6 +22,8 @@ EXPECTED_MCP_TOOLS = {
     "generate_firmware_calibration",
     "build_afe_in_jlceda",
     "onboard_custom_part",
+    "back_annotate_pcb_parasitics",
+    "diagnose_bench_measurements",
 }
 
 LOCAL_ABS_LEAK_PATTERNS = [

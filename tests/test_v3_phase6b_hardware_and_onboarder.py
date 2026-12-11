@@ -506,7 +506,7 @@ def test_mcp_server_9th_tool_onboard_custom_part_stdio(tmp_path: Path) -> None:
         _send_ndjson(proc, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
         list_resp = _send_ndjson(proc, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         tools = list_resp["result"]["tools"]
-        assert len(tools) == 9
+        assert len(tools) >= 9
         assert "onboard_custom_part" in {t["name"] for t in tools}
 
         # Call onboard_custom_part into isolated tmp_path

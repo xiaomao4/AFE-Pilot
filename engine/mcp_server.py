@@ -616,8 +616,79 @@ def _tool_onboard_custom_part(args: dict[str, Any]) -> dict[str, Any]:
     return res
 
 
+def _tool_back_annotate_pcb_parasitics(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.parasitic_backannotator import (
+        DEFAULT_PARAMS_PATH,
+        DEFAULT_PCB_META_PATH,
+        STACKUP_PRESETS,
+        run_full_parasitic_backannotation,
+    )
+
+    topo = str(args.get("topology") or "both").strip().lower()
+    if topo not in ("standard_afe", "tia_afe", "both"):
+        raise InvalidParamsError("Parameter 'topology' must be 'standard_afe', 'tia_afe', or 'both'.")
+    stackup = str(args.get("stackup") or "jlcpcb_2layer_1p6mm").strip()
+    if stackup not in STACKUP_PRESETS:
+        raise InvalidParamsError(f"Unknown stackup {stackup!r}; expected one of {list(STACKUP_PRESETS.keys())}.")
+
+    pcb_meta_p = Path(str(args["pcb_meta_path"])).expanduser().resolve() if args.get("pcb_meta_path") else DEFAULT_PCB_META_PATH
+    params_p = Path(str(args["params_path"])).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
+    if topo in ("standard_afe", "both"):
+        if not pcb_meta_p.exists():
+            raise InvalidParamsError(f"pcb_meta_path not found: {pcb_meta_p}")
+        if not params_p.exists():
+            raise InvalidParamsError(f"params_path not found: {params_p}")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "parasitics")
+    rep = run_full_parasitic_backannotation(
+        topology=topo,
+        pcb_meta_path=pcb_meta_p,
+        params_path=params_p,
+        stackup_name=stackup,
+        auto_compensate=_opt_bool(args, "auto_compensate", True),
+        out_json=out_dir / "post_layout_parasitic_report.json",
+        out_png=out_dir / "post_layout_parasitic_bode.png",
+        work_dir=out_dir / "work",
+    )
+    rep["artifacts"] = {
+        "report_json": _rel_or_name(out_dir / "post_layout_parasitic_report.json"),
+        "bode_png": _rel_or_name(out_dir / "post_layout_parasitic_bode.png") if rep["artifacts"].get("bode_png") else None,
+    }
+    return rep
+
+
+def _tool_diagnose_bench_measurements(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.bench_debugger import DEFAULT_PARAMS_PATH, diagnose_bench_measurements
+
+    meas = args.get("measurements")
+    if not isinstance(meas, dict) or not isinstance(meas.get("probes"), dict) or not meas["probes"]:
+        raise InvalidParamsError("Parameter 'measurements' must be an object containing non-empty 'probes' (TP_VBIAS/TP_S1/TP_VOUT).")
+
+    params_obj = args.get("params")
+    params_p = Path(str(args["params_path"])).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
+    if params_obj is None and not params_p.exists():
+        raise InvalidParamsError(f"params_path not found: {params_p}")
+
+    top_k = _opt_int(args, "top_k", 3)
+    if top_k < 1 or top_k > 9:
+        raise InvalidParamsError("Parameter 'top_k' must be in [1, 9].")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "bench_debug")
+    diag = diagnose_bench_measurements(
+        meas,
+        params=params_obj if isinstance(params_obj, dict) else None,
+        params_path=params_p,
+        top_k=top_k,
+        work_dir=out_dir / "work",
+    )
+    out_json = out_dir / "bench_diagnosis_report.json"
+    out_json.write_text(json.dumps(diag, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    diag["report_json"] = _rel_or_name(out_json)
+    return diag
+
+
 # ============================================================================
-# Tool Registry (9 Cohesive MCP Tools)
+# Tool Registry (11 Cohesive MCP Tools)
 # ============================================================================
 
 TOOLS_REGISTRY: list[dict[str, Any]] = [
@@ -790,6 +861,40 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
         "handler": _tool_onboard_custom_part,
+    },
+    {
+        "name": "back_annotate_pcb_parasitics",
+        "description": "Extract high-Z PCB trace & pad parasitic capacitances from `pcb_layout_meta.json`, back-annotate them into real `ngspice-47` post-layout simulations (`standard_afe` and/or `tia_afe`), detect peaking or cutoff drift, and automatically compute & verify C_f compensation and layout trace-length limits.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topology": {"type": "string", "enum": ["both", "standard_afe", "tia_afe"], "description": "Target topology to verify (default 'both')."},
+                "pcb_meta_path": {"type": "string", "description": "Path to pcb_layout_meta.json."},
+                "params_path": {"type": "string", "description": "Path to circuit_params.json."},
+                "stackup": {"type": "string", "enum": ["jlcpcb_2layer_1p6mm", "jlcpcb_4layer_7628"], "description": "PCB stackup preset (default 'jlcpcb_2layer_1p6mm')."},
+                "auto_compensate": {"type": "boolean", "description": "Auto-recalculate C_f and re-verify in ngspice-47 when peaking exceeds limit (default true)."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_back_annotate_pcb_parasitics,
+    },
+    {
+        "name": "diagnose_bench_measurements",
+        "description": "Bench-to-SPICE physical fault inversion engine: takes real multimeter/oscilloscope probe readings on TP_VBIAS, TP_S1, and TP_VOUT, simulates 9 physical hypotheses (1 healthy + 8 real hardware faults) in ngspice-47 under exact bench stimulus, and returns Top-K ranked root causes with confidence scores, next probe checks, and SMD rework actions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "measurements": {"type": "object", "description": "Bench measurements object containing 'stimulus' (vcc_v, vin_pp_v, freq_hz), 'probes' (TP_VBIAS/TP_S1/TP_VOUT dict), and optional 'symptoms' list."},
+                "params": {"type": "object", "description": "Optional circuit_params object override."},
+                "params_path": {"type": "string", "description": "Path to circuit_params.json if 'params' omitted."},
+                "top_k": {"type": "integer", "description": "Number of ranked root causes to return, 1-9 (default 3)."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory."},
+            },
+            "required": ["measurements"],
+            "additionalProperties": False,
+        },
+        "handler": _tool_diagnose_bench_measurements,
     },
 ]
 

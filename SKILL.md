@@ -22,7 +22,7 @@ description: End-to-end Analog Front-End (AFE) automated hardware design, ngspic
 
 ## 二、强制工程闭环顺序（MCP 优先，CLI 兜底）
 
-优先通过 [`engine/mcp_server.py`](engine/mcp_server.py) 暴露的 9 个 MCP 工具执行（配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)）；无 MCP 宿主时执行 [`AGENTS.md`](AGENTS.md) 中的等价 Python CLI 命令。
+优先通过 [`engine/mcp_server.py`](engine/mcp_server.py) 暴露的 11 个 MCP 工具执行（配置模板见 [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json)）；无 MCP 宿主时执行 [`AGENTS.md`](AGENTS.md) 中的等价 Python CLI 命令。
 
 ### 路径 A：正向全新设计闭环（7 步严格顺序）
 1. **先查长期记忆（`query_engineering_memory`）**：算参前检索 [`memory/lessons_learned.json`](memory/lessons_learned.json)，提前注入历史避坑约束（如 5V 大摆幅直接跳过会削波的 `LM358`）。
@@ -38,6 +38,10 @@ description: End-to-end Analog Front-End (AFE) automated hardware design, ngspic
 
 ### 路径 C：白名单外任意新器件安全动态入库
 1. **四重门禁动态入库（`onboard_custom_part`）**：当任务需要黄金白名单（v4.0.0）之外的新运放、仪放或电流检测芯片时，严禁盲猜引脚或直接改写内置库；必须通过 `onboard_custom_part` 走完「静态规格与 `pin_map` 校验 → 离线或实机 CLI 元数据核查 → 物理 `.subckt` 自动合成 → 真实 `ngspice-47` OP/AC/Noise/轨限幅四项冒烟」全绿后，才注册至隔离自定义库。
+
+### 路径 D：版图寄生反标与实板探针排错（Post-Layout & Bench-to-SPICE）
+1. **PCB 高阻节点寄生反标自愈（`back_annotate_pcb_parasitics`）**：从 `pcb_layout_meta.json` 提取高阻/滤波走线与焊盘对地寄生电容 `C_par`，真实回注 `ngspice-47` 复核峰化/截止频率漂移，超限时自动重算补偿电容 `C_f` 并二次仿真验证恢复平稳。
+2. **实板万用表/示波器探针故障反演（`diagnose_bench_measurements`）**：将 `TP_VBIAS`/`TP_S1`/`TP_VOUT` 实测读数输入 9 组物理假设库并在 `ngspice-47` 中实跑反演，输出 Top-3 根因排序、置信度、下一步复测点与贴片返修动作。
 
 ---
 
