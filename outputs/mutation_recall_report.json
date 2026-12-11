@@ -1,0 +1,330 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T08:33:51+00:00",
+  "total_mutants": 24,
+  "detected_count": 24,
+  "healed_or_blocked_count": 24,
+  "recall_pct": 100.0,
+  "healed_or_blocked_pct": 100.0,
+  "total_duration_s": 11.22,
+  "category_summary": {
+    "supply_and_opamp": {
+      "label_cn": "1. 供电与运放选型",
+      "total": 4,
+      "detected": 4,
+      "healed_or_blocked": 4,
+      "recall_pct": 100.0,
+      "healed_or_blocked_pct": 100.0
+    },
+    "bias_and_gain": {
+      "label_cn": "2. 偏置与增益网络",
+      "total": 4,
+      "detected": 4,
+      "healed_or_blocked": 4,
+      "recall_pct": 100.0,
+      "healed_or_blocked_pct": 100.0
+    },
+    "passives_and_tolerance": {
+      "label_cn": "3. 无源介质与容差",
+      "total": 4,
+      "detected": 4,
+      "healed_or_blocked": 4,
+      "recall_pct": 100.0,
+      "healed_or_blocked_pct": 100.0
+    },
+    "multitopo_and_parasitics": {
+      "label_cn": "4. 多拓扑与寄生稳定",
+      "total": 4,
+      "detected": 4,
+      "healed_or_blocked": 4,
+      "recall_pct": 100.0,
+      "healed_or_blocked_pct": 100.0
+    },
+    "adc_testability_and_cal": {
+      "label_cn": "5. ADC驱动/测试/校准",
+      "total": 4,
+      "detected": 4,
+      "healed_or_blocked": 4,
+      "recall_pct": 100.0,
+      "healed_or_blocked_pct": 100.0
+    },
+    "pcb_visual_and_integrity": {
+      "label_cn": "6. 版图视觉与工程隔离",
+      "total": 4,
+      "detected": 4,
+      "healed_or_blocked": 4,
+      "recall_pct": 100.0,
+      "healed_or_blocked_pct": 100.0
+    }
+  },
+  "mutants": [
+    {
+      "mutant_id": "M01",
+      "category": "supply_and_opamp",
+      "category_cn": "1. 供电与运放选型",
+      "description_cn": "5V 单电源误用 LM358 顶轨削波",
+      "engine": "ngspice-47 afe_loop",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Iter1 FAIL (['CLIPPING_HIGH_RAIL', 'VOUT_PP_COMPRESSED']) -> Iter2 PASS (MCP6002)",
+      "duration_s": 1.407
+    },
+    {
+      "mutant_id": "M02",
+      "category": "supply_and_opamp",
+      "category_cn": "1. 供电与运放选型",
+      "description_cn": "5V 误用 NE5532 (vcc_min=10V)",
+      "engine": "pareto + red_team",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Excluded NE5532 (vcc_min=10V) + Red-Team REJECT (['OPAMP_SUPPLY_VIOLATION'])",
+      "duration_s": 0.003
+    },
+    {
+      "mutant_id": "M03",
+      "category": "supply_and_opamp",
+      "category_cn": "1. 供电与运放选型",
+      "description_cn": "5V 误用 TL072 (vcc_min=7V)",
+      "engine": "pareto + red_team",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Excluded TL072 (vcc_min=7V) + Red-Team REJECT (['OPAMP_SUPPLY_VIOLATION'])",
+      "duration_s": 0.003
+    },
+    {
+      "mutant_id": "M04",
+      "category": "supply_and_opamp",
+      "category_cn": "1. 供电与运放选型",
+      "description_cn": "宽带场景误用低 GBW 运放滚降",
+      "engine": "ngspice-47 .ac",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "OPA2333 fc collapsed to 3770Hz -> OPA2350 healed to 19717Hz",
+      "duration_s": 0.122
+    },
+    {
+      "mutant_id": "M05",
+      "category": "bias_and_gain",
+      "category_cn": "2. 偏置与增益网络",
+      "description_cn": "虚地偏置分压偏低导致削底",
+      "engine": "ngspice-47 bench_dbg",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Top-1=VBIAS_DIVIDER_FAULT_LOW (80.9%)",
+      "duration_s": 0.234
+    },
+    {
+      "mutant_id": "M06",
+      "category": "bias_and_gain",
+      "category_cn": "2. 偏置与增益网络",
+      "description_cn": "虚地偏置分压偏高导致削顶",
+      "engine": "ngspice-47 afe_loop",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Vbias=4.2V clipped -> recentered to 2.50V PASS",
+      "duration_s": 1.23
+    },
+    {
+      "mutant_id": "M07",
+      "category": "bias_and_gain",
+      "category_cn": "2. 偏置与增益网络",
+      "description_cn": "增益电阻 R_F 贴错小 10× 衰减",
+      "engine": "ngspice-47 bench_dbg",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Top-1=GAIN_RESISTOR_WRONG_DECADE_LOW (89.8%)",
+      "duration_s": 0.271
+    },
+    {
+      "mutant_id": "M08",
+      "category": "bias_and_gain",
+      "category_cn": "2. 偏置与增益网络",
+      "description_cn": "增益电阻 R_F 贴错大 10× 饱和",
+      "engine": "ngspice-47 bench_dbg",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Top-1=GAIN_RESISTOR_WRONG_DECADE_HIGH (79.6%)",
+      "duration_s": 0.342
+    },
+    {
+      "mutant_id": "M09",
+      "category": "passives_and_tolerance",
+      "category_cn": "3. 无源介质与容差",
+      "description_cn": "Sallen-Key 滤波电容误用 X7R",
+      "engine": "red_team_critic",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "X7R REJECT (score=30) -> C0G PASS (score=100)",
+      "duration_s": 0.005
+    },
+    {
+      "mutant_id": "M10",
+      "category": "passives_and_tolerance",
+      "category_cn": "3. 无源介质与容差",
+      "description_cn": "全板 5% 电阻导致良率跌破 95%",
+      "engine": "ngspice-47 monte_carlo",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "5% R/10% C baseline yield=72.0% -> selective 1% healed to 96.0%",
+      "duration_s": 1.315
+    },
+    {
+      "mutant_id": "M11",
+      "category": "passives_and_tolerance",
+      "category_cn": "3. 无源介质与容差",
+      "description_cn": "滤波电容 20% 容差导致 fc 漂移",
+      "engine": "ngspice-47 monte_carlo",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "20% cap fc_yield=52.0% -> 1% C0G healed to 100.0%",
+      "duration_s": 0.594
+    },
+    {
+      "mutant_id": "M12",
+      "category": "passives_and_tolerance",
+      "category_cn": "3. 无源介质与容差",
+      "description_cn": "电源轨缺失去耦电容 C_DEC",
+      "engine": "eda_bridge netlist",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Missing C_DEC caught (missing=['C_DEC']) -> restored match=True",
+      "duration_s": 0.003
+    },
+    {
+      "mutant_id": "M13",
+      "category": "multitopo_and_parasitics",
+      "category_cn": "4. 多拓扑与寄生稳定",
+      "description_cn": "TIA 反馈电容 Cf 过小诱发峰化",
+      "engine": "ngspice-47 tia_afe",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Cf=0.5pF peaking=11.41dB FAIL -> auto Cf=10pF C0G peaking=0.00dB PASS",
+      "duration_s": 0.34
+    },
+    {
+      "mutant_id": "M14",
+      "category": "multitopo_and_parasitics",
+      "category_cn": "4. 多拓扑与寄生稳定",
+      "description_cn": "TIA 长走线寄生诱发峰化振荡",
+      "engine": "ngspice-47 parasitic",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Post-layout +2.94dB -> Cf=4.7pF healed to 0.14dB",
+      "duration_s": 0.175
+    },
+    {
+      "mutant_id": "M15",
+      "category": "multitopo_and_parasitics",
+      "category_cn": "4. 多拓扑与寄生稳定",
+      "description_cn": "50Hz 双 T 陷波失配深度 <20dB",
+      "engine": "ngspice-47 notch_50hz",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Detuned 50Hz depth=2.6dB (<20dB) -> matched depth=29.8dB",
+      "duration_s": 0.112
+    },
+    {
+      "mutant_id": "M16",
+      "category": "multitopo_and_parasitics",
+      "category_cn": "4. 多拓扑与寄生稳定",
+      "description_cn": "INA333 物理引脚错映射反接",
+      "engine": "eda_bridge pin_map",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Swapped INA333 Pin3/Pin2 caught (4 mismatches)",
+      "duration_s": 0.066
+    },
+    {
+      "mutant_id": "M17",
+      "category": "adc_testability_and_cal",
+      "category_cn": "5. ADC驱动/测试/校准",
+      "description_cn": "12-bit SAR 无 RC 缓冲反冲超标",
+      "engine": "ngspice-47 adc_tran",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Direct 1.28 LSB -> RC 0.488 LSB",
+      "duration_s": 0.212
+    },
+    {
+      "mutant_id": "M18",
+      "category": "adc_testability_and_cal",
+      "category_cn": "5. ADC驱动/测试/校准",
+      "description_cn": "ADS1115 16-bit 直连反冲超标",
+      "engine": "ngspice-47 adc_tran",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Direct 0.745 LSB -> RC 0.337 LSB",
+      "duration_s": 1.04
+    },
+    {
+      "mutant_id": "M19",
+      "category": "adc_testability_and_cal",
+      "category_cn": "5. ADC驱动/测试/校准",
+      "description_cn": "贴片测试点残留默认 U? 位号",
+      "engine": "red_team_critic",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "U? TP blocked (['MISSING_TEST_POINTS', 'TEST_POINT_BAD_DESIGNATOR']) -> TP_* PASS",
+      "duration_s": 0.004
+    },
+    {
+      "mutant_id": "M20",
+      "category": "adc_testability_and_cal",
+      "category_cn": "5. ADC驱动/测试/校准",
+      "description_cn": "缺少软硬联合校准误差 >0.5%",
+      "engine": "red_team + fw_cal",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Missing cal flagged -> generated driver err=0.01028% (<0.05%)",
+      "duration_s": 0.01
+    },
+    {
+      "mutant_id": "M21",
+      "category": "pcb_visual_and_integrity",
+      "category_cn": "6. 版图视觉与工程隔离",
+      "description_cn": "去耦电容距运放电源脚过远",
+      "engine": "visual_auditor",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "DECAP_TOO_FAR detected -> safe pos dist=3.54mm (<=5mm)",
+      "duration_s": 0.004
+    },
+    {
+      "mutant_id": "M22",
+      "category": "pcb_visual_and_integrity",
+      "category_cn": "6. 版图视觉与工程隔离",
+      "description_cn": "黄色丝印压红色焊盘像素重叠",
+      "engine": "visual_auditor ROI",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "ROI contact=56px + SILK_ON_PAD -> moved to (27.0,22.4)mm (0 conflicts)",
+      "duration_s": 0.03
+    },
+    {
+      "mutant_id": "M23",
+      "category": "pcb_visual_and_integrity",
+      "category_cn": "6. 版图视觉与工程隔离",
+      "description_cn": "PCB 器件超出 50×40mm 板框",
+      "engine": "eda_bridge pcb_geom",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "Out-of-board x=52mm blocked (PCB component J_PWR at (52.0, 31.0)mm violates 3...)",
+      "duration_s": 0.003
+    },
+    {
+      "mutant_id": "M24",
+      "category": "pcb_visual_and_integrity",
+      "category_cn": "6. 版图视觉与工程隔离",
+      "description_cn": ".eprj3 源哈希保护与多缺陷重构",
+      "engine": "audit_refactor SHA256",
+      "detected": true,
+      "healed_or_blocked": true,
+      "evidence": "SHA256 guard active; defects 14->0; source immutable=True",
+      "duration_s": 3.62
+    }
+  ],
+  "artifacts": {
+    "report_json": "mutation_recall_report.json",
+    "chart_png": "mutation_recall_chart.png"
+  }
+}

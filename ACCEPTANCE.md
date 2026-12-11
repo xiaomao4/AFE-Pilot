@@ -4,11 +4,11 @@
 
 ---
 
-## 一、立项目标 vs 实测验收总表（Phase 1 – Phase 6A）
+## 一、立项目标 vs 实测验收总表（Phase 1 – Phase 8A）
 
 | # | 立项目标项 | 核心实现模块 | 真实实测数据 | 一键复现命令 | 仓库内证据路径 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | **立创分层硬件白名单 & 物理 SPICE 模型** | [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json)<br>[`models/opamp_models.lib`](models/opamp_models.lib)<br>[`models/ina_models.lib`](models/ina_models.lib)<br>[`models/afe_aux_models.lib`](models/afe_aux_models.lib) | 12 颗新增立创实测料号（含 `OPA2333`/`OPA2376`/`NE5532`/`INA333`/`REF3025`/`TL431`/`BAT54S`/`ADS1115`/`TP_SMD_5015`）；所有运放/仪放均含轨限幅、带宽与噪声物理模型，`.op/.ac/.noise` 冒烟 100% 收敛 | `.venv\Scripts\pytest.exe -v tests/test_v2_whitelist.py` | [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json)<br>[`outputs/jlc_whitelist_verify_report.json`](outputs/jlc_whitelist_verify_report.json) |
+| 1 | **立创分层硬件白名单 & 物理 SPICE 模型** | [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json)<br>[`models/opamp_models.lib`](models/opamp_models.lib)<br>[`models/ina_models.lib`](models/ina_models.lib)<br>[`models/afe_aux_models.lib`](models/afe_aux_models.lib) | v4.0.0 共 **40 颗**立创 CLI 实测料号（含 `OPA2333`/`OPA2376`/`NE5532`/`INA333`/`REF3025`/`TL431`/`BAT54S`/`ADS1115`/`TP_SMD_5015` 及国产平替/高速/JFET/电流检测/负压泵）；全部运放/仪放含轨限幅、带宽与噪声物理模型，`.op/.ac/.noise` 冒烟 100% 收敛 | `.venv\Scripts\pytest.exe -v tests/test_v2_whitelist.py` | [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json)<br>[`outputs/jlc_whitelist_verify_report.json`](outputs/jlc_whitelist_verify_report.json) |
 | 2 | **SPICE 物理自愈闭环（削波/偏置/带宽）** | [`engine/calc_afe.py`](engine/calc_afe.py)<br>[`engine/netlist_gen.py`](engine/netlist_gen.py)<br>[`engine/afe_loop.py`](engine/afe_loop.py) | 5V / 50× / 84mVpp 场景下：`LM358` 暴露 3.50V 顶轨削波（THD `23.96%`），第 2 轮自动切换 `MCP6002` 自愈通过（增益 `49.44×`、fc `997.7 Hz`、THD `0.129%`、SNR `90.66 dB`） | `.venv\Scripts\python.exe -m engine.afe_loop --demo-self-heal` | [`outputs/iter01_fail_transient_plot.png`](outputs/iter01_fail_transient_plot.png)<br>[`outputs/transient_plot.png`](outputs/transient_plot.png)<br>[`outputs/sim_report.json`](outputs/sim_report.json) |
 | 3 | **工业量产级 `.noise` 与 100 次蒙特卡洛寻优** | [`engine/monte_carlo.py`](engine/monte_carlo.py) | 基于 $R^2$ 敏感度排序仅定向升级 4 颗关键阻容为 1%，联合良率由 `60.0%–65.0%` 跃升至 **`98.0%`**，较全板盲升 1% **节省 66.86% 无源 BOM 成本** | `.venv\Scripts\pytest.exe -v tests/test_monte_carlo.py` | [`outputs/mc_yield_hist.png`](outputs/mc_yield_hist.png)<br>[`outputs/mc_cost_yield_report.json`](outputs/mc_cost_yield_report.json) |
 | 4 | **多拓扑专业仿真引擎（INA / TIA / 50Hz Notch）** | [`engine/spec_parser.py`](engine/spec_parser.py)<br>[`engine/topologies.py`](engine/topologies.py) | 3 种独立拓扑全部通过 `ngspice-47` 实测：`ina_afe` 严格经 `pin_map` 解耦；`tia_afe` 自动检测欠补偿峰化并给出稳定 `Cf`；`notch_50hz` 实测 50Hz 陷波深度 `> 20 dB` 且通带平坦 | `.venv\Scripts\pytest.exe -v tests/test_v2_topologies_and_pareto.py` | [`engine/topologies.py`](engine/topologies.py)<br>[`tests/test_v2_topologies_and_pareto.py`](tests/test_v2_topologies_and_pareto.py) |
@@ -17,11 +17,15 @@
 | 7 | **ADS1115 软硬联合校准 & 上电调试手册** | [`engine/firmware_cal_gen.py`](engine/firmware_cal_gen.py)<br>[`engine/debug_guide_gen.py`](engine/debug_guide_gen.py) | 生成 C99 (`afe_cal_driver.h/.c`) 与 Python 驱动（ADS1115 `C37593` 配置字 `0xC0E3`），最大还原误差由 `1.131%` 压降至 **`0.01028%`（110× 压降，`<0.05%`）**；`TP_SMD_5015` 强制覆写 `TP_*` 并输出上电手册 | `.venv\Scripts\pytest.exe -v tests/test_v2_phase3_cal_critic_memory.py` | [`outputs/calibration_report.json`](outputs/calibration_report.json)<br>[`outputs/debug_manual.md`](outputs/debug_manual.md)<br>[`outputs/firmware/afe_cal_driver.h`](outputs/firmware/afe_cal_driver.h) |
 | 8 | **红队规则审查 & 跨任务长期记忆库** | [`engine/red_team_critic.py`](engine/red_team_critic.py)<br>[`engine/memory_store.py`](engine/memory_store.py) | 精准拦截 X7R 滤波、欠压运放、非轨到轨风险与非法 `U?` 位号；记忆库已沉淀 5 条结构化经验，使二次同类大摆幅任务由 2 轮试错缩减为 **1 轮直通** | `.venv\Scripts\pytest.exe -v tests/test_v2_phase3_cal_critic_memory.py` | [`outputs/red_team_report.json`](outputs/red_team_report.json)<br>[`memory/lessons_learned.json`](memory/lessons_learned.json) |
 | 9 | **存量 `.eprj3` 只读隔离体检与自动重构** | [`engine/project_auditor.py`](engine/project_auditor.py)<br>[`engine/audit_refactor.py`](engine/audit_refactor.py) | 源 `.eprj3` 全树 SHA-256 100% 不变；1 轮收敛，缺陷 **`14 → 0`**（`LM358→MCP6002`、`X7R→C0G`、`U?→TP_*`）、THD `22.04% → 0.108%`、Yield `56% → 100%`、Red-Team/Visual 均 **`100/100`**、`lceda-pro format validate = ok` | `.venv\Scripts\pytest.exe -v tests/test_v2_phase4_audit_refactor.py` | [`outputs/audit_before_after.png`](outputs/audit_before_after.png)<br>[`outputs/audit_refactor_summary.md`](outputs/audit_refactor_summary.md)<br>[`outputs/audit_refactor_report.json`](outputs/audit_refactor_report.json) |
-| 10 | **零依赖 MCP Server / 离线看板 / 多厂商兼容** | [`engine/mcp_server.py`](engine/mcp_server.py)<br>[`engine/dashboard_gen.py`](engine/dashboard_gen.py)<br>[`tests/run_benchmark_case.py`](tests/run_benchmark_case.py) | 纯标准库 stdio JSON-RPC 2.0 暴露 8 个真实工具；离线看板双击即开零 CDN；Google Case A 实测 PASS（`85.21s`），其余 4 厂商诚实标 `PENDING`；全仓库 `pytest -v` 0 报错 | `.venv\Scripts\pytest.exe -v tests/test_v2_phase5_dashboard_and_docs.py tests/test_v3_phase6a_mcp_and_acceptance.py` | [`outputs/dashboard.html`](outputs/dashboard.html)<br>[`COMPATIBILITY.md`](COMPATIBILITY.md)<br>[`SKILL.md`](SKILL.md)<br>[`configs/mcp_client_examples.json`](configs/mcp_client_examples.json) |
+| 10 | **零依赖 MCP Server / 离线看板 / 多厂商兼容** | [`engine/mcp_server.py`](engine/mcp_server.py)<br>[`engine/dashboard_gen.py`](engine/dashboard_gen.py)<br>[`tests/run_benchmark_case.py`](tests/run_benchmark_case.py) | 纯标准库 stdio JSON-RPC 2.0 暴露 **12 个**真实工具；7-Tab 离线看板双击即开零 CDN；Google Case A 实测 PASS（`85.21s`），其余 4 厂商诚实标 `PENDING`；全仓库 **73 项 `pytest -v`** 0 报错 | `.venv\Scripts\pytest.exe -v tests/test_v2_phase5_dashboard_and_docs.py tests/test_v3_phase6a_mcp_and_acceptance.py` | [`outputs/dashboard.html`](outputs/dashboard.html)<br>[`COMPATIBILITY.md`](COMPATIBILITY.md)<br>[`SKILL.md`](SKILL.md)<br>[`configs/mcp_client_examples.json`](configs/mcp_client_examples.json) |
+| 11 | **国产平替 SMT 换料费帕累托 & 动态入库引擎** | [`configs/jlc_basic_parts.json`](configs/jlc_basic_parts.json)<br>[`engine/pareto_explorer.py`](engine/pareto_explorer.py)<br>[`engine/part_onboarder.py`](engine/part_onboarder.py) | 扩展至 40 颗 CLI 实测料号（含思瑞浦 `TP5552`/聚洵 `GS8552`/`COS722`/`OPA2350`/`TL072`/`INA199B1`/`TPS60403`）；建模嘉立创扩展库 ¥20 换料费（`qty=5` vs `qty=100`）；`part_onboarder.py` 4 步校验 + `ngspice-47` 冒烟合格方可入库 | `.venv\Scripts\pytest.exe -v tests/test_v3_phase6b_hardware_and_onboarder.py` | [`outputs/pareto_frontier_domestic_smt.png`](outputs/pareto_frontier_domestic_smt.png)<br>[`outputs/pareto_domestic_smt_summary.md`](outputs/pareto_domestic_smt_summary.md)<br>[`engine/part_onboarder.py`](engine/part_onboarder.py) |
+| 12 | **PCB 高阻寄生反标 SPICE & Bench-to-SPICE 故障反演** | [`engine/parasitic_backannotator.py`](engine/parasitic_backannotator.py)<br>[`engine/bench_debugger.py`](engine/bench_debugger.py) | 真实 50×40mm 双面板后仿 Δfc `-0.031%`；TIA 长走线寄生 `27.48 pF` 诱发 `+2.94 dB` 峰化并自动补偿 `Cf: 2.7pF → 4.7pF` 自愈至 **`0.14 dB`**；Bench-to-SPICE 9 假设真实 `ngspice-47` 反演 **3/3 + 健康样本 100% Top-1 命中** | `.venv\Scripts\pytest.exe -v tests/test_v3_phase7a_parasitics_and_bench_debug.py` | [`outputs/post_layout_parasitic_bode.png`](outputs/post_layout_parasitic_bode.png)<br>[`outputs/post_layout_parasitic_report.json`](outputs/post_layout_parasitic_report.json)<br>[`outputs/bench_diagnosis_demo_report.json`](outputs/bench_diagnosis_demo_report.json) |
+| 13 | **多拓扑全链路成板扩展 & ADC 电荷反冲 RC 闭环** | [`engine/eda_bridge.py`](engine/eda_bridge.py)<br>[`engine/adc_driver_loop.py`](engine/adc_driver_loop.py) | `ina_afe`/`tia_afe`/`notch_50hz` 全拓扑确定性原理图/PCB 布局、零重叠、`INA333` `pin_map` 解耦与强制 `TP_*`；`ngspice-47` 开关电容瞬态仿真将 12-bit SAR 误差由 `1.277 → 0.488 LSB`（`22Ω+3.3nF C0G`）、ADS1115 由 `0.745 → 0.337 LSB` | `.venv\Scripts\pytest.exe -v tests/test_v3_phase7b_multitopo_board_and_adc_driver.py` | [`outputs/adc_kickback_settling.png`](outputs/adc_kickback_settling.png)<br>[`outputs/adc_kickback_report.json`](outputs/adc_kickback_report.json)<br>[`engine/eda_bridge.py`](engine/eda_bridge.py) |
+| 14 | **24 变异体全链路故障注入召回压测 & 全栈看板** | [`engine/mutation_benchmark.py`](engine/mutation_benchmark.py)<br>[`engine/dashboard_gen.py`](engine/dashboard_gen.py) | 6 大维度 × 4 真实物理故障变异体全跑真实引擎：检出召回率 **`24/24 (100.0%)`**、自动修复/门禁拦截率 **`24/24 (100.0%)`**（耗时 `~11.2s`）；同步刷新 7-Tab 零依赖单文件离线看板 | `.venv\Scripts\pytest.exe -v tests/test_v3_phase8a_mutation_and_dashboard.py` | [`outputs/mutation_recall_chart.png`](outputs/mutation_recall_chart.png)<br>[`outputs/mutation_recall_report.json`](outputs/mutation_recall_report.json)<br>[`outputs/dashboard.html`](outputs/dashboard.html) |
 
 ---
 
-## 二、4 个零门槛可运行案例（复制即跑）
+## 二、6 个零门槛可运行案例（复制即跑）
 
 ### 环境前置检查
 在仓库根目录打开 PowerShell，先确认虚拟环境与 `ngspice` 可用：
@@ -29,7 +33,7 @@
 .venv\Scripts\python.exe --version
 ngspice -v
 ```
-> **说明**：以下 4 个案例全部基于真实 `ngspice-47` 与离线/CLI 校验逻辑，均可在数秒至十余秒内完成，不修改任何用户既有工程；涉及记忆库时使用隔离临时目录，不污染仓库状态。
+> **说明**：以下 6 个案例全部基于真实 `ngspice-47` 与离线/CLI 校验逻辑，均可在数秒至十余秒内完成，不修改任何用户既有工程；涉及记忆库时使用隔离临时目录，不污染仓库状态。
 
 ---
 
@@ -90,16 +94,42 @@ ngspice -v
 
 ---
 
+### 案例 5：PCB 高阻寄生反标 SPICE 自愈 + Bench-to-SPICE 实板探针故障反演
+- **验证目标**：从真实 `pcb_layout_meta.json` 提取高阻节点走线与焊盘寄生电容并回注 `ngspice-47` 后仿（自动检出 TIA 长走线 `+2.94 dB` 峰化并补偿 `Cf: 2.7pF → 4.7pF` 自愈至 `0.14 dB`）；同时验证输入实板 `TP_VBIAS/TP_S1/TP_VOUT` 实测读数后，9 组 `ngspice-47` 物理假设并行反演全部 100% Top-1 命中根因。
+- **执行命令**：
+```powershell
+.venv\Scripts\pytest.exe -v tests/test_v3_phase7a_parasitics_and_bench_debug.py
+```
+- **预期输出**：
+  - `5 passed`；
+  - 标准 50×40mm 双面板后仿 `Δfc ≈ -0.031%`；TIA 后仿 `self_heal_status == "HEALED"`（峰化 `2.94 dB → 0.14 dB`）；
+  - 3 组故障实测（错贴 `LM358`、偏置电阻分压偏低、`R_F` 贴错小 10×）及健康基线全部 Top-1 精准命中并输出可执行返修动作。
+
+---
+
+### 案例 6：24 变异体模拟电路全链路故障注入召回压测（`24/24 = 100.0%`）
+- **验证目标**：对供电运放选型、偏置增益网络、无源介质容差、多拓扑寄生稳定、ADC 反冲驱动/测试点/校准、PCB 视觉 ROI 与 `.eprj3` SHA-256 隔离 6 大维度共 24 个真实故障变异体执行端到端压测，验证零漏检与全链路自愈/拦截收敛。
+- **执行命令**：
+```powershell
+.venv\Scripts\python.exe -m engine.mutation_benchmark
+```
+- **预期输出**：
+  - 终端输出：`[MUTATION-BENCH] Detected=24/24 (100.0%) | Healed/Blocked=24/24 (100.0%)`（耗时约 11 秒）；
+  - 刷新 [`outputs/mutation_recall_report.json`](outputs/mutation_recall_report.json) 与双面板汇总图 [`outputs/mutation_recall_chart.png`](outputs/mutation_recall_chart.png)。
+
+---
+
 ## 三、全量一键回归与相关文档索引
 
 ```powershell
-# 运行全栈离线回归门禁（涵盖 Phase 1 - Phase 6A 全部测试）
+# 运行全栈离线回归门禁（涵盖 Phase 1 - Phase 8A 全部 73 项测试）
 .venv\Scripts\pytest.exe -v
 
-# 启动零依赖标准 MCP Server（列出全部 8 个工具 Schema）
+# 启动零依赖标准 MCP Server（列出全部 12 个工具 Schema）
 .venv\Scripts\python.exe -m engine.mcp_server --list-tools
 
-# 打开零依赖离线工程看板
+# 重新生成并打开零依赖 7-Tab 离线工程看板
+.venv\Scripts\python.exe -m engine.dashboard_gen
 Start-Process outputs\dashboard.html
 ```
 
