@@ -11,11 +11,13 @@ AFE-Pilot v2.0 面向模拟前端（AFE）全生命周期，打通「模糊需�
 | **存量 `.eprj3` 自动重构** | 源工程 SHA-256 100% 不变 · 1 轮收敛 · **缺陷 `14 → 0`** · `format validate = ok` | [`outputs/audit_refactor_summary.md`](outputs/audit_refactor_summary.md) |
 | **SPICE 物理自愈** | `LM358` 3.50V 顶轨削波自动切轨到轨 `MCP6002` · **THD `22.04% → 0.108%`** | [`outputs/audit_refactor_report.json`](outputs/audit_refactor_report.json) |
 | **帕累托 & 国产平替 SMT** | 40 颗实测白名单 · 排除欠压 `NE5532`/`TL072` · `MCP6002` `¥2.14` / 思瑞浦 `TP5552` 含换料费降本 | [`outputs/pareto_domestic_smt_summary.md`](outputs/pareto_domestic_smt_summary.md) |
-| **寄生反标 & 实板排错** | TIA 寄生 `+2.94 dB → 0.14 dB` 自愈 · Bench-to-SPICE 9 假设 **3/3 Top-1 命中** | [`outputs/post_layout_parasitic_report.json`](outputs/post_layout_parasitic_report.json) |
+| **寄生 / 示波器 FFT 反演** | TIA 寄生 `+2.94 dB → 0.14 dB` 自愈 · Rigol/Tek/Keysight `.csv` 直连反演 **100% Top-1 命中** | [`outputs/bench_csv_diagnosis_report.json`](outputs/bench_csv_diagnosis_report.json) |
+| **精密噪声 & 温漂预算** | 4 源噪声 RSS vs `ngspice` 偏差仅 **`0.02%`** · `-20°C~+85°C` 零漂对比 + `INA199B1`/`TPS60403`/ESD | [`outputs/precision_error_budget_report.json`](outputs/precision_error_budget_report.json) |
+| **双板打样 & 野生多页体检** | Board A/B 14 层 Gerber/BOM/CPL 5 重门禁全过 · 野生 `.eprj3` 压测 **3/3 命中 + 0 误报** | [`outputs/wild_eprj3_audit_summary.md`](outputs/wild_eprj3_audit_summary.md) · [`outputs/sim_to_real_bench_checklist.md`](outputs/sim_to_real_bench_checklist.md) |
 | **ADC 电荷反冲 RC 闭环** | 12-bit SAR `1.277 → 0.488 LSB` (`22Ω+3.3nF C0G`) · ADS1115 `0.745 → 0.337 LSB` | [`outputs/adc_kickback_report.json`](outputs/adc_kickback_report.json) |
 | **软硬联合误差清零** | ADS1115 (`0xC0E3`) 反向注入 SPICE 实测增益 · **误差 `1.131% → 0.01028%` (`110×`)** | [`outputs/calibration_report.json`](outputs/calibration_report.json) |
 | **红队 & 视觉双 100 分** | 拦截 X7R 滤波 / 欠压运放 / 非法 `U?` 测试点 · **PCB `DRC=0 / 飞线=0 / 视觉 100/100`** | [`outputs/red_team_report.json`](outputs/red_team_report.json) |
-| **离线看板 / MCP / 验收** | 7-Tab 零 CDN 看板 · **12 个纯标准库 MCP 工具** · 6 个复制即跑案例 · **73 项 `pytest` 全绿** | [`outputs/dashboard.html`](outputs/dashboard.html) · [`ACCEPTANCE.md`](ACCEPTANCE.md) |
+| **离线看板 / MCP / 验收** | 7-Tab 零 CDN 看板 · **14 个纯标准库 MCP 工具** · 9 个复制即跑案例 · **92 项 `pytest` 全绿** | [`outputs/dashboard.html`](outputs/dashboard.html) · [`ACCEPTANCE.md`](ACCEPTANCE.md) |
 
 ---
 
@@ -46,18 +48,19 @@ flowchart TD
     EDA --> PAR2["PCB 寄生反标 parasitic_backannotator.py & ADC 反冲 adc_driver_loop.py"]
     PAR2 --> VA["超越原生 DRC 多模态视觉审板 visual_auditor.py (几何 + Pad/Via 像素 ROI)"]
     VA -->|"丝印压盘 / 去耦过远"| EDA
-    VA -->|"Visual 100/100"| CAL["软硬联合校准 firmware_cal_gen.py & Bench-to-SPICE 故障反演 bench_debugger.py"]
+    VA -->|"Visual 100/100"| CAL["软硬校准 firmware_cal_gen.py & 示波器 CSV FFT 反演 oscilloscope_parser.py + bench_debugger.py"]
+    CAL --> ERR["精密噪声 & 全温区温漂误差预算 error_budget_analyzer.py & 双板制造包 sim_to_real_pack.py"]
 
-    OLD["存量 .eprj3 工程 (只读 SHA-256 隔离)"] --> AUD["反向解析与三重体检 project_auditor.py"]
+    OLD["存量/野生多页 .eprj3 工程 (只读 SHA-256 隔离)"] --> AUD["反向解析与三重体检 project_auditor.py & wild_eprj3_bench.py"]
     AUD --> REF["记忆驱动增量重构 audit_refactor.py (CLI / 离线 .esch2 + format validate)"]
     REF -->|"复检收敛 0 缺陷"| MEM
-    CAL --> DASH["7-Tab 离线看板 dashboard_gen.py + 24 变异体压测 mutation_benchmark.py"]
+    ERR --> DASH["7-Tab 离线看板 dashboard_gen.py + 24 变异体压测 mutation_benchmark.py (14 MCP 工具)"]
     REF --> DASH
 ```
 
 ---
 
-## v2.0 全阶段核心能力与实测数据（Phase 1 – Phase 8A）
+## v2.0 全阶段核心能力与实测数据（Phase 1 – Phase 9C）
 
 | 阶段 | 核心模块 | 关键工程突破与实测结果 |
 | :--- | :--- | :--- |
@@ -65,9 +68,11 @@ flowchart TD
 | **Phase 2 & 6B**<br>多拓扑 & SMT 帕累托寻优 | [`engine/spec_parser.py`](engine/spec_parser.py)<br>[`engine/topologies.py`](engine/topologies.py)<br>[`engine/pareto_explorer.py`](engine/pareto_explorer.py) | 支持 **仪放 (`ina_afe`)**、**光电跨阻 (`tia_afe`)**、**50Hz 双 T 陷波 (`notch_50hz` > 20 dB)**；5V 寻优自动剔除欠压 `NE5532`/`TL072`，引入嘉立创扩展库 ¥20 换料费摊销模型（5 片打样 vs 100 片量产），对比国产平替 `TP5552` 与 `MCP6002`/`OPA2376` 前沿。 |
 | **Phase 3**<br>软硬校准 / 红队 / 记忆库 | [`engine/firmware_cal_gen.py`](engine/firmware_cal_gen.py)<br>[`engine/debug_guide_gen.py`](engine/debug_guide_gen.py)<br>[`engine/red_team_critic.py`](engine/red_team_critic.py)<br>[`engine/memory_store.py`](engine/memory_store.py) | 自动生成 C99 (`afe_cal_driver.h/.c`) 与 Python 校准驱动（ADS1115 `0xC0E3`），误差 `1.131% → 0.01028%`；`TP_SMD_5015` 强制覆写 `U? → TP_*` 并输出 [`outputs/debug_manual.md`](outputs/debug_manual.md)；红队拦截隐蔽硬伤，长期记忆库 [`memory/lessons_learned.json`](memory/lessons_learned.json) 将二次同类任务从 2 轮试错缩为 1 轮直通。 |
 | **Phase 4**<br>存量 `.eprj3` 反向体检重构 | [`engine/project_auditor.py`](engine/project_auditor.py)<br>[`engine/audit_refactor.py`](engine/audit_refactor.py) | 全树 SHA-256 守卫零改动原工程；支持离线无损 `.esch2` + `lceda-pro format validate` 与实时 CLI 双模式增量修板；1 轮将多缺陷样本（`LM358` + `X7R` + 5% R + `U?` TP）清零至 `0 缺陷 / Red-Team 100 / Visual 100 / Yield 100%`。 |
-| **Phase 5A & 6A**<br>离线看板 / MCP / 多模型 | [`engine/dashboard_gen.py`](engine/dashboard_gen.py)<br>[`engine/mcp_server.py`](engine/mcp_server.py)<br>[`SKILL.md`](SKILL.md)<br>[`COMPATIBILITY.md`](COMPATIBILITY.md) | 零依赖单文件 7-Tab 交互看板 [`outputs/dashboard.html`](outputs/dashboard.html)；纯标准库 MCP JSON-RPC 2.0 Server 暴露 **12 个**真实硬件工程工具（配 Claude Code / Antigravity / Trae / Cline 接入模板）；防伪造多厂商兼容实测框架与 2.5 分钟录屏脚本。 |
+| **Phase 5A & 6A**<br>离线看板 / MCP / 多模型 | [`engine/dashboard_gen.py`](engine/dashboard_gen.py)<br>[`engine/mcp_server.py`](engine/mcp_server.py)<br>[`SKILL.md`](SKILL.md)<br>[`COMPATIBILITY.md`](COMPATIBILITY.md) | 零依赖单文件 7-Tab 交互看板 [`outputs/dashboard.html`](outputs/dashboard.html)；纯标准库 MCP JSON-RPC 2.0 Server 暴露 **14 个**真实硬件工程工具（配 Claude Code / Antigravity / Trae / Cline 接入模板）；防伪造多厂商兼容实测框架与 2.5 分钟录屏脚本。 |
 | **Phase 7A & 7B**<br>寄生反标 / 实板反演 / 多拓扑成板 / ADC 反冲 | [`engine/parasitic_backannotator.py`](engine/parasitic_backannotator.py)<br>[`engine/bench_debugger.py`](engine/bench_debugger.py)<br>[`engine/eda_bridge.py`](engine/eda_bridge.py)<br>[`engine/adc_driver_loop.py`](engine/adc_driver_loop.py) | PCB 真实高阻节点寄生提取回注 `ngspice-47`（TIA `+2.94 dB → 0.14 dB HEALED`）；Bench-to-SPICE 9 假设实板探针反演 **100% Top-1 命中**；扩展 `ina_afe`/`tia_afe`/`notch_50hz` 成板布局；ADC 开关电容 Kickback 瞬态闭环将 SAR/ADS1115 建立误差压降至 `< 0.5 LSB`。 |
-| **Phase 8A**<br>24 变异体召回压测 | [`engine/mutation_benchmark.py`](engine/mutation_benchmark.py)<br>[`ACCEPTANCE.md`](ACCEPTANCE.md) | 横跨 6 大维度共 24 个真实物理故障注入变异体：检出召回率 **`24/24 (100.0%)`**，自动自愈/门禁拦截率 **`24/24 (100.0%)`**（总耗时 `~11.2s`），全栈同步至 7-Tab 离线看板与官方 6 案例验收总表。 |
+| **Phase 8A & 8B**<br>24 变异体召回 & 双板制造包 | [`engine/mutation_benchmark.py`](engine/mutation_benchmark.py)<br>[`engine/sim_to_real_pack.py`](engine/sim_to_real_pack.py)<br>[`ACCEPTANCE.md`](ACCEPTANCE.md) | 6 大维度 24 个真实故障变异体检出与拦截双 **`100.0%`**（`~11.2s`）；实机导出 Board A（`LM358+X7R`）与 Board B（`MCP6002+C0G+4×TP_*` + 国产 `TP5552` BOM）14 层 Gerber/BOM/CPL 5 重门禁全过，新增 ZIP 归档只读与 Zip-Slip 防护。 |
+| **Phase 9A & 9B**<br>示波器 CSV 反演 & 精密误差预算 | [`engine/oscilloscope_parser.py`](engine/oscilloscope_parser.py)<br>[`engine/error_budget_analyzer.py`](engine/error_budget_analyzer.py)<br>[`engine/topologies.py`](engine/topologies.py) | 兼容 Rigol/Tektronix/Keysight `.csv` 波形 Hann-FFT 失真/削波解析直连 9 假设反演（**MCP #13**）；4 源噪声 RSS vs `ngspice` 仅差 **`0.02%`** + `-20°C~+85°C` 零漂温漂对比（**MCP #14**），扩展 `INA199B1` 电流检测、`TPS60403` 负压泵与 `USBLC6` ESD 规则。 |
+| **Phase 9C**<br>野生多页 `.eprj3` & 终局同步 | [`engine/project_auditor.py`](engine/project_auditor.py)<br>[`engine/wild_eprj3_bench.py`](engine/wild_eprj3_bench.py)<br>[`engine/dashboard_gen.py`](engine/dashboard_gen.py) | 跨页 `.esch2` 聚合、欧标 `4k7/4n7/0.1u`、野生电源别名（`+5V/5V0/AVCC/VEE/AGND`）与 MCU/USB/LDO 数字外围安全隔离；W1/W2/W3 压测 **`3/3` 精准判别 + 工业双电源健康板 0 误报**，全栈同步至 7-Tab 看板与 18 行 / 9 案例终局验收总表。 |
 
 ---
 
@@ -114,6 +119,20 @@ flowchart TD
 
 ![24 变异体故障注入召回汇总图](outputs/mutation_recall_chart.png)
 
+#### 8. 示波器 `.csv` 原始波形 Hann-FFT 频谱与 Bench-to-SPICE 自动反演（MCP #13）
+
+![示波器 CSV 时域削波与 FFT 反演图](outputs/bench_csv_diagnosis_plot.png)
+
+#### 9. 逐级精密噪声拆解（0.02% 误差）& `-20°C ~ +85°C` 全温区失调温漂对比（MCP #14）
+
+![逐级精密噪声与全温区温漂对比图](outputs/precision_error_budget_chart.png)
+
+#### 10. 双板 Sim-to-Real 投板对照（Board A `LM358+X7R` vs Board B `MCP6002+C0G+4×TP_*`）
+
+| Board A（缺陷对照组：LM358 + X7R） | Board B（自愈重构版：MCP6002 + C0G + 4×TP_*） |
+| :---: | :---: |
+| ![Board A 2D 渲染](outputs/sim_to_real/board_a_before_lm358_x7r/visual/pcb_top_2d.png) | ![Board B 2D 渲染](outputs/sim_to_real/board_b_after_mcp6002_c0g_tp/visual/pcb_top_2d.png) |
+
 </details>
 
 ---
@@ -129,7 +148,7 @@ flowchart TD
 ### 一键复现命令
 
 ```powershell
-# 1. 运行全量单元测试与 Phase 1-8A 回归门禁（全部 73 项离线确定性校验）
+# 1. 运行全量单元测试与 Phase 1-9C 回归门禁（全部 92 项离线确定性校验）
 .venv\Scripts\pytest.exe -v
 
 # 2. 运行 24 变异体全链路故障注入召回压测（24/24 = 100.0%）
@@ -142,19 +161,24 @@ Start-Process outputs\dashboard.html
 # 4. 运行 Phase 2/6B 帕累托成本-性能与国产平替 SMT 寻优
 .venv\Scripts\python.exe -m engine.pareto_explorer
 
-# 5. 运行 Phase 4 存量多缺陷 .eprj3 只读隔离体检与自动增量重构
+# 5. 运行 Phase 4/9C 存量重构与野生多页/混合信号 .eprj3 批量只读体检（W1/W2/W3）
 .venv\Scripts\python.exe -m engine.audit_refactor --mode offline --mc-trials 50
+.venv\Scripts\python.exe -m engine.wild_eprj3_bench
 
-# 6. 运行 Phase 7A/7B PCB 寄生反标、实板探针反演与 ADC 电荷反冲闭环
+# 6. 运行 Phase 7A/7B/9B PCB 寄生反标、实板排错、ADC 反冲与精密噪声/温漂误差预算
 .venv\Scripts\python.exe -m engine.parasitic_backannotator
 .venv\Scripts\python.exe -m engine.bench_debugger
 .venv\Scripts\python.exe -m engine.adc_driver_loop
+.venv\Scripts\python.exe -m engine.error_budget_analyzer
 
-# 7. 运行多厂商模型兼容性压测并同步 COMPATIBILITY.md（严禁虚构，仅从真实 JSON 回填）
+# 7. 校验 Phase 8B 双板 Sim-to-Real 投板制造包（Gerber / BOM / CPL 5 重门禁）
+.venv\Scripts\python.exe -m engine.sim_to_real_pack --mode verify
+
+# 8. 运行多厂商模型兼容性压测并同步 COMPATIBILITY.md（严禁虚构，仅从真实 JSON 回填）
 .venv\Scripts\python.exe tests\run_benchmark_case.py --vendor Google --model "Gemini-Pro-Antigravity" --suite v2_showcase
 .venv\Scripts\python.exe tests\run_benchmark_case.py --sync-compatibility-md
 
-# 8. 启动零依赖标准 MCP Server（或查看全部 12 个 MCP 工具 Schema）
+# 9. 启动零依赖标准 MCP Server（列出全部 14 个 MCP 工具 Schema）
 .venv\Scripts\python.exe -m engine.mcp_server --list-tools
 ```
 
@@ -162,9 +186,11 @@ Start-Process outputs\dashboard.html
 
 ## 核心文档与交付物导航
 
-- **目标验收总表 & 6 个可运行案例**：[`ACCEPTANCE.md`](ACCEPTANCE.md)
+- **目标验收总表 & 9 个可运行案例**：[`ACCEPTANCE.md`](ACCEPTANCE.md)
 - **标准 Agent 技能卡 & MCP 接入模板**：[`SKILL.md`](SKILL.md) · [`configs/mcp_client_examples.json`](configs/mcp_client_examples.json) · [`engine/mcp_server.py`](engine/mcp_server.py)
 - **交互式离线工程看板**：[`outputs/dashboard.html`](outputs/dashboard.html)（含 7 大视图、点击放大图表、零外部网络依赖）
+- **野生 `.eprj3` 实战体检报告**：[`outputs/wild_eprj3_audit_summary.md`](outputs/wild_eprj3_audit_summary.md)
+- **双板 Sim-to-Real 点测核对表**：[`outputs/sim_to_real_bench_checklist.md`](outputs/sim_to_real_bench_checklist.md)
 - **多厂商模型兼容性实测档案**：[`COMPATIBILITY.md`](COMPATIBILITY.md)（含统一标准 Prompt、双套件门禁与真实证据日志索引）
 - **2.5 分钟演示视频分镜脚本**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
 - **存量 `.eprj3` 重构前后对比报告**：[`outputs/audit_refactor_summary.md`](outputs/audit_refactor_summary.md)

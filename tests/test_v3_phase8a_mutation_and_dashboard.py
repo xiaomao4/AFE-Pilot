@@ -110,15 +110,18 @@ def test_dashboard_html_includes_phase6b_to_8a_assets_and_zero_leaks(tmp_path: P
         "mutation_recall_chart.png",
         "24 / 24",
         "40 料号",
-        "12 工具",
         "onboard_custom_part",
         "back_annotate_pcb_parasitics",
         "diagnose_bench_measurements",
         "design_adc_kickback_filter",
-        "73 / 73 PASS",
     ]
     for tok in required_tokens:
         assert tok in html_text, f"Missing Phase 6B-8A token in outputs/dashboard.html: {tok!r}"
+
+    m_tools = re.search(r"(\d+)\s*工具", html_text)
+    assert m_tools is not None and int(m_tools.group(1)) >= 12, "Expected >= 12 MCP tools in outputs/dashboard.html"
+    m_pass = re.search(r"(\d+)\s*/\s*(\d+)\s*PASS", html_text)
+    assert m_pass is not None and int(m_pass.group(1)) >= 73 and m_pass.group(1) == m_pass.group(2)
 
     # Verify every <img src="..."> in outputs/dashboard.html resolves to an existing file
     imgs = [s for s in IMG_SRC_RE.findall(html_text) if not s.startswith("data:")]
@@ -129,7 +132,7 @@ def test_dashboard_html_includes_phase6b_to_8a_assets_and_zero_leaks(tmp_path: P
 
 
 def test_acceptance_and_readme_phase8a_completeness_and_links() -> None:
-    """Verify ACCEPTANCE.md (14 targets + 6 cases) and README.md (hashtag + Phase 8A metrics) have valid links."""
+    """Verify ACCEPTANCE.md (14+ targets & 6+ cases) and README.md (hashtag + Phase 8A+ metrics) have valid links."""
     acc_path = PROJECT_ROOT / "ACCEPTANCE.md"
     readme_path = PROJECT_ROOT / "README.md"
 
@@ -143,23 +146,22 @@ def test_acceptance_and_readme_phase8a_completeness_and_links() -> None:
     for i in range(1, 7):
         assert f"案例 {i}：" in acc_text, f"ACCEPTANCE.md missing runnable 案例 {i}"
     for tok in [
-        "Phase 8A",
+        "test_v3_phase8a_mutation_and_dashboard.py",
         "24/24",
-        "12 个",
         "outputs/mutation_recall_chart.png",
         "outputs/post_layout_parasitic_bode.png",
         "outputs/adc_kickback_settling.png",
         "outputs/pareto_frontier_domestic_smt.png",
     ]:
         assert tok in acc_text, f"ACCEPTANCE.md missing token: {tok!r}"
+    m_acc_tools = re.search(r"(\d+)\s*个[^\n]*工具", acc_text)
+    assert m_acc_tools is not None and int(m_acc_tools.group(1)) >= 12
 
     # README.md checks
     first_line = readme_text.splitlines()[0].strip()
     assert first_line == "#嘉立创EDA AI生态热身赛", f"README.md line 1 altered: {first_line!r}"
     for tok in [
-        "73 项",
         "40 颗",
-        "12 个",
         "24/24",
         "outputs/mutation_recall_chart.png",
         "outputs/post_layout_parasitic_bode.png",
@@ -167,3 +169,7 @@ def test_acceptance_and_readme_phase8a_completeness_and_links() -> None:
         "outputs/pareto_frontier_domestic_smt.png",
     ]:
         assert tok in readme_text, f"README.md missing token: {tok!r}"
+    m_rd_tests = re.search(r"(\d+)\s*项", readme_text)
+    assert m_rd_tests is not None and int(m_rd_tests.group(1)) >= 73
+    m_rd_tools = re.search(r"(\d+)\s*个[^\n]*MCP", readme_text)
+    assert m_rd_tools is not None and int(m_rd_tools.group(1)) >= 12
