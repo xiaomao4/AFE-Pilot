@@ -289,9 +289,23 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
         res = design_and_sim_notch_50hz(n_spec, work_dir=out_dir)
         return {"topology": "notch_50hz", **res}
 
+    if topo == "current_sense_afe":
+        from engine.topologies import CurrentSenseSpec, design_and_sim_current_sense_afe
+
+        csa_spec = CurrentSenseSpec(
+            i_max_a=float(spec_in.get("i_max_a", 2.0)),
+            v_bus_v=float(spec_in.get("v_bus_v", 12.0)),
+            vcc_v=float(spec_in.get("vcc_v", 5.0)),
+            bidirectional=bool(spec_in.get("bidirectional", True)),
+            mode=str(spec_in.get("mode", "high_side")),
+            enable_esd=bool(spec_in.get("enable_esd", True)),
+        )
+        res = design_and_sim_current_sense_afe(csa_spec, work_dir=out_dir)
+        return {"topology": "current_sense_afe", **res}
+
     if topo != "standard_afe":
         raise InvalidParamsError(
-            f"Unsupported topology {topo!r}; expected one of: standard_afe, ina_afe, tia_afe, notch_50hz."
+            f"Unsupported topology {topo!r}; expected one of: standard_afe, ina_afe, tia_afe, notch_50hz, current_sense_afe."
         )
 
     vcc_v = float(spec_in.get("vcc_v", 5.0))
@@ -531,9 +545,11 @@ def _tool_build_afe_in_jlceda(args: dict[str, Any]) -> dict[str, Any]:
             params = json.loads(params_p.read_text(encoding="utf-8"))
         else:
             from engine.topologies import (
+                CurrentSenseSpec,
                 INASpec,
                 Notch50HzSpec,
                 TIASpec,
+                design_and_sim_current_sense_afe,
                 design_and_sim_ina_afe,
                 design_and_sim_notch_50hz,
                 design_and_sim_tia_afe,
@@ -543,6 +559,8 @@ def _tool_build_afe_in_jlceda(args: dict[str, Any]) -> dict[str, Any]:
                 params = design_and_sim_ina_afe(INASpec())
             elif topo_name == "tia_afe":
                 params = design_and_sim_tia_afe(TIASpec())
+            elif topo_name == "current_sense_afe":
+                params = design_and_sim_current_sense_afe(CurrentSenseSpec())
             else:
                 params = design_and_sim_notch_50hz(Notch50HzSpec())
 
@@ -810,8 +828,40 @@ def _tool_diagnose_oscilloscope_csv(args: dict[str, Any]) -> dict[str, Any]:
     return res
 
 
+def _tool_analyze_precision_error_budget(args: dict[str, Any]) -> dict[str, Any]:
+    from engine.error_budget_analyzer import DEFAULT_PARAMS_PATH, analyze_precision_error_budget
+
+    params_p = Path(str(args["params_path"])).expanduser().resolve() if args.get("params_path") else DEFAULT_PARAMS_PATH
+    if not params_p.exists():
+        raise InvalidParamsError(f"params_path not found: {params_p}")
+
+    cmp_ops = args.get("compare_opamps")
+    if cmp_ops is not None and not isinstance(cmp_ops, list):
+        raise InvalidParamsError("Parameter 'compare_opamps' must be an array of whitelisted op-amp names.")
+
+    out_dir = _resolve_work_dir(args.get("output_dir"), "precision_budget")
+    out_json = out_dir / "precision_error_budget_report.json"
+    out_png = out_dir / "precision_error_budget_chart.png"
+
+    rep = analyze_precision_error_budget(
+        params_path=params_p,
+        opamp_override=str(args["opamp"]).strip() if args.get("opamp") else None,
+        r_scale_factor=_opt_float(args, "r_scale_factor", 1.0),
+        temp_min_c=_opt_float(args, "temp_min_c", -20.0),
+        temp_max_c=_opt_float(args, "temp_max_c", 85.0),
+        compare_opamps=[str(x).strip() for x in cmp_ops] if cmp_ops else None,
+        out_json=out_json,
+        out_png=out_png,
+    )
+    rep["artifacts"] = {
+        "report_json": _rel_or_name(out_json),
+        "chart_png": _rel_or_name(out_png),
+    }
+    return rep
+
+
 # ============================================================================
-# Tool Registry (13 Cohesive MCP Tools)
+# Tool Registry (14 Cohesive MCP Tools)
 # ============================================================================
 
 TOOLS_REGISTRY: list[dict[str, Any]] = [
@@ -875,7 +925,7 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "properties": {
                 "topology": {
                     "type": "string",
-                    "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz"],
+                    "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz", "current_sense_afe"],
                     "description": "Target AFE topology (default 'standard_afe').",
                 },
                 "spec": {"type": "object", "description": "Topology-specific electrical spec parameters."},
@@ -958,7 +1008,7 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "properties": {
                 "params_path": {"type": "string", "description": "Path to verified circuit_params.json."},
                 "params": {"type": "object", "description": "Optional topology design dict override (used in dry_run)."},
-                "topology": {"type": "string", "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz"], "description": "Target AFE board topology (default 'standard_afe')."},
+                "topology": {"type": "string", "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz", "current_sense_afe"], "description": "Target AFE board topology (default 'standard_afe')."},
                 "enable_test_points": {"type": "boolean", "description": "Include TP_GND/TP_VBIAS/TP_S1/TP_VOUT (default true)."},
                 "with_pcb": {"type": "boolean", "description": "Include 50x40mm PCB layout & DRC/Gerber delivery (default true)."},
                 "dry_run": {"type": "boolean", "description": "If true (default), validate geometry/topology offline without launching JLCEDA desktop."},
@@ -1062,6 +1112,24 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
         "handler": _tool_diagnose_oscilloscope_csv,
+    },
+    {
+        "name": "analyze_precision_error_budget",
+        "description": "Compute stage-by-stage AFE noise budget (e_n, i_n, gain resistors, filter resistors) cross-checked against real ngspice-47 .noise simulation, plus full-temperature (-20C to +85C) DC offset & thermal drift comparison across general and zero-drift op-amps (MCP6002, OPA2333, GS8552, TP5552, OPA2376).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "params_path": {"type": "string", "description": "Optional path to circuit_params.json."},
+                "opamp": {"type": "string", "description": "Optional op-amp override for the noise budget (e.g. MCP6002, OPA2376, TP5552)."},
+                "r_scale_factor": {"type": "number", "description": "Optional impedance scaling multiplier on R/C networks (default 1.0)."},
+                "temp_min_c": {"type": "number", "description": "Minimum ambient temperature in C (default -20.0)."},
+                "temp_max_c": {"type": "number", "description": "Maximum ambient temperature in C (default 85.0)."},
+                "compare_opamps": {"type": "array", "items": {"type": "string"}, "description": "Optional list of op-amps to compare in the full-temperature drift budget."},
+                "output_dir": {"type": "string", "description": "Optional isolated output directory for report JSON and chart PNG."},
+            },
+            "additionalProperties": False,
+        },
+        "handler": _tool_analyze_precision_error_budget,
     },
 ]
 
