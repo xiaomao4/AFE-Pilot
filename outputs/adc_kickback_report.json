@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T07:53:58+00:00",
+  "primary_sar_case": {
+    "schema_version": "1.0.0",
+    "generated_at_utc": "2026-12-11T07:53:57+00:00",
+    "spec": {
+      "preset_name": "mcu_sar_12bit_1msps",
+      "adc_model_name": "Generic 12-bit 1MSPS MCU SAR ADC",
+      "adc_lcsc_part_id": "MCU_INTERNAL",
+      "adc_bits": 12,
+      "vref_v": 3.3,
+      "vcc_v": 5.0,
+      "v_target_v": 2.5,
+      "v_sh_init_v": 0.0,
+      "c_sh_pf": 30.0,
+      "r_sw_ohm": 120.0,
+      "t_acq_ns": 400.0,
+      "opamp": "MCP6002",
+      "target_error_lsb": 0.5
+    },
+    "lsb_uv": 805.664,
+    "direct_drive_baseline": {
+      "r_kick_ohm": null,
+      "c_kick_nf": 0.0,
+      "t_open_ns": 150.0,
+      "t_end_ns": 550.0,
+      "v_target_v": 2.5,
+      "v_settled_v": 2.501029,
+      "settling_error_mv": 1.0288,
+      "settling_error_lsb": 1.277,
+      "peak_kickback_droop_mv": 1136.336,
+      "settled_pass": false
+    },
+    "rc_buffered_solution": {
+      "r_kick_ohm": 22.0,
+      "r_kick_package": "0805 (1% Basic)",
+      "c_kick_f": 3.3e-09,
+      "c_kick_label": "3.3nF",
+      "c_kick_dielectric": "C0G",
+      "rc_cutoff_hz": 2192216.8,
+      "c_kick_nf": 3.3,
+      "t_open_ns": 150.0,
+      "t_end_ns": 550.0,
+      "v_target_v": 2.5,
+      "v_settled_v": 2.499607,
+      "settling_error_mv": 0.3933,
+      "settling_error_lsb": 0.488,
+      "peak_kickback_droop_mv": 21.6,
+      "settled_pass": true
+    },
+    "iterations": [
+      {
+        "iteration": 1,
+        "r_kick_ohm": 47.0,
+        "c_kick_label": "1.5nF",
+        "c_kick_dielectric": "C0G",
+        "settling_error_mv": 5.6143,
+        "settling_error_lsb": 6.968,
+        "peak_kickback_droop_mv": 45.887,
+        "settled_pass": false
+      },
+      {
+        "iteration": 2,
+        "r_kick_ohm": 33.0,
+        "c_kick_label": "2.2nF",
+        "c_kick_dielectric": "C0G",
+        "settling_error_mv": 2.4633,
+        "settling_error_lsb": 3.058,
+        "peak_kickback_droop_mv": 31.883,
+        "settled_pass": false
+      },
+      {
+        "iteration": 3,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "3.3nF",
+        "c_kick_dielectric": "C0G",
+        "settling_error_mv": 0.3933,
+        "settling_error_lsb": 0.488,
+        "peak_kickback_droop_mv": 21.6,
+        "settled_pass": true
+      }
+    ],
+    "improvement": {
+      "direct_failed_half_lsb": true,
+      "buffered_passed_half_lsb": true,
+      "error_reduction_factor": 2.6,
+      "droop_reduction_pct": 98.1
+    },
+    "status": "PASS"
+  },
+  "ads1115_case": {
+    "schema_version": "1.0.0",
+    "generated_at_utc": "2026-12-11T07:53:58+00:00",
+    "spec": {
+      "preset_name": "ads1115_16bit_860sps",
+      "adc_model_name": "TI ADS1115IDGSR (16-bit I2C Delta-Sigma)",
+      "adc_lcsc_part_id": "C37593",
+      "adc_bits": 16,
+      "vref_v": 4.096,
+      "vcc_v": 5.0,
+      "v_target_v": 2.5,
+      "v_sh_init_v": 0.0,
+      "c_sh_pf": 15.0,
+      "r_sw_ohm": 180.0,
+      "t_acq_ns": 600.0,
+      "opamp": "MCP6002",
+      "target_error_lsb": 0.5
+    },
+    "lsb_uv": 125.0,
+    "direct_drive_baseline": {
+      "r_kick_ohm": null,
+      "c_kick_nf": 0.0,
+      "t_open_ns": 150.0,
+      "t_end_ns": 750.0,
+      "v_target_v": 2.5,
+      "v_settled_v": 2.500093,
+      "settling_error_mv": 0.0931,
+      "settling_error_lsb": 0.745,
+      "peak_kickback_droop_mv": 892.795,
+      "settled_pass": false
+    },
+    "rc_buffered_solution": {
+      "r_kick_ohm": 22.0,
+      "r_kick_package": "0805 (1% Basic)",
+      "c_kick_f": 1e-06,
+      "c_kick_label": "1uF",
+      "c_kick_dielectric": "X7R",
+      "rc_cutoff_hz": 7234.3,
+      "c_kick_nf": 1000.0,
+      "t_open_ns": 150.0,
+      "t_end_ns": 750.0,
+      "v_target_v": 2.5,
+      "v_settled_v": 2.499958,
+      "settling_error_mv": 0.0422,
+      "settling_error_lsb": 0.337,
+      "peak_kickback_droop_mv": 0.038,
+      "settled_pass": true
+    },
+    "iterations": [
+      {
+        "iteration": 1,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "4.7nF",
+        "c_kick_dielectric": "C0G",
+        "settling_error_mv": 1.0808,
+        "settling_error_lsb": 8.646,
+        "peak_kickback_droop_mv": 7.76,
+        "settled_pass": false
+      },
+      {
+        "iteration": 2,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "6.8nF",
+        "c_kick_dielectric": "C0G",
+        "settling_error_mv": 0.2379,
+        "settling_error_lsb": 1.903,
+        "peak_kickback_droop_mv": 5.404,
+        "settled_pass": false
+      },
+      {
+        "iteration": 3,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "10nF",
+        "c_kick_dielectric": "C0G",
+        "settling_error_mv": 0.9236,
+        "settling_error_lsb": 7.389,
+        "peak_kickback_droop_mv": 3.696,
+        "settled_pass": false
+      },
+      {
+        "iteration": 4,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "15nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 1.104,
+        "settling_error_lsb": 8.832,
+        "peak_kickback_droop_mv": 2.475,
+        "settled_pass": false
+      },
+      {
+        "iteration": 5,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "22nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 1.0114,
+        "settling_error_lsb": 8.091,
+        "peak_kickback_droop_mv": 1.692,
+        "settled_pass": false
+      },
+      {
+        "iteration": 6,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "33nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 0.8152,
+        "settling_error_lsb": 6.521,
+        "peak_kickback_droop_mv": 1.131,
+        "settled_pass": false
+      },
+      {
+        "iteration": 7,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "47nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 0.6372,
+        "settling_error_lsb": 5.097,
+        "peak_kickback_droop_mv": 0.795,
+        "settled_pass": false
+      },
+      {
+        "iteration": 8,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "68nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 0.4756,
+        "settling_error_lsb": 3.805,
+        "peak_kickback_droop_mv": 0.55,
+        "settled_pass": false
+      },
+      {
+        "iteration": 9,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "100nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 0.342,
+        "settling_error_lsb": 2.736,
+        "peak_kickback_droop_mv": 0.375,
+        "settled_pass": false
+      },
+      {
+        "iteration": 10,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "220nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 0.1675,
+        "settling_error_lsb": 1.34,
+        "peak_kickback_droop_mv": 0.171,
+        "settled_pass": false
+      },
+      {
+        "iteration": 11,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "470nF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 0.0831,
+        "settling_error_lsb": 0.665,
+        "peak_kickback_droop_mv": 0.08,
+        "settled_pass": false
+      },
+      {
+        "iteration": 12,
+        "r_kick_ohm": 22.0,
+        "c_kick_label": "1uF",
+        "c_kick_dielectric": "X7R",
+        "settling_error_mv": 0.0422,
+        "settling_error_lsb": 0.337,
+        "peak_kickback_droop_mv": 0.038,
+        "settled_pass": true
+      }
+    ],
+    "improvement": {
+      "direct_failed_half_lsb": true,
+      "buffered_passed_half_lsb": true,
+      "error_reduction_factor": 2.2,
+      "droop_reduction_pct": 100.0
+    },
+    "status": "PASS"
+  },
+  "artifacts": {
+    "report_json": "adc_kickback_report.json",
+    "settling_png": "adc_kickback_settling.png"
+  }
+}

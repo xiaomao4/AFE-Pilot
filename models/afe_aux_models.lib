@@ -1,0 +1,48 @@
+* ============================================================================
+* Auxiliary Protection & Voltage Reference SPICE Models for AFE-Pilot v2.0
+* Simulator: ngspice-47
+*
+* Included devices:
+*   - D_BAT54S / BAT54S_AFE : Dual series Schottky input clamp diode (SOT-23)
+*   - REF3025_AFE           : 2.500V precision series voltage reference (C11334)
+*   - TL431_AFE             : 2.495V adjustable shunt regulator (C181103)
+* ============================================================================
+
+.model D_BAT54S D(Is=1e-7 N=1.05 Rs=1.2 Cjo=10p Vj=0.35 M=0.35 Bv=30 Ibv=10u)
+
+* BAT54S_AFE: Pin 1=Anode(V-), Pin 2=Cathode(V+), Pin 3=Common(Signal)
+.subckt BAT54S_AFE anode cathode common
+Dlo anode common D_BAT54S
+Dhi common cathode D_BAT54S
+.ends BAT54S_AFE
+
+* REF3025_AFE: Pin 1=IN, Pin 2=OUT, Pin 3=GND (2.500V fixed, dropout ~50mV, en ~ 120 nV/rtHz)
+.subckt REF3025_AFE vin vout gnd
+Rin vin gnd 50k noisy=0
+Ren n_en 0 870k
+Bref n_raw gnd V = 0.5 * (2.500 + (v(vin, gnd) - 0.05) - sqrt((2.500 - (v(vin, gnd) - 0.05))^2 + 1e-4))
+Bref_pos n_pos gnd V = 0.5 * (v(n_raw, gnd) + sqrt(v(n_raw, gnd)^2 + 1e-4)) + v(n_en)
+Rout n_pos vout 10 noisy=0
+.ends REF3025_AFE
+
+* TL431_AFE: Pin 1=REF, Pin 2=CATHODE, Pin 3=ANODE (Vref = 2.495V shunt clamp)
+.subckt TL431_AFE ref cathode anode
+Rref ref anode 10Meg noisy=0
+Bshunt cathode anode I = 0.05 * (1 + tanh((v(ref, anode) - 2.495) / 0.002)) + 1e-4 * v(cathode, anode)
+.ends TL431_AFE
+
+* TPS60403_AFE: TI 60mA Unregulated Inverting Charge Pump (C11338, SOT-23-5)
+*   Pin order: vin gnd out  (generates Vout = -Vin with Rout = 15 ohm, Vin <= 5.5V)
+.subckt TPS60403_AFE vin gnd out
+Rin vin gnd 100k noisy=0
+Binv n_inv gnd V = -min(max(v(vin, gnd), 0.0), 5.5)
+Rout n_inv out 15 noisy=0
+.ends TPS60403_AFE
+
+* ESD_CLAMP_5V: Low-capacitance 5V ESD/TVS Protection Cell (USBLC6-2SC6 C7519 / SRV05-4 C85364)
+*   Pin order: io vbus gnd
+.model D_ESD_5V D(Is=1e-11 N=1.05 Rs=0.8 Cjo=3p Vj=0.7 M=0.33 Bv=6.2 Ibv=1m)
+.subckt ESD_CLAMP_5V io vbus gnd
+Dlo gnd io D_ESD_5V
+Dhi io vbus D_ESD_5V
+.ends ESD_CLAMP_5V

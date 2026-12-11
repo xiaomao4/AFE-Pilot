@@ -1,0 +1,1121 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T04:44:13+00:00",
+  "case_count": 3,
+  "cases": [
+    {
+      "case_id": "case_1_wrong_opamp_lm358_clipping",
+      "description": "5V 单电源误贴 LM358：TP_VBIAS=2.50V 正常，但 TP_S1 与 TP_VOUT 顶部被削平在 ~3.48V",
+      "diagnosis": {
+        "schema_version": "1.0.0",
+        "generated_at_utc": "2026-12-11T04:44:12+00:00",
+        "stimulus": {
+          "vcc_v": 5.0,
+          "vin_pp_v": 0.084,
+          "freq_hz": 100.0
+        },
+        "observed_probes": {
+          "TP_VBIAS": {
+            "dc_v": 2.5
+          },
+          "TP_S1": {
+            "dc_v": 2.5,
+            "vpp_v": 3.05,
+            "vmax_v": 3.49,
+            "vmin_v": 0.44,
+            "clipping_top": true,
+            "clipping_bottom": false
+          },
+          "TP_VOUT": {
+            "dc_v": 2.5,
+            "vpp_v": 3.04,
+            "vmax_v": 3.49,
+            "vmin_v": 0.45,
+            "clipping_top": true,
+            "clipping_bottom": false
+          }
+        },
+        "observed_symptoms": [
+          "flat_top_clipping"
+        ],
+        "hypotheses_evaluated": 9,
+        "simulator": "ngspice-47",
+        "top_diagnosis": {
+          "hypothesis_id": "WRONG_OPAMP_NON_R2R_CLIPPING",
+          "title_cn": "运放错贴非轨到轨型号（如 LM358）导致正半周顶轨削波",
+          "confidence_pct": 69.23,
+          "residual_score": 0.01164,
+          "is_healthy": false,
+          "next_probe_verification": "放大检查 U1 丝印型号并降低输入幅值至一半：若削波消失且峰值上限卡死在 Vcc-1.5V，即可 100% 实锤。",
+          "rework_action": "热风枪拆除 U1，更换白名单轨到轨双运放 MCP6002（C116706）或国产平替 TP5552（C139523）。"
+        },
+        "ranked_candidates": [
+          {
+            "hypothesis_id": "WRONG_OPAMP_NON_R2R_CLIPPING",
+            "title_cn": "运放错贴非轨到轨型号（如 LM358）导致正半周顶轨削波",
+            "residual_score": 0.01164,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 2.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 2.5,
+                "avg_v": 2.394,
+                "vpp_v": 2.9917,
+                "vmax_v": 3.4998,
+                "vmin_v": 0.508,
+                "clipping_top": true,
+                "clipping_bottom": false
+              },
+              "TP_VOUT": {
+                "dc_v": 2.5,
+                "avg_v": 2.3932,
+                "vpp_v": 2.9908,
+                "vmax_v": 3.4981,
+                "vmin_v": 0.5073,
+                "clipping_top": true,
+                "clipping_bottom": false
+              },
+              "vcc_effective_v": 5.0,
+              "opamp_used": "LM358"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 3.05,
+                  "simulated": 2.9917,
+                  "abs_err_v": 0.0583
+                },
+                "vmax_v": {
+                  "observed": 3.49,
+                  "simulated": 3.4998,
+                  "abs_err_v": 0.0098
+                },
+                "vmin_v": {
+                  "observed": 0.44,
+                  "simulated": 0.508,
+                  "abs_err_v": 0.068
+                },
+                "clipping_top": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 3.04,
+                  "simulated": 2.9908,
+                  "abs_err_v": 0.0492
+                },
+                "vmax_v": {
+                  "observed": 3.49,
+                  "simulated": 3.4981,
+                  "abs_err_v": 0.0081
+                },
+                "vmin_v": {
+                  "observed": 0.45,
+                  "simulated": 0.5073,
+                  "abs_err_v": 0.0573
+                },
+                "clipping_top": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              }
+            },
+            "next_probe_verification": "放大检查 U1 丝印型号并降低输入幅值至一半：若削波消失且峰值上限卡死在 Vcc-1.5V，即可 100% 实锤。",
+            "rework_action": "热风枪拆除 U1，更换白名单轨到轨双运放 MCP6002（C116706）或国产平替 TP5552（C139523）。",
+            "confidence_pct": 69.23
+          },
+          {
+            "hypothesis_id": "NOMINAL_HEALTHY",
+            "title_cn": "电路工作正常（无明显硬件故障）",
+            "residual_score": 0.17668,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 2.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 2.5,
+                "avg_v": 2.4612,
+                "vpp_v": 4.1811,
+                "vmax_v": 4.5516,
+                "vmin_v": 0.3705,
+                "clipping_top": false,
+                "clipping_bottom": false
+              },
+              "TP_VOUT": {
+                "dc_v": 2.5,
+                "avg_v": 2.4595,
+                "vpp_v": 4.1806,
+                "vmax_v": 4.5514,
+                "vmin_v": 0.3709,
+                "clipping_top": false,
+                "clipping_bottom": false
+              },
+              "vcc_effective_v": 5.0,
+              "opamp_used": "MCP6002"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 3.05,
+                  "simulated": 4.1811,
+                  "abs_err_v": 1.1311
+                },
+                "vmax_v": {
+                  "observed": 3.49,
+                  "simulated": 4.5516,
+                  "abs_err_v": 1.0616
+                },
+                "vmin_v": {
+                  "observed": 0.44,
+                  "simulated": 0.3705,
+                  "abs_err_v": 0.0695
+                },
+                "clipping_top": {
+                  "observed": true,
+                  "simulated": false,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 3.04,
+                  "simulated": 4.1806,
+                  "abs_err_v": 1.1406
+                },
+                "vmax_v": {
+                  "observed": 3.49,
+                  "simulated": 4.5514,
+                  "abs_err_v": 1.0614
+                },
+                "vmin_v": {
+                  "observed": 0.45,
+                  "simulated": 0.3709,
+                  "abs_err_v": 0.0791
+                },
+                "clipping_top": {
+                  "observed": true,
+                  "simulated": false,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              }
+            },
+            "next_probe_verification": "在 0.1*fc 与 1.0*fc 两个频点核对 TP_VOUT 衰减是否恰好为 -3 dB，确认通过验收。",
+            "rework_action": "无需返修；可直接写入校准系数进入 ADS1115 联调。",
+            "confidence_pct": 8.8
+          },
+          {
+            "hypothesis_id": "POWER_RAIL_SAG",
+            "title_cn": "供电轨跌压或限流触发（VCC 远低于额定电压导致偏置与动态范围同步塌缩）",
+            "residual_score": 0.20135,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 1.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 1.5,
+                "avg_v": 1.4506,
+                "vpp_v": 2.9492,
+                "vmax_v": 2.9746,
+                "vmin_v": 0.0254,
+                "clipping_top": true,
+                "clipping_bottom": true
+              },
+              "TP_VOUT": {
+                "dc_v": 1.5,
+                "avg_v": 1.4491,
+                "vpp_v": 2.947,
+                "vmax_v": 2.972,
+                "vmin_v": 0.025,
+                "clipping_top": true,
+                "clipping_bottom": true
+              },
+              "vcc_effective_v": 3.0,
+              "opamp_used": "MCP6002"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 1.5,
+                  "abs_err_v": 1.0
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 1.5,
+                  "abs_err_v": 1.0
+                },
+                "vpp_v": {
+                  "observed": 3.05,
+                  "simulated": 2.9492,
+                  "abs_err_v": 0.1008
+                },
+                "vmax_v": {
+                  "observed": 3.49,
+                  "simulated": 2.9746,
+                  "abs_err_v": 0.5154
+                },
+                "vmin_v": {
+                  "observed": 0.44,
+                  "simulated": 0.0254,
+                  "abs_err_v": 0.4146
+                },
+                "clipping_top": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 1.5,
+                  "abs_err_v": 1.0
+                },
+                "vpp_v": {
+                  "observed": 3.04,
+                  "simulated": 2.947,
+                  "abs_err_v": 0.093
+                },
+                "vmax_v": {
+                  "observed": 3.49,
+                  "simulated": 2.972,
+                  "abs_err_v": 0.518
+                },
+                "vmin_v": {
+                  "observed": 0.45,
+                  "simulated": 0.025,
+                  "abs_err_v": 0.425
+                },
+                "clipping_top": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                }
+              }
+            },
+            "next_probe_verification": "直接用万用表测量 U1 Pin8（VCC）对 TP_GND 真实电压，并检查稳压源电流表是否进入限流状态。",
+            "rework_action": "排查供电通路短路/LDO 压差不足问题，将板载 VCC 恢复至额定供电电压后复测。",
+            "confidence_pct": 6.46
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "case_2_vbias_divider_low",
+      "description": "R_BIAS1 虚焊/错贴大阻值：TP_VBIAS 跌落至 0.46V，TP_S1 与 TP_VOUT 严重削底",
+      "diagnosis": {
+        "schema_version": "1.0.0",
+        "generated_at_utc": "2026-12-11T04:44:13+00:00",
+        "stimulus": {
+          "vcc_v": 5.0,
+          "vin_pp_v": 0.084,
+          "freq_hz": 100.0
+        },
+        "observed_probes": {
+          "TP_VBIAS": {
+            "dc_v": 0.46
+          },
+          "TP_S1": {
+            "dc_v": 0.46,
+            "vpp_v": 2.45,
+            "vmax_v": 2.48,
+            "vmin_v": 0.03,
+            "clipping_top": false,
+            "clipping_bottom": true
+          },
+          "TP_VOUT": {
+            "dc_v": 0.46,
+            "vpp_v": 2.42,
+            "vmax_v": 2.45,
+            "vmin_v": 0.03,
+            "clipping_top": false,
+            "clipping_bottom": true
+          }
+        },
+        "observed_symptoms": [
+          "bottom_clipping",
+          "vbias_low"
+        ],
+        "hypotheses_evaluated": 9,
+        "simulator": "ngspice-47",
+        "top_diagnosis": {
+          "hypothesis_id": "VBIAS_DIVIDER_FAULT_LOW",
+          "title_cn": "虚地偏置分压网络异常偏低（R_BIAS1 阻值偏大/虚焊 或 R_BIAS2 偏小）",
+          "confidence_pct": 80.89,
+          "residual_score": 0.03431,
+          "is_healthy": false,
+          "next_probe_verification": "断电用万用表在板核查 R_BIAS1（VCC-VBIAS）与 R_BIAS2（VBIAS-GND）阻值，检查 C_BIAS 是否漏电。",
+          "rework_action": "补焊或更换 R_BIAS1 / R_BIAS2 为匹配标称值（1% 0805 电阻），确保 TP_VBIAS 恢复至 Vcc/2 ± 50mV。"
+        },
+        "ranked_candidates": [
+          {
+            "hypothesis_id": "VBIAS_DIVIDER_FAULT_LOW",
+            "title_cn": "虚地偏置分压网络异常偏低（R_BIAS1 阻值偏大/虚焊 或 R_BIAS2 偏小）",
+            "residual_score": 0.03431,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 0.4545,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 0.4546,
+                "avg_v": 0.6537,
+                "vpp_v": 2.1772,
+                "vmax_v": 2.2022,
+                "vmin_v": 0.0251,
+                "clipping_top": false,
+                "clipping_bottom": true
+              },
+              "TP_VOUT": {
+                "dc_v": 0.4546,
+                "avg_v": 0.6521,
+                "vpp_v": 2.1769,
+                "vmax_v": 2.2019,
+                "vmin_v": 0.025,
+                "clipping_top": false,
+                "clipping_bottom": true
+              },
+              "vcc_effective_v": 5.0,
+              "opamp_used": "MCP6002"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 0.4545,
+                  "abs_err_v": 0.0055
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 0.4546,
+                  "abs_err_v": 0.0054
+                },
+                "vpp_v": {
+                  "observed": 2.45,
+                  "simulated": 2.1772,
+                  "abs_err_v": 0.2728
+                },
+                "vmax_v": {
+                  "observed": 2.48,
+                  "simulated": 2.2022,
+                  "abs_err_v": 0.2778
+                },
+                "vmin_v": {
+                  "observed": 0.03,
+                  "simulated": 0.0251,
+                  "abs_err_v": 0.0049
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 0.4546,
+                  "abs_err_v": 0.0054
+                },
+                "vpp_v": {
+                  "observed": 2.42,
+                  "simulated": 2.1769,
+                  "abs_err_v": 0.2431
+                },
+                "vmax_v": {
+                  "observed": 2.45,
+                  "simulated": 2.2019,
+                  "abs_err_v": 0.2481
+                },
+                "vmin_v": {
+                  "observed": 0.03,
+                  "simulated": 0.025,
+                  "abs_err_v": 0.005
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                }
+              }
+            },
+            "next_probe_verification": "断电用万用表在板核查 R_BIAS1（VCC-VBIAS）与 R_BIAS2（VBIAS-GND）阻值，检查 C_BIAS 是否漏电。",
+            "rework_action": "补焊或更换 R_BIAS1 / R_BIAS2 为匹配标称值（1% 0805 电阻），确保 TP_VBIAS 恢复至 Vcc/2 ± 50mV。",
+            "confidence_pct": 80.89
+          },
+          {
+            "hypothesis_id": "POWER_RAIL_SAG",
+            "title_cn": "供电轨跌压或限流触发（VCC 远低于额定电压导致偏置与动态范围同步塌缩）",
+            "residual_score": 0.20276,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 1.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 1.5,
+                "avg_v": 1.4506,
+                "vpp_v": 2.9492,
+                "vmax_v": 2.9746,
+                "vmin_v": 0.0254,
+                "clipping_top": true,
+                "clipping_bottom": true
+              },
+              "TP_VOUT": {
+                "dc_v": 1.5,
+                "avg_v": 1.4491,
+                "vpp_v": 2.947,
+                "vmax_v": 2.972,
+                "vmin_v": 0.025,
+                "clipping_top": true,
+                "clipping_bottom": true
+              },
+              "vcc_effective_v": 3.0,
+              "opamp_used": "MCP6002"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 1.5,
+                  "abs_err_v": 1.04
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 1.5,
+                  "abs_err_v": 0.9906
+                },
+                "vpp_v": {
+                  "observed": 2.45,
+                  "simulated": 2.9492,
+                  "abs_err_v": 0.4992
+                },
+                "vmax_v": {
+                  "observed": 2.48,
+                  "simulated": 2.9746,
+                  "abs_err_v": 0.4946
+                },
+                "vmin_v": {
+                  "observed": 0.03,
+                  "simulated": 0.0254,
+                  "abs_err_v": 0.0046
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 1.5,
+                  "abs_err_v": 0.9891
+                },
+                "vpp_v": {
+                  "observed": 2.42,
+                  "simulated": 2.947,
+                  "abs_err_v": 0.527
+                },
+                "vmax_v": {
+                  "observed": 2.45,
+                  "simulated": 2.972,
+                  "abs_err_v": 0.522
+                },
+                "vmin_v": {
+                  "observed": 0.03,
+                  "simulated": 0.025,
+                  "abs_err_v": 0.005
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": true,
+                  "simulated": true,
+                  "match": true
+                }
+              }
+            },
+            "next_probe_verification": "直接用万用表测量 U1 Pin8（VCC）对 TP_GND 真实电压，并检查稳压源电流表是否进入限流状态。",
+            "rework_action": "排查供电通路短路/LDO 压差不足问题，将板载 VCC 恢复至额定供电电压后复测。",
+            "confidence_pct": 9.85
+          },
+          {
+            "hypothesis_id": "WRONG_OPAMP_NON_R2R_CLIPPING",
+            "title_cn": "运放错贴非轨到轨型号（如 LM358）导致正半周顶轨削波",
+            "residual_score": 0.31773,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 2.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 2.5,
+                "avg_v": 2.394,
+                "vpp_v": 2.9917,
+                "vmax_v": 3.4998,
+                "vmin_v": 0.508,
+                "clipping_top": true,
+                "clipping_bottom": false
+              },
+              "TP_VOUT": {
+                "dc_v": 2.5,
+                "avg_v": 2.3932,
+                "vpp_v": 2.9908,
+                "vmax_v": 3.4981,
+                "vmin_v": 0.5073,
+                "clipping_top": true,
+                "clipping_bottom": false
+              },
+              "vcc_effective_v": 5.0,
+              "opamp_used": "LM358"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 2.5,
+                  "abs_err_v": 2.04
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 2.5,
+                  "abs_err_v": 1.934
+                },
+                "vpp_v": {
+                  "observed": 2.45,
+                  "simulated": 2.9917,
+                  "abs_err_v": 0.5417
+                },
+                "vmax_v": {
+                  "observed": 2.48,
+                  "simulated": 3.4998,
+                  "abs_err_v": 1.0198
+                },
+                "vmin_v": {
+                  "observed": 0.03,
+                  "simulated": 0.508,
+                  "abs_err_v": 0.478
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": true,
+                  "simulated": false,
+                  "match": false
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 0.46,
+                  "simulated": 2.5,
+                  "abs_err_v": 1.9332
+                },
+                "vpp_v": {
+                  "observed": 2.42,
+                  "simulated": 2.9908,
+                  "abs_err_v": 0.5708
+                },
+                "vmax_v": {
+                  "observed": 2.45,
+                  "simulated": 3.4981,
+                  "abs_err_v": 1.0481
+                },
+                "vmin_v": {
+                  "observed": 0.03,
+                  "simulated": 0.5073,
+                  "abs_err_v": 0.4773
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": true,
+                  "simulated": false,
+                  "match": false
+                }
+              }
+            },
+            "next_probe_verification": "放大检查 U1 丝印型号并降低输入幅值至一半：若削波消失且峰值上限卡死在 Vcc-1.5V，即可 100% 实锤。",
+            "rework_action": "热风枪拆除 U1，更换白名单轨到轨双运放 MCP6002（C116706）或国产平替 TP5552（C139523）。",
+            "confidence_pct": 2.34
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "case_3_gain_resistor_wrong_decade_low",
+      "description": "R_F 贴错小了一个数量级：TP_VBIAS=2.50V 正常，但 TP_S1 与 TP_VOUT 输出仅 ~0.48 Vpp（正常应 ~4.15 Vpp）",
+      "diagnosis": {
+        "schema_version": "1.0.0",
+        "generated_at_utc": "2026-12-11T04:44:13+00:00",
+        "stimulus": {
+          "vcc_v": 5.0,
+          "vin_pp_v": 0.084,
+          "freq_hz": 100.0
+        },
+        "observed_probes": {
+          "TP_VBIAS": {
+            "dc_v": 2.5
+          },
+          "TP_S1": {
+            "dc_v": 2.5,
+            "vpp_v": 0.49,
+            "vmax_v": 2.75,
+            "vmin_v": 2.25,
+            "clipping_top": false,
+            "clipping_bottom": false
+          },
+          "TP_VOUT": {
+            "dc_v": 2.5,
+            "vpp_v": 0.49,
+            "vmax_v": 2.75,
+            "vmin_v": 2.25,
+            "clipping_top": false,
+            "clipping_bottom": false
+          }
+        },
+        "observed_symptoms": [
+          "gain_too_low"
+        ],
+        "hypotheses_evaluated": 9,
+        "simulator": "ngspice-47",
+        "top_diagnosis": {
+          "hypothesis_id": "GAIN_RESISTOR_WRONG_DECADE_LOW",
+          "title_cn": "第一级增益电阻错贴数量级（R_F 偏小 10× 或 R_G 偏大 10× 导致增益暴跌）",
+          "confidence_pct": 89.82,
+          "residual_score": 0.00569,
+          "is_healthy": false,
+          "next_probe_verification": "测量 TP_S1 交流峰峰值与输入比值，并断电核查 R_F 与 R_G 丝印/实测阻值及 C_G 焊接。",
+          "rework_action": "更换错贴的 R_F 或 R_G（或补焊虚焊的 C_G），恢复第一级预期增益。"
+        },
+        "ranked_candidates": [
+          {
+            "hypothesis_id": "GAIN_RESISTOR_WRONG_DECADE_LOW",
+            "title_cn": "第一级增益电阻错贴数量级（R_F 偏小 10× 或 R_G 偏大 10× 导致增益暴跌）",
+            "residual_score": 0.00569,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 2.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 2.5,
+                "avg_v": 2.4955,
+                "vpp_v": 0.4937,
+                "vmax_v": 2.7423,
+                "vmin_v": 2.2487,
+                "clipping_top": false,
+                "clipping_bottom": false
+              },
+              "TP_VOUT": {
+                "dc_v": 2.5,
+                "avg_v": 2.4953,
+                "vpp_v": 0.4937,
+                "vmax_v": 2.7424,
+                "vmin_v": 2.2487,
+                "clipping_top": false,
+                "clipping_bottom": false
+              },
+              "vcc_effective_v": 5.0,
+              "opamp_used": "MCP6002"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 0.49,
+                  "simulated": 0.4937,
+                  "abs_err_v": 0.0037
+                },
+                "vmax_v": {
+                  "observed": 2.75,
+                  "simulated": 2.7423,
+                  "abs_err_v": 0.0077
+                },
+                "vmin_v": {
+                  "observed": 2.25,
+                  "simulated": 2.2487,
+                  "abs_err_v": 0.0013
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 0.49,
+                  "simulated": 0.4937,
+                  "abs_err_v": 0.0037
+                },
+                "vmax_v": {
+                  "observed": 2.75,
+                  "simulated": 2.7424,
+                  "abs_err_v": 0.0076
+                },
+                "vmin_v": {
+                  "observed": 2.25,
+                  "simulated": 2.2487,
+                  "abs_err_v": 0.0013
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              }
+            },
+            "next_probe_verification": "测量 TP_S1 交流峰峰值与输入比值，并断电核查 R_F 与 R_G 丝印/实测阻值及 C_G 焊接。",
+            "rework_action": "更换错贴的 R_F 或 R_G（或补焊虚焊的 C_G），恢复第一级预期增益。",
+            "confidence_pct": 89.82
+          },
+          {
+            "hypothesis_id": "STAGE2_FEEDBACK_OPEN_OR_SHORT",
+            "title_cn": "二级 Sallen-Key 滤波通道开路或短路（R_SK1/R_SK2 虚焊或 C_SK2 对地短路）",
+            "residual_score": 0.2842,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 2.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 2.5,
+                "avg_v": 2.4612,
+                "vpp_v": 4.1806,
+                "vmax_v": 4.5514,
+                "vmin_v": 0.3708,
+                "clipping_top": false,
+                "clipping_bottom": false
+              },
+              "TP_VOUT": {
+                "dc_v": 2.5,
+                "avg_v": 2.5003,
+                "vpp_v": 0.0158,
+                "vmax_v": 2.5082,
+                "vmin_v": 2.4924,
+                "clipping_top": false,
+                "clipping_bottom": false
+              },
+              "vcc_effective_v": 5.0,
+              "opamp_used": "MCP6002"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 0.49,
+                  "simulated": 4.1806,
+                  "abs_err_v": 3.6906
+                },
+                "vmax_v": {
+                  "observed": 2.75,
+                  "simulated": 4.5514,
+                  "abs_err_v": 1.8014
+                },
+                "vmin_v": {
+                  "observed": 2.25,
+                  "simulated": 0.3708,
+                  "abs_err_v": 1.8792
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 0.49,
+                  "simulated": 0.0158,
+                  "abs_err_v": 0.4742
+                },
+                "vmax_v": {
+                  "observed": 2.75,
+                  "simulated": 2.5082,
+                  "abs_err_v": 0.2418
+                },
+                "vmin_v": {
+                  "observed": 2.25,
+                  "simulated": 2.4924,
+                  "abs_err_v": 0.2424
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              }
+            },
+            "next_probe_verification": "用示波器沿信号链依次探测 TP_S1 -> R_SK1/R_SK2 中点 -> U1 Pin5 -> TP_VOUT，定位断点或短路点。",
+            "rework_action": "补焊虚焊的 R_SK1/R_SK2 或清除 C_SK2 焊盘锡珠短路，复测 TP_VOUT 恢复与 TP_S1 同幅通带输出。",
+            "confidence_pct": 2.76
+          },
+          {
+            "hypothesis_id": "WRONG_OPAMP_NON_R2R_CLIPPING",
+            "title_cn": "运放错贴非轨到轨型号（如 LM358）导致正半周顶轨削波",
+            "residual_score": 0.30842,
+            "simulated_fingerprint": {
+              "TP_VBIAS": {
+                "dc_v": 2.5,
+                "vpp_v": 0.0002
+              },
+              "TP_S1": {
+                "dc_v": 2.5,
+                "avg_v": 2.394,
+                "vpp_v": 2.9917,
+                "vmax_v": 3.4998,
+                "vmin_v": 0.508,
+                "clipping_top": true,
+                "clipping_bottom": false
+              },
+              "TP_VOUT": {
+                "dc_v": 2.5,
+                "avg_v": 2.3932,
+                "vpp_v": 2.9908,
+                "vmax_v": 3.4981,
+                "vmin_v": 0.5073,
+                "clipping_top": true,
+                "clipping_bottom": false
+              },
+              "vcc_effective_v": 5.0,
+              "opamp_used": "LM358"
+            },
+            "probe_comparison": {
+              "TP_VBIAS": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                }
+              },
+              "TP_S1": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 0.49,
+                  "simulated": 2.9917,
+                  "abs_err_v": 2.5017
+                },
+                "vmax_v": {
+                  "observed": 2.75,
+                  "simulated": 3.4998,
+                  "abs_err_v": 0.7498
+                },
+                "vmin_v": {
+                  "observed": 2.25,
+                  "simulated": 0.508,
+                  "abs_err_v": 1.742
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              },
+              "TP_VOUT": {
+                "dc_v": {
+                  "observed": 2.5,
+                  "simulated": 2.5,
+                  "abs_err_v": 0.0
+                },
+                "vpp_v": {
+                  "observed": 0.49,
+                  "simulated": 2.9908,
+                  "abs_err_v": 2.5008
+                },
+                "vmax_v": {
+                  "observed": 2.75,
+                  "simulated": 3.4981,
+                  "abs_err_v": 0.7481
+                },
+                "vmin_v": {
+                  "observed": 2.25,
+                  "simulated": 0.5073,
+                  "abs_err_v": 1.7427
+                },
+                "clipping_top": {
+                  "observed": false,
+                  "simulated": true,
+                  "match": false
+                },
+                "clipping_bottom": {
+                  "observed": false,
+                  "simulated": false,
+                  "match": true
+                }
+              }
+            },
+            "next_probe_verification": "放大检查 U1 丝印型号并降低输入幅值至一半：若削波消失且峰值上限卡死在 Vcc-1.5V，即可 100% 实锤。",
+            "rework_action": "热风枪拆除 U1，更换白名单轨到轨双运放 MCP6002（C116706）或国产平替 TP5552（C139523）。",
+            "confidence_pct": 2.04
+          }
+        ]
+      }
+    }
+  ]
+}
