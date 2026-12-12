@@ -1,0 +1,322 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "10A",
+  "audited_at_utc": "2026-12-11T14:55:27.969060+00:00",
+  "status": "PASS",
+  "frozen_tool_count_expected": 14,
+  "tool_count": 14,
+  "frozen_tool_count_ok": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "advisory_count": 14,
+  "token_budget": {
+    "total_description_chars": 3514,
+    "total_schema_chars": 17400,
+    "mcp_tools_list_chars": 21860,
+    "mcp_tools_list_bytes": 21860,
+    "est_tokens_balanced": 5465,
+    "est_tokens_conservative": 6246,
+    "context_32k_usage_pct": 19.06,
+    "context_128k_usage_pct": 4.77
+  },
+  "vendor_compatibility_matrix": {
+    "google_gemini": {
+      "display_name": "Google Gemini",
+      "wire_format": "gemini_function_declarations",
+      "tool_count": 14,
+      "compatible": true,
+      "error_count": 0,
+      "payload_chars": 20768,
+      "est_tokens_balanced": 5192,
+      "est_tokens_conservative": 5934
+    },
+    "anthropic_claude": {
+      "display_name": "Anthropic Claude",
+      "wire_format": "anthropic_tools",
+      "tool_count": 14,
+      "compatible": true,
+      "error_count": 0,
+      "payload_chars": 21874,
+      "est_tokens_balanced": 5469,
+      "est_tokens_conservative": 6250
+    },
+    "openai": {
+      "display_name": "OpenAI (GPT / o3)",
+      "wire_format": "openai_function_tools",
+      "tool_count": 14,
+      "compatible": true,
+      "error_count": 0,
+      "payload_chars": 22280,
+      "est_tokens_balanced": 5570,
+      "est_tokens_conservative": 6366
+    },
+    "deepseek": {
+      "display_name": "DeepSeek (V3 / R1)",
+      "wire_format": "openai_function_tools",
+      "tool_count": 14,
+      "compatible": true,
+      "error_count": 0,
+      "payload_chars": 22280,
+      "est_tokens_balanced": 5570,
+      "est_tokens_conservative": 6366
+    },
+    "qwen": {
+      "display_name": "Alibaba Qwen (Qwen3-Coder / Max)",
+      "wire_format": "openai_function_tools",
+      "tool_count": 14,
+      "compatible": true,
+      "error_count": 0,
+      "payload_chars": 22280,
+      "est_tokens_balanced": 5570,
+      "est_tokens_conservative": 6366
+    },
+    "kimi": {
+      "display_name": "Moonshot Kimi",
+      "wire_format": "openai_function_tools",
+      "tool_count": 14,
+      "compatible": true,
+      "error_count": 0,
+      "payload_chars": 22280,
+      "est_tokens_balanced": 5570,
+      "est_tokens_conservative": 6366
+    },
+    "glm_doubao": {
+      "display_name": "Zhipu GLM / ByteDance Doubao",
+      "wire_format": "openai_function_tools",
+      "tool_count": 14,
+      "compatible": true,
+      "error_count": 0,
+      "payload_chars": 22280,
+      "est_tokens_balanced": 5570,
+      "est_tokens_conservative": 6366
+    }
+  },
+  "per_tool_metrics": [
+    {
+      "name": "query_engineering_memory",
+      "param_count": 7,
+      "description_chars": 222,
+      "schema_chars": 713,
+      "total_chars": 1002,
+      "est_tokens_balanced": 251,
+      "est_tokens_conservative": 287
+    },
+    {
+      "name": "parse_afe_spec",
+      "param_count": 2,
+      "description_chars": 225,
+      "schema_chars": 635,
+      "total_chars": 917,
+      "est_tokens_balanced": 230,
+      "est_tokens_conservative": 262
+    },
+    {
+      "name": "explore_pareto_candidates",
+      "param_count": 9,
+      "description_chars": 192,
+      "schema_chars": 1013,
+      "total_chars": 1273,
+      "est_tokens_balanced": 319,
+      "est_tokens_conservative": 364
+    },
+    {
+      "name": "simulate_and_heal_afe",
+      "param_count": 8,
+      "description_chars": 173,
+      "schema_chars": 1301,
+      "total_chars": 1538,
+      "est_tokens_balanced": 385,
+      "est_tokens_conservative": 440
+    },
+    {
+      "name": "run_red_team_audit",
+      "param_count": 12,
+      "description_chars": 249,
+      "schema_chars": 3031,
+      "total_chars": 3341,
+      "est_tokens_balanced": 836,
+      "est_tokens_conservative": 955
+    },
+    {
+      "name": "audit_and_refactor_eprj3",
+      "param_count": 11,
+      "description_chars": 178,
+      "schema_chars": 1470,
+      "total_chars": 1715,
+      "est_tokens_balanced": 429,
+      "est_tokens_conservative": 490
+    },
+    {
+      "name": "generate_firmware_calibration",
+      "param_count": 4,
+      "description_chars": 172,
+      "schema_chars": 421,
+      "total_chars": 665,
+      "est_tokens_balanced": 167,
+      "est_tokens_conservative": 190
+    },
+    {
+      "name": "build_afe_in_jlceda",
+      "param_count": 8,
+      "description_chars": 228,
+      "schema_chars": 1134,
+      "total_chars": 1424,
+      "est_tokens_balanced": 356,
+      "est_tokens_conservative": 407
+    },
+    {
+      "name": "onboard_custom_part",
+      "param_count": 6,
+      "description_chars": 356,
+      "schema_chars": 1489,
+      "total_chars": 1907,
+      "est_tokens_balanced": 477,
+      "est_tokens_conservative": 545
+    },
+    {
+      "name": "back_annotate_pcb_parasitics",
+      "param_count": 6,
+      "description_chars": 299,
+      "schema_chars": 724,
+      "total_chars": 1094,
+      "est_tokens_balanced": 274,
+      "est_tokens_conservative": 313
+    },
+    {
+      "name": "diagnose_bench_measurements",
+      "param_count": 5,
+      "description_chars": 345,
+      "schema_chars": 1969,
+      "total_chars": 2384,
+      "est_tokens_balanced": 596,
+      "est_tokens_conservative": 682
+    },
+    {
+      "name": "design_adc_kickback_filter",
+      "param_count": 11,
+      "description_chars": 272,
+      "schema_chars": 1122,
+      "total_chars": 1463,
+      "est_tokens_balanced": 366,
+      "est_tokens_conservative": 418
+    },
+    {
+      "name": "diagnose_oscilloscope_csv",
+      "param_count": 9,
+      "description_chars": 305,
+      "schema_chars": 1534,
+      "total_chars": 1907,
+      "est_tokens_balanced": 477,
+      "est_tokens_conservative": 545
+    },
+    {
+      "name": "analyze_precision_error_budget",
+      "param_count": 7,
+      "description_chars": 298,
+      "schema_chars": 844,
+      "total_chars": 1215,
+      "est_tokens_balanced": 304,
+      "est_tokens_conservative": 348
+    }
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "query_engineering_memory",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "parse_afe_spec",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "explore_pareto_candidates",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "simulate_and_heal_afe",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "run_red_team_audit",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "audit_and_refactor_eprj3",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "generate_firmware_calibration",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "build_afe_in_jlceda",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "onboard_custom_part",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "back_annotate_pcb_parasitics",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "diagnose_bench_measurements",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "design_adc_kickback_filter",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "diagnose_oscilloscope_csv",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    },
+    {
+      "severity": "INFO",
+      "rule_id": "ROOT_ADDITIONAL_PROPERTIES_ADVISORY",
+      "tool": "analyze_precision_error_budget",
+      "path": "root",
+      "message": "Root 'additionalProperties' is MCP/OpenAI-compliant; Gemini raw FunctionDeclaration adapter strips it automatically via export_vendor_tool_schemas('google_gemini')."
+    }
+  ]
+}
