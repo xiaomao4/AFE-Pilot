@@ -42,6 +42,240 @@ TRACKED_VENDORS: list[tuple[str, str, str]] = [
     ("Alibaba (Qwen)", "Qwen3-Coder / Qwen-Max", "Alibaba"),
 ]
 
+# Phase 10A: 7-Vendor Zero-Quota Preflight Profiles (metadata only; NEVER sends paid API traffic)
+BENCHMARK_VENDOR_PROFILES: dict[str, dict[str, Any]] = {
+    "google": {
+        "display_name": "Google Gemini",
+        "default_model": "gemini-2.5-pro",
+        "schema_target": "google_gemini",
+        "api_env_var": "GEMINI_API_KEY",
+        "context_window_tokens": 1_048_576,
+    },
+    "anthropic": {
+        "display_name": "Anthropic Claude",
+        "default_model": "claude-sonnet-4",
+        "schema_target": "anthropic_claude",
+        "api_env_var": "ANTHROPIC_API_KEY",
+        "context_window_tokens": 200_000,
+    },
+    "openai": {
+        "display_name": "OpenAI (GPT / o3)",
+        "default_model": "gpt-5",
+        "schema_target": "openai",
+        "api_env_var": "OPENAI_API_KEY",
+        "context_window_tokens": 128_000,
+    },
+    "deepseek": {
+        "display_name": "DeepSeek (V3 / R1)",
+        "default_model": "deepseek-chat",
+        "schema_target": "deepseek",
+        "api_env_var": "DEEPSEEK_API_KEY",
+        "context_window_tokens": 64_000,
+    },
+    "qwen": {
+        "display_name": "Alibaba Qwen",
+        "default_model": "qwen3-coder-plus",
+        "schema_target": "qwen",
+        "api_env_var": "DASHSCOPE_API_KEY",
+        "context_window_tokens": 131_072,
+    },
+    "kimi": {
+        "display_name": "Moonshot Kimi",
+        "default_model": "kimi-k2",
+        "schema_target": "kimi",
+        "api_env_var": "MOONSHOT_API_KEY",
+        "context_window_tokens": 128_000,
+    },
+    "glm_doubao": {
+        "display_name": "Zhipu GLM / ByteDance Doubao",
+        "default_model": "glm-4-plus / doubao-1.5-pro",
+        "schema_target": "glm_doubao",
+        "api_env_var": "ZHIPU_API_KEY / ARK_API_KEY",
+        "context_window_tokens": 128_000,
+    },
+}
+
+COMPACT_SYSTEM_PROMPT = (
+    "You are AFE-Pilot, an analog front-end engineering agent. "
+    "Use only the 14 frozen MCP tools. Always call query_engineering_memory first, "
+    "obey INA333 pin_map decoupling, exclude NE5532 on <=5V single supply, enforce C0G/NP0 filter caps, "
+    "force TP_* designators on TP_SMD_5015, and keep source .eprj3 SHA-256 immutable."
+)
+
+STANDARD_USER_PROMPT_V2 = (
+    "Run AFE-Pilot v2.0 verification on 5V / 50x / 1kHz AFE: "
+    "(1) run 3-branch Pareto exploration filtering supply violations; "
+    "(2) run read-only SHA-256 reverse audit + auto-refactor on the demo multi-defect .eprj3 "
+    "until 0 defects, Red-Team 100/100, Visual 100/100, and ADS1115 calibration error < 0.05%; "
+    "(3) report structured JSON gate results."
+)
+
+
+class CircuitBreakerTripped(RuntimeError):
+    """Raised when a live multi-round agent run breaches safety limits (rounds, tokens, or timeout)."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class CircuitBreakerGuard:
+    """Hard safety fuse preventing runaway tool loops or token burn during live vendor benchmarks."""
+
+    def __init__(
+        self,
+        *,
+        max_tool_rounds: int = 6,
+        call_timeout_s: float = 60.0,
+        max_input_tokens: int = 32_000,
+    ) -> None:
+        if not (1 <= int(max_tool_rounds) <= 12):
+            raise ValueError(f"max_tool_rounds must be in [1, 12], got {max_tool_rounds}")
+        if call_timeout_s <= 0:
+            raise ValueError(f"call_timeout_s must be > 0, got {call_timeout_s}")
+        if max_input_tokens < 1024:
+            raise ValueError(f"max_input_tokens must be >= 1024, got {max_input_tokens}")
+        self.max_tool_rounds = int(max_tool_rounds)
+        self.call_timeout_s = float(call_timeout_s)
+        self.max_input_tokens = int(max_input_tokens)
+        self.rounds_used = 0
+        self.total_input_tokens = 0
+
+    def check_round(self, *, round_input_tokens: int, elapsed_s: float = 0.0) -> None:
+        self.rounds_used += 1
+        self.total_input_tokens += int(round_input_tokens)
+        if self.rounds_used > self.max_tool_rounds:
+            raise CircuitBreakerTripped(
+                "BUDGET_ABORT_MAX_ROUNDS",
+                f"Tool round {self.rounds_used} exceeded hard limit max_tool_rounds={self.max_tool_rounds}.",
+            )
+        if elapsed_s > self.call_timeout_s:
+            raise CircuitBreakerTripped(
+                "BUDGET_ABORT_TIMEOUT",
+                f"Single call elapsed {elapsed_s:.2f}s exceeded call_timeout_s={self.call_timeout_s:.2f}s.",
+            )
+        if round_input_tokens > self.max_input_tokens:
+            raise CircuitBreakerTripped(
+                "BUDGET_ABORT_INPUT_TOKENS",
+                f"Single-request input tokens {round_input_tokens} exceeded max_input_tokens={self.max_input_tokens}.",
+            )
+
+
+def build_zero_quota_preflight(
+    vendor: str = "all",
+    *,
+    model: str | None = None,
+    suite: str = "v2_showcase",
+    max_tool_rounds: int = 6,
+    call_timeout_s: float = 60.0,
+    max_input_tokens: int = 32_000,
+) -> dict[str, Any]:
+    """Zero-network, zero-quota prompt/schema/budget preflight for 1 or all 7 vendor ecosystems.
+
+    Strictly read-only: NEVER performs HTTP calls and NEVER writes fake logs into `outputs/benchmarks/`.
+    """
+    from engine.mcp_schema_linter import (
+        FROZEN_TOOL_COUNT,
+        estimate_text_tokens,
+        export_vendor_tool_schemas,
+        lint_mcp_tool_schemas,
+    )
+    from engine.mcp_server import list_tool_descriptors
+
+    # Validate hard safety parameters immediately via CircuitBreakerGuard
+    guard = CircuitBreakerGuard(
+        max_tool_rounds=max_tool_rounds,
+        call_timeout_s=call_timeout_s,
+        max_input_tokens=max_input_tokens,
+    )
+
+    tools = list_tool_descriptors()
+    lint_rep = lint_mcp_tool_schemas(tools, enforce_frozen_count=FROZEN_TOOL_COUNT)
+    sys_tok = estimate_text_tokens(COMPACT_SYSTEM_PROMPT)
+    usr_tok = estimate_text_tokens(STANDARD_USER_PROMPT_V2)
+
+    alias = {
+        "gemini": "google",
+        "claude": "anthropic",
+        "alibaba": "qwen",
+        "moonshot": "kimi",
+        "zhipu": "glm_doubao",
+        "glm": "glm_doubao",
+        "doubao": "glm_doubao",
+        "bytedance": "glm_doubao",
+    }
+    v_norm = alias.get(vendor.strip().lower(), vendor.strip().lower())
+    if v_norm == "all":
+        target_keys = list(BENCHMARK_VENDOR_PROFILES.keys())
+    elif v_norm in BENCHMARK_VENDOR_PROFILES:
+        target_keys = [v_norm]
+    else:
+        raise ValueError(f"Unknown vendor {vendor!r}; expected 'all' or one of {sorted(BENCHMARK_VENDOR_PROFILES)}")
+
+    vendor_reports: list[dict[str, Any]] = []
+    all_ok = lint_rep["status"] == "PASS"
+
+    for vkey in target_keys:
+        prof = BENCHMARK_VENDOR_PROFILES[vkey]
+        adapted = export_vendor_tool_schemas(tools, prof["schema_target"])
+        tools_json = json.dumps(adapted, ensure_ascii=False, separators=(",", ":"))
+        tools_tok = estimate_text_tokens(tools_json)
+        base_input_tok = (
+            sys_tok["est_tokens_conservative"]
+            + usr_tok["est_tokens_conservative"]
+            + tools_tok["est_tokens_conservative"]
+        )
+        # Conservative multi-round upper bound assuming ~900 tokens of tool result per round
+        worst_case_round_tok = base_input_tok + (guard.max_tool_rounds - 1) * 900
+        within_budget = base_input_tok <= guard.max_input_tokens and worst_case_round_tok <= guard.max_input_tokens
+        v_compat = bool((lint_rep["vendor_compatibility_matrix"].get(prof["schema_target"]) or {}).get("compatible"))
+        v_pass = within_budget and v_compat and len(adapted) == FROZEN_TOOL_COUNT
+        if not v_pass:
+            all_ok = False
+        vendor_reports.append(
+            {
+                "vendor_key": vkey,
+                "display_name": prof["display_name"],
+                "model": model if (model and len(target_keys) == 1) else prof["default_model"],
+                "api_env_var": prof["api_env_var"],
+                "wire_format": lint_rep["vendor_compatibility_matrix"][prof["schema_target"]]["wire_format"],
+                "tool_count": len(adapted),
+                "schema_compatible": v_compat,
+                "base_input_tokens_est": base_input_tok,
+                "worst_case_round_tokens_est": worst_case_round_tok,
+                "max_input_tokens_limit": guard.max_input_tokens,
+                "context_window_tokens": prof["context_window_tokens"],
+                "within_budget": within_budget,
+                "preflight_status": "PASS" if v_pass else "FAIL",
+            }
+        )
+
+    return {
+        "mode": "zero_quota_dry_run_preflight",
+        "network_calls_made": 0,
+        "benchmark_logs_written": 0,
+        "suite": suite,
+        "overall_status": "PASS" if all_ok else "FAIL",
+        "safety_limits": {
+            "max_tool_rounds": guard.max_tool_rounds,
+            "call_timeout_s": guard.call_timeout_s,
+            "max_input_tokens": guard.max_input_tokens,
+        },
+        "prompts": {
+            "system_prompt": COMPACT_SYSTEM_PROMPT,
+            "user_prompt": STANDARD_USER_PROMPT_V2,
+            "system_tokens_est": sys_tok["est_tokens_conservative"],
+            "user_tokens_est": usr_tok["est_tokens_conservative"],
+        },
+        "mcp_tools_summary": {
+            "frozen_tool_count": len(tools),
+            "schema_lint_status": lint_rep["status"],
+            "schema_lint_errors": lint_rep["error_count"],
+            "tool_names": [t["name"] for t in tools],
+        },
+        "vendors": vendor_reports,
+    }
+
 
 def _slug(text: str) -> str:
     return re.sub(r"[^a-zA-Z0-9._-]+", "_", text.strip()).strip("_") or "unknown"
@@ -418,13 +652,41 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Standardized multi-vendor compatibility benchmark runner & COMPATIBILITY.md sync tool"
     )
-    parser.add_argument("--vendor", help="Model vendor (e.g. Google, Anthropic, DeepSeek, OpenAI, Alibaba)")
+    parser.add_argument("--vendor", help="Model vendor (e.g. all, Google, Anthropic, OpenAI, DeepSeek, Qwen, Kimi, GLM_Doubao)")
     parser.add_argument("--model", help="Model name/version (e.g. Gemini-2.5-Pro, Claude-Sonnet-4)")
     parser.add_argument("--suite", choices=["v1_case_a", "v2_showcase"], default="v1_case_a")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_BENCHMARKS_DIR)
     parser.add_argument("--cases-file", type=Path, default=DEFAULT_CASES_PATH)
     parser.add_argument("--skip-eda", action="store_true", help="Run SPICE simulation only for v1_case_a")
     parser.add_argument("--notes", type=str, default="", help="Optional runtime/host note")
+    parser.add_argument(
+        "--dry-run-prompt",
+        action="store_true",
+        help="Zero-network, zero-quota prompt & 14-tool schema preflight (never writes fake benchmark logs)",
+    )
+    parser.add_argument(
+        "--budget-check",
+        action="store_true",
+        help="Run token budget & circuit-breaker preflight check without calling any external API",
+    )
+    parser.add_argument(
+        "--max-tool-rounds",
+        type=int,
+        default=6,
+        help="Hard circuit-breaker limit on agent tool-call rounds (1..12, default 6)",
+    )
+    parser.add_argument(
+        "--call-timeout-s",
+        type=float,
+        default=60.0,
+        help="Per-call hard timeout in seconds (default 60.0)",
+    )
+    parser.add_argument(
+        "--max-input-tokens",
+        type=int,
+        default=32000,
+        help="Single-request input token budget limit (default 32000)",
+    )
     parser.add_argument(
         "--sync-compatibility-md",
         action="store_true",
@@ -437,6 +699,18 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = parse_args(argv)
+
+    if args.dry_run_prompt or args.budget_check:
+        preflight = build_zero_quota_preflight(
+            vendor=args.vendor or "all",
+            model=args.model,
+            suite=args.suite,
+            max_tool_rounds=args.max_tool_rounds,
+            call_timeout_s=args.call_timeout_s,
+            max_input_tokens=args.max_input_tokens,
+        )
+        print(json.dumps(preflight, ensure_ascii=False, indent=2))
+        return 0 if preflight["overall_status"] == "PASS" else 1
 
     exit_code = 0
     if args.vendor and args.model:
@@ -452,7 +726,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(rec, ensure_ascii=False, indent=2))
         exit_code = 0 if rec["overall_status"] == "PASS" else 1
     elif not args.sync_compatibility_md:
-        raise SystemExit("Error: provide --vendor and --model, or pass --sync-compatibility-md.")
+        raise SystemExit("Error: provide --vendor and --model, --dry-run-prompt/--budget-check, or --sync-compatibility-md.")
 
     if args.sync_compatibility_md:
         out = sync_compatibility_md(benchmarks_dir=args.output_dir)

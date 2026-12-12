@@ -7,7 +7,7 @@ framed stdio transports, automatically replying in the caller's framing format.
 All tool invocations redirect Python `stdout` to `sys.stderr` via `contextlib.redirect_stdout`
 so engine progress logs can never corrupt the JSON-RPC protocol stream.
 
-Exposed 8 cohesive hardware engineering tools (all wired directly to real engine modules):
+Exposed 14 cohesive hardware engineering tools (frozen interface, all wired directly to real engine modules):
   1. query_engineering_memory
   2. parse_afe_spec
   3. explore_pareto_candidates
@@ -16,6 +16,12 @@ Exposed 8 cohesive hardware engineering tools (all wired directly to real engine
   6. audit_and_refactor_eprj3
   7. generate_firmware_calibration
   8. build_afe_in_jlceda
+  9. onboard_custom_part
+  10. back_annotate_pcb_parasitics
+  11. diagnose_bench_measurements
+  12. design_adc_kickback_filter
+  13. diagnose_oscilloscope_csv
+  14. analyze_precision_error_budget
 """
 
 from __future__ import annotations
@@ -99,7 +105,7 @@ def _opt_bool(args: dict[str, Any], key: str, default: bool) -> bool:
 
 
 # ============================================================================
-# 8 Real Engine Tool Implementations
+# 14 Real Engine Tool Implementations (Frozen Public Interface)
 # ============================================================================
 
 
@@ -890,7 +896,17 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "requirement_text": {"type": "string", "description": "Natural-language AFE hardware requirement."},
-                "overrides": {"type": "object", "description": "Optional explicit parameter overrides."},
+                "overrides": {
+                    "type": "object",
+                    "description": "Optional explicit parameter overrides.",
+                    "properties": {
+                        "vcc_v": {"type": "number", "description": "Supply rail voltage in Volts."},
+                        "target_gain_vv": {"type": "number", "description": "Target passband gain V/V."},
+                        "target_fc_hz": {"type": "number", "description": "Target -3dB cutoff frequency in Hz."},
+                        "vin_pp_v": {"type": "number", "description": "Input peak-to-peak amplitude in Volts."},
+                    },
+                    "additionalProperties": True,
+                },
             },
             "required": ["requirement_text"],
             "additionalProperties": False,
@@ -928,7 +944,18 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
                     "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz", "current_sense_afe"],
                     "description": "Target AFE topology (default 'standard_afe').",
                 },
-                "spec": {"type": "object", "description": "Topology-specific electrical spec parameters."},
+                "spec": {
+                    "type": "object",
+                    "description": "Topology-specific electrical spec parameters.",
+                    "properties": {
+                        "vcc_v": {"type": "number", "description": "Supply rail voltage in Volts."},
+                        "vin_pp_v": {"type": "number", "description": "Input peak-to-peak voltage in Volts."},
+                        "target_gain_vv": {"type": "number", "description": "Target gain in V/V."},
+                        "target_fc_hz": {"type": "number", "description": "Target -3dB cutoff frequency in Hz."},
+                        "opamp": {"type": "string", "description": "Candidate op-amp part key or 'auto'."},
+                    },
+                    "additionalProperties": True,
+                },
                 "max_iters": {"type": "integer", "description": "Max self-heal iterations for standard_afe (default 5)."},
                 "production_opt": {"type": "boolean", "description": "Enable Monte Carlo selective 1% optimization."},
                 "mc_runs": {"type": "integer", "description": "Monte Carlo trial count when production_opt=true."},
@@ -946,13 +973,97 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "params": {"type": "object", "description": "Circuit parameters object (circuit_params.json schema)."},
+                "params": {
+                    "type": "object",
+                    "description": "Circuit parameters object (circuit_params.json schema).",
+                    "properties": {
+                        "topology": {"type": "string", "description": "AFE topology identifier."},
+                        "spec": {
+                            "type": "object",
+                            "description": "Target electrical specification dict.",
+                            "properties": {
+                                "vcc_v": {"type": "number", "description": "Supply rail voltage in Volts."},
+                                "target_gain_vv": {"type": "number", "description": "Target passband gain V/V."},
+                            },
+                            "additionalProperties": True,
+                        },
+                        "opamp": {
+                            "type": "object",
+                            "description": "Selected op-amp catalog entry.",
+                            "properties": {
+                                "part_name": {"type": "string", "description": "Whitelisted op-amp name."},
+                            },
+                            "additionalProperties": True,
+                        },
+                    },
+                    "additionalProperties": True,
+                },
                 "params_path": {"type": "string", "description": "Path to circuit_params.json if 'params' omitted."},
-                "sim_report": {"type": "object", "description": "Optional ngspice sim_report object."},
-                "cal_report": {"type": "object", "description": "Optional calibration_report object."},
-                "sch_layout": {"type": "object", "description": "Optional schematic layout metadata."},
-                "pcb_layout_meta": {"type": "object", "description": "Optional PCB layout metadata."},
-                "passive_tolerances_pct": {"type": "object", "description": "Optional map of refdes -> tolerance %."},
+                "sim_report": {
+                    "type": "object",
+                    "description": "Optional ngspice sim_report object.",
+                    "properties": {
+                        "status": {"type": "string", "description": "Simulation verdict ('PASS' or 'FAIL')."},
+                    },
+                    "additionalProperties": True,
+                },
+                "cal_report": {
+                    "type": "object",
+                    "description": "Optional calibration_report object.",
+                    "properties": {
+                        "status": {"type": "string", "description": "Calibration verification status ('PASS' or 'FAIL')."},
+                    },
+                    "additionalProperties": True,
+                },
+                "sch_layout": {
+                    "type": "object",
+                    "description": "Optional schematic layout metadata.",
+                    "properties": {
+                        "placements": {
+                            "type": "array",
+                            "description": "List of schematic component placement descriptors.",
+                            "items": {
+                                "type": "object",
+                                "description": "Single schematic component placement.",
+                                "properties": {
+                                    "designator": {"type": "string", "description": "Component reference designator."},
+                                },
+                                "additionalProperties": True,
+                            },
+                        },
+                    },
+                    "additionalProperties": True,
+                },
+                "pcb_layout_meta": {
+                    "type": "object",
+                    "description": "Optional PCB layout metadata.",
+                    "properties": {
+                        "components": {
+                            "type": "array",
+                            "description": "List of PCB component coordinates and footprints.",
+                            "items": {
+                                "type": "object",
+                                "description": "Single PCB component metadata entry.",
+                                "properties": {
+                                    "designator": {"type": "string", "description": "Component reference designator."},
+                                },
+                                "additionalProperties": True,
+                            },
+                        },
+                    },
+                    "additionalProperties": True,
+                },
+                "passive_tolerances_pct": {
+                    "type": "object",
+                    "description": "Optional map of refdes -> tolerance %.",
+                    "properties": {
+                        "R_f": {"type": "number", "description": "Feedback resistor tolerance in percent."},
+                        "R_g": {"type": "number", "description": "Gain resistor tolerance in percent."},
+                        "R_sk1": {"type": "number", "description": "Sallen-Key R1 tolerance in percent."},
+                        "R_sk2": {"type": "number", "description": "Sallen-Key R2 tolerance in percent."},
+                    },
+                    "additionalProperties": True,
+                },
                 "require_high_precision": {"type": "boolean", "description": "Enforce 1% critical passives & calibration."},
                 "require_test_points": {"type": "boolean", "description": "Enforce TP_GND/TP_VBIAS/TP_S1/TP_VOUT."},
                 "record_to_memory": {"type": "boolean", "description": "Persist captured lessons to memory_path (default false)."},
@@ -974,7 +1085,17 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
                 "demo_opamp": {"type": "string", "description": "Op-amp injected in demo sample (default 'LM358')."},
                 "vcc_v": {"type": "number", "description": "Operating rail voltage in Volts (default 5.0)."},
                 "mode": {"type": "string", "enum": ["offline", "cli"], "description": "Refactor mode (default 'offline')."},
-                "operating_spec": {"type": "object", "description": "Optional operating condition override."},
+                "operating_spec": {
+                    "type": "object",
+                    "description": "Optional operating condition override.",
+                    "properties": {
+                        "vcc_v": {"type": "number", "description": "Operating supply voltage in Volts."},
+                        "vin_pp_v": {"type": "number", "description": "Input peak-to-peak amplitude in Volts."},
+                        "target_gain_vv": {"type": "number", "description": "Target gain V/V."},
+                        "target_fc_hz": {"type": "number", "description": "Target cutoff frequency in Hz."},
+                    },
+                    "additionalProperties": True,
+                },
                 "mc_trials": {"type": "integer", "description": "Monte Carlo trials per audit pass (default 30)."},
                 "max_iters": {"type": "integer", "description": "Max incremental refactor iterations (default 3)."},
                 "validate_format": {"type": "boolean", "description": "Run `lceda-pro format validate --lenient true` (default true)."},
@@ -1007,7 +1128,15 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "params_path": {"type": "string", "description": "Path to verified circuit_params.json."},
-                "params": {"type": "object", "description": "Optional topology design dict override (used in dry_run)."},
+                "params": {
+                    "type": "object",
+                    "description": "Optional topology design dict override (used in dry_run).",
+                    "properties": {
+                        "topology": {"type": "string", "description": "Target topology name."},
+                        "vcc_v": {"type": "number", "description": "Supply rail voltage in Volts."},
+                    },
+                    "additionalProperties": True,
+                },
                 "topology": {"type": "string", "enum": ["standard_afe", "ina_afe", "tia_afe", "notch_50hz", "current_sense_afe"], "description": "Target AFE board topology (default 'standard_afe')."},
                 "enable_test_points": {"type": "boolean", "description": "Include TP_GND/TP_VBIAS/TP_S1/TP_VOUT (default true)."},
                 "with_pcb": {"type": "boolean", "description": "Include 50x40mm PCB layout & DRC/Gerber delivery (default true)."},
@@ -1025,7 +1154,20 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "spec": {"type": "object", "description": "Part specification object (part_name, lcsc_part_id, category, vcc_min_v, vcc_max_v, voh_drop_v, vol_offset_v, gbw_hz, slew_rate_v_per_us, noise_nv_rt_hz, footprint_name, pin_map)."},
+                "spec": {
+                    "type": "object",
+                    "description": "Part specification object (part_name, lcsc_part_id, category, vcc_min_v, vcc_max_v, voh_drop_v, vol_offset_v, gbw_hz, slew_rate_v_per_us, noise_nv_rt_hz, footprint_name, pin_map).",
+                    "properties": {
+                        "part_name": {"type": "string", "description": "Canonical part name (e.g. OPA2188)."},
+                        "lcsc_part_id": {"type": "string", "description": "LCSC catalog ID (e.g. C123456)."},
+                        "category": {"type": "string", "description": "Part category (opamps, instrumentation_amps, current_sense_amps)."},
+                        "vcc_min_v": {"type": "number", "description": "Minimum operating supply voltage in Volts."},
+                        "vcc_max_v": {"type": "number", "description": "Maximum operating supply voltage in Volts."},
+                        "gbw_hz": {"type": "number", "description": "Gain-bandwidth product in Hz."},
+                        "footprint_name": {"type": "string", "description": "PCB package/footprint name."},
+                    },
+                    "additionalProperties": True,
+                },
                 "mode": {"type": "string", "enum": ["offline", "cli"], "description": "Metadata verification mode (default 'offline')."},
                 "run_spice_smoke": {"type": "boolean", "description": "Run real ngspice-47 4-item physical smoke gate (default true)."},
                 "custom_registry_path": {"type": "string", "description": "Optional isolated custom registry JSON output path."},
@@ -1060,8 +1202,61 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "measurements": {"type": "object", "description": "Bench measurements object containing 'stimulus' (vcc_v, vin_pp_v, freq_hz), 'probes' (TP_VBIAS/TP_S1/TP_VOUT dict), and optional 'symptoms' list."},
-                "params": {"type": "object", "description": "Optional circuit_params object override."},
+                "measurements": {
+                    "type": "object",
+                    "description": "Bench measurements object containing 'stimulus' (vcc_v, vin_pp_v, freq_hz), 'probes' (TP_VBIAS/TP_S1/TP_VOUT dict), and optional 'symptoms' list.",
+                    "properties": {
+                        "stimulus": {
+                            "type": "object",
+                            "description": "Bench input stimulus parameters.",
+                            "properties": {
+                                "vcc_v": {"type": "number", "description": "Supply voltage in Volts."},
+                                "vin_pp_v": {"type": "number", "description": "Input sine Vpp in Volts."},
+                                "freq_hz": {"type": "number", "description": "Input sine frequency in Hz."},
+                            },
+                            "additionalProperties": True,
+                        },
+                        "probes": {
+                            "type": "object",
+                            "description": "Measured probe readings keyed by TP_VBIAS, TP_S1, TP_VOUT.",
+                            "properties": {
+                                "TP_VBIAS": {
+                                    "type": "object",
+                                    "description": "TP_VBIAS probe reading.",
+                                    "properties": {"dc_v": {"type": "number", "description": "Measured DC voltage in Volts."}},
+                                    "additionalProperties": True,
+                                },
+                                "TP_S1": {
+                                    "type": "object",
+                                    "description": "TP_S1 probe reading.",
+                                    "properties": {"vpp_v": {"type": "number", "description": "Measured peak-to-peak voltage in Volts."}},
+                                    "additionalProperties": True,
+                                },
+                                "TP_VOUT": {
+                                    "type": "object",
+                                    "description": "TP_VOUT probe reading.",
+                                    "properties": {"vpp_v": {"type": "number", "description": "Measured peak-to-peak voltage in Volts."}},
+                                    "additionalProperties": True,
+                                },
+                            },
+                            "additionalProperties": True,
+                        },
+                        "symptoms": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "Optional observed symptom tags (e.g. flat_top_clipping).",
+                        },
+                    },
+                    "additionalProperties": True,
+                },
+                "params": {
+                    "type": "object",
+                    "description": "Optional circuit_params object override.",
+                    "properties": {
+                        "topology": {"type": "string", "description": "AFE topology identifier."},
+                    },
+                    "additionalProperties": True,
+                },
                 "params_path": {"type": "string", "description": "Path to circuit_params.json if 'params' omitted."},
                 "top_k": {"type": "integer", "description": "Number of ranked root causes to return, 1-9 (default 3)."},
                 "output_dir": {"type": "string", "description": "Optional isolated output directory."},
@@ -1100,8 +1295,26 @@ TOOLS_REGISTRY: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "csv_path": {"type": "string", "description": "Path to a single multi-channel oscilloscope CSV file."},
-                "probe_csvs": {"type": "object", "description": "Optional dict mapping probe names (TP_VBIAS/TP_S1/TP_VOUT) to individual CSV paths."},
-                "channel_map": {"type": "object", "description": "Optional dict mapping CSV column headers (e.g. CH1/CH2/CH3) to probe names (TP_VBIAS/TP_S1/TP_VOUT)."},
+                "probe_csvs": {
+                    "type": "object",
+                    "description": "Optional dict mapping probe names (TP_VBIAS/TP_S1/TP_VOUT) to individual CSV paths.",
+                    "properties": {
+                        "TP_VBIAS": {"type": "string", "description": "CSV path for TP_VBIAS channel."},
+                        "TP_S1": {"type": "string", "description": "CSV path for TP_S1 channel."},
+                        "TP_VOUT": {"type": "string", "description": "CSV path for TP_VOUT channel."},
+                    },
+                    "additionalProperties": True,
+                },
+                "channel_map": {
+                    "type": "object",
+                    "description": "Optional dict mapping CSV column headers (e.g. CH1/CH2/CH3) to probe names (TP_VBIAS/TP_S1/TP_VOUT).",
+                    "properties": {
+                        "CH1": {"type": "string", "description": "Target probe name for CH1."},
+                        "CH2": {"type": "string", "description": "Target probe name for CH2."},
+                        "CH3": {"type": "string", "description": "Target probe name for CH3."},
+                    },
+                    "additionalProperties": True,
+                },
                 "vcc_v": {"type": "number", "description": "Supply rail voltage in Volts (default 5.0)."},
                 "vin_pp_v": {"type": "number", "description": "Input sine peak-to-peak stimulus in Volts (default 0.084)."},
                 "freq_hz": {"type": "number", "description": "Input stimulus frequency in Hz (default 100.0)."},
