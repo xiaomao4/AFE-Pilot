@@ -130,7 +130,7 @@ Rout n_cl out 100
 * OPA2333_AFE: Dual Zero-Drift Precision CMOS Rail-to-Rail I/O Op-Amp (TI C38732)
 *   Supply: 1.8V .. 5.5V
 *   VOH = Vcc - 0.050V, VOL = Vee + 0.050V
-*   Aol = 130 dB (3.1623e6 V/V), GBW = 350 kHz, SR = 0.16 V/us, Rin = 1T, Rout = 100
+*   Aol = 130 dB (3.1623e6 V/V), GBW = 350 kHz, SR = 0.16 V/us, Rin = 1T, Rout = 360 (calibrated 17uA micro-power CMOS)
 *   Noise: en = 55 nV/sqrt(Hz) (flat chopper-stabilized, Ren = 182.5k at 300.15K)
 *   Dominant pole: Rp1 = 100k, gm = 31.622777 A/V, Cp1 = 14.37975uF (fp1 = 0.1107 Hz)
 *   Slew factor  : Vsr = 0.0727566 V -> Imax = 2.300765 A (SR = 0.16 V/us)
@@ -169,8 +169,8 @@ Cp2 n2 0 90.9457p
 Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 2.5e-5))
 Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 2.5e-5))
 
-* Stage 4: Output impedance
-Rout n_cl out 100
+* Stage 4: Output impedance (calibrated micro-power CMOS open-loop Ro = 360 ohm)
+Rout n_cl out 360
 .ends OPA2333_AFE
 
 * ----------------------------------------------------------------------------
@@ -449,5 +449,5 @@ Rp2 n2_drv n2 1k
 Cp2 n2 0 15.9155p
 Bclamp_hi n_hi 0 V = 0.5 * (v(n2) + v(vhi) - sqrt((v(n2) - v(vhi))^2 + 1e-4))
 Bclamp_lo n_cl 0 V = 0.5 * (v(n_hi) + v(vlo) + sqrt((v(n_hi) - v(vlo))^2 + 1e-4))
-Rout n_cl out 60
+Rout n_cl out 100
 .ends OPA2188_AFE

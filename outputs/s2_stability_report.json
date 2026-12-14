@@ -1,0 +1,175 @@
+{
+  "schema_version": "3.0.0",
+  "generated_at_utc": "2026-12-14T04:58:26+00:00",
+  "opamp": "MCP6002",
+  "vcc_v": 5.0,
+  "c_load_nf": 10.0,
+  "closed_loop_gain_vv": 1.0,
+  "min_pm_deg_gate": 45.0,
+  "model_provenance": {
+    "part_name": "MCP6002",
+    "lcsc_part_id": "C116706",
+    "spice_subckt": "MCP6002_AFE",
+    "model_source": "datasheet_behavioral_proxy",
+    "confidence_tier": "calibrated_datasheet_behavioral",
+    "open_loop_ro_ohm": 100.0,
+    "output_cl_loop_modeled": true,
+    "bench_verification_required": false,
+    "datasheet_ref": "Microchip MCP6002 DS21733E Fig.2-20 (Open-Loop Zo~100-300ohm) & Fig.2-32 (PM vs CL)",
+    "verification_note": "Open-loop Ro=100ohm inside external feedback loop; note datasheet high-frequency |Zo| rises toward ~300ohm near 1MHz so keep >=10deg PM design margin."
+  },
+  "before_unisolated": {
+    "opamp": "MCP6002",
+    "c_load_nf": 10.0,
+    "r_iso_ohm": 0.0,
+    "closed_loop_gain_vv": 1.0,
+    "ac_loop_gain": {
+      "method": "middlebrook_dual_injection",
+      "opamp": "MCP6002",
+      "c_load_nf": 10.0,
+      "r_iso_ohm": 0.0,
+      "closed_loop_gain_vv": 1.0,
+      "dc_loop_gain_db": 111.35,
+      "unity_gain_crossover_hz": 382754.4,
+      "phase_margin_deg": 18.22,
+      "gain_margin_db": 14.263,
+      "phase_180_freq_hz": 892655.48,
+      "phase_crosses_minus_180": true,
+      "pm_pass_45deg": false
+    },
+    "step_response": {
+      "step_out_mv": 50.0,
+      "v_initial_v": 2.5,
+      "v_final_expected_v": 2.55,
+      "overshoot_pct": 58.55,
+      "opamp_pin_overshoot_pct": 58.55,
+      "ringing_cycles": 3.0,
+      "settling_time_2pct_us": 9.317
+    },
+    "phase_margin_deg": 18.22,
+    "gain_margin_db": 14.263,
+    "unity_gain_crossover_hz": 382754.4,
+    "step_overshoot_pct": 58.55,
+    "ringing_cycles": 3.0,
+    "cross_check_consistent": true,
+    "consistency_note": "AC phase margin and 50mV transient step damping are physically consistent.",
+    "stability_pass": false,
+    "model_provenance": {
+      "part_name": "MCP6002",
+      "lcsc_part_id": "C116706",
+      "spice_subckt": "MCP6002_AFE",
+      "model_source": "datasheet_behavioral_proxy",
+      "confidence_tier": "calibrated_datasheet_behavioral",
+      "open_loop_ro_ohm": 100.0,
+      "output_cl_loop_modeled": true,
+      "bench_verification_required": false,
+      "datasheet_ref": "Microchip MCP6002 DS21733E Fig.2-20 (Open-Loop Zo~100-300ohm) & Fig.2-32 (PM vs CL)",
+      "verification_note": "Open-loop Ro=100ohm inside external feedback loop; note datasheet high-frequency |Zo| rises toward ~300ohm near 1MHz so keep >=10deg PM design margin."
+    }
+  },
+  "after_r_iso_compensated": {
+    "opamp": "MCP6002",
+    "c_load_nf": 10.0,
+    "r_iso_ohm": 47.0,
+    "closed_loop_gain_vv": 1.0,
+    "ac_loop_gain": {
+      "method": "middlebrook_dual_injection",
+      "opamp": "MCP6002",
+      "c_load_nf": 10.0,
+      "r_iso_ohm": 47.0,
+      "closed_loop_gain_vv": 1.0,
+      "dc_loop_gain_db": 111.35,
+      "unity_gain_crossover_hz": 402305.26,
+      "phase_margin_deg": 60.38,
+      "gain_margin_db": null,
+      "phase_180_freq_hz": null,
+      "phase_crosses_minus_180": false,
+      "pm_pass_45deg": true
+    },
+    "step_response": {
+      "step_out_mv": 50.0,
+      "v_initial_v": 2.498826,
+      "v_final_expected_v": 2.548826,
+      "overshoot_pct": 7.43,
+      "opamp_pin_overshoot_pct": 18.6,
+      "ringing_cycles": 0.0,
+      "settling_time_2pct_us": 2.819
+    },
+    "phase_margin_deg": 60.38,
+    "gain_margin_db": null,
+    "unity_gain_crossover_hz": 402305.26,
+    "step_overshoot_pct": 7.43,
+    "ringing_cycles": 0.0,
+    "cross_check_consistent": true,
+    "consistency_note": "AC phase margin and 50mV transient step damping are physically consistent.",
+    "stability_pass": true,
+    "model_provenance": {
+      "part_name": "MCP6002",
+      "lcsc_part_id": "C116706",
+      "spice_subckt": "MCP6002_AFE",
+      "model_source": "datasheet_behavioral_proxy",
+      "confidence_tier": "calibrated_datasheet_behavioral",
+      "open_loop_ro_ohm": 100.0,
+      "output_cl_loop_modeled": true,
+      "bench_verification_required": false,
+      "datasheet_ref": "Microchip MCP6002 DS21733E Fig.2-20 (Open-Loop Zo~100-300ohm) & Fig.2-32 (PM vs CL)",
+      "verification_note": "Open-loop Ro=100ohm inside external feedback loop; note datasheet high-frequency |Zo| rises toward ~300ohm near 1MHz so keep >=10deg PM design margin."
+    }
+  },
+  "recommended_r_iso_ohm": 47.0,
+  "r_iso_package": "0805 1% E24 (Basic Part)",
+  "sweep_summary": [
+    {
+      "r_iso_ohm": 10.0,
+      "phase_margin_deg": 30.19,
+      "gain_margin_db": null,
+      "step_overshoot_pct": 40.13,
+      "ringing_cycles": 1.5,
+      "stability_pass": false
+    },
+    {
+      "r_iso_ohm": 15.0,
+      "phase_margin_deg": 35.52,
+      "gain_margin_db": null,
+      "step_overshoot_pct": 33.19,
+      "ringing_cycles": 1.0,
+      "stability_pass": false
+    },
+    {
+      "r_iso_ohm": 22.0,
+      "phase_margin_deg": 42.3,
+      "gain_margin_db": null,
+      "step_overshoot_pct": 25.06,
+      "ringing_cycles": 0.5,
+      "stability_pass": false
+    },
+    {
+      "r_iso_ohm": 33.0,
+      "phase_margin_deg": 51.4,
+      "gain_margin_db": null,
+      "step_overshoot_pct": 15.56,
+      "ringing_cycles": 0.5,
+      "stability_pass": true
+    },
+    {
+      "r_iso_ohm": 47.0,
+      "phase_margin_deg": 60.38,
+      "gain_margin_db": null,
+      "step_overshoot_pct": 7.43,
+      "ringing_cycles": 0.0,
+      "stability_pass": true
+    }
+  ],
+  "improvement": {
+    "before_unstable_pm_lt_45": true,
+    "after_stable_pm_ge_45": true,
+    "pm_gain_deg": 42.16,
+    "overshoot_reduction_pct_pts": 51.12,
+    "cross_check_consistent": true
+  },
+  "status": "PASS",
+  "artifacts": {
+    "report_json": "outputs/s2_stability_report.json",
+    "comparison_png": "outputs/s2_stability_r_iso_comparison.png"
+  }
+}
