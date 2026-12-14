@@ -1,0 +1,29 @@
+# AFE-Pilot v3.0.0 Locked Reproducibility Environment (Phase 11E / S5)
+# Verified Host Toolchain Baseline:
+#   - Python      : 3.11.9 (CPython, Windows x64)
+#   - SPICE Engine: ngspice-47 (batch `-b` solver, required for all physical simulations)
+#   - EDA Client  : JLCEDA Pro 4.1.126 (optional for offline Golden Demo; required for live CLI writeback)
+#
+# Install into a fresh virtual environment:
+#   python -m venv .venv
+#   .venv\Scripts\pip.exe install -r requirements-lock.txt
+# Run 3-minute offline Golden Demo:
+#   .venv\Scripts\python.exe -m engine.afe_demo golden
+
+colorama==0.4.6
+contourpy==1.3.3
+cycler==1.1.2
+fonttools==4.69.1
+iniconfig==2.3.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.4.6
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.2.0
+python-dateutil==4.0.0
+scipy==1.17.1
+tzdata==2026.6

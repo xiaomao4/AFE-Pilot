@@ -241,6 +241,8 @@ def _extract_flags(text: str) -> dict[str, bool]:
 def parse_fuzzy_requirement(
     requirement_text: str,
     overrides: dict[str, Any] | None = None,
+    *,
+    strict_completeness: bool = False,
 ) -> dict[str, Any]:
     """Parse natural-language AFE requirements and produce clarification questions + defaults."""
     text = (requirement_text or "").strip()
@@ -372,6 +374,11 @@ def parse_fuzzy_requirement(
         resolved["target_rf_ohm"] = round(swing / float(extracted["iin_max_a"]), 2)
     resolved["topology"] = topology
 
+    from engine.confidence_layer import evaluate_spec_completeness
+
+    completeness = evaluate_spec_completeness(text, extracted_specs=extracted, topology=topology)
+    blocking = bool(completeness["blocking_for_synthesis"])
+
     return {
         "input_text": text,
         "recommended_topology": topology,
@@ -379,10 +386,14 @@ def parse_fuzzy_requirement(
         "matched_signals": matched_signals,
         "extracted_specs": extracted,
         "missing_boundaries": missing,
-        "needs_clarification": len(missing) > 0,
+        "needs_clarification": len(missing) > 0 or blocking,
+        "blocking_for_synthesis": blocking,
+        "missing_critical_fields": completeness["missing_critical_fields"],
+        "clarification_checklist": completeness["clarification_checklist"],
         "clarification_questions": [asdict(q) for q in questions],
         "default_assumptions": defaults,
-        "resolved_spec": resolved,
+        "resolved_spec": None if (strict_completeness and blocking) else resolved,
+        "confidence_envelope": completeness["confidence_envelope"],
     }
 
 

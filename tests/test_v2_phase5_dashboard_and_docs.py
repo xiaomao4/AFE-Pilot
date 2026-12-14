@@ -37,25 +37,25 @@ def test_dashboard_gen_offline_html_metrics_assets_and_sanitization(tmp_path: Pa
     # Zero local absolute path leaks
     _assert_no_local_abs_leaks(html_text, "outputs/dashboard.html")
 
-    # Key real Phase 1-4 metrics must be present
+    # Key real v3.0.0 metrics & 3 core killer charts must be present
     for token in [
         "MCP6002",
         "OPA2376",
         "0xC0E3",
-        "0.01028%",
+        "0.010%",
         "96.0%",
         "100/100",
         "TP_VOUT",
         "audit_before_after.png",
-        "pareto_frontier.png",
-        "before_after_comparison.png",
+        "precision_error_budget_chart.png",
+        "s2_stability_r_iso_comparison.png",
         "PENDING",
     ]:
         assert token in html_text, f"Expected real metric/token {token!r} missing from dashboard.html"
 
-    # Every non-empty relative <img src="..."> must resolve to an existing valid PNG
+    # S7 subtraction: strictly 3 core killer <img src="..."> elements, each resolving to a valid PNG
     img_srcs = [s for s in re.findall(r'<img[^>]+src="([^"]*)"', html_text) if s]
-    assert len(img_srcs) >= 6
+    assert len(img_srcs) == 3, f"Expected 3 killer charts in v3.0.0 dashboard, got {len(img_srcs)}: {img_srcs}"
     for src in img_srcs:
         assert not src.startswith("http"), f"Dashboard image should be local relative, got {src}"
         resolved = (DEFAULT_OUTPUT_HTML.parent / src).resolve()

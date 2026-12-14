@@ -1,4 +1,4 @@
-# AFE-Pilot v2.0 演示视频分镜脚本（总时长：2 分 30 秒）
+# AFE-Pilot v3.0.0 演示视频分镜脚本（总时长：2 分 30 秒）
 
 > **目标受众**：嘉立创 EDA AI 生态热身赛评委与硬件工程师  
 > **录制建议**：1920×1080（60fps），提前打开浏览器标签页 `outputs/dashboard.html` 与终端窗口（已激活 `.venv`、字号 16pt 以上），所有画面切换紧凑干脆，拒绝冗长等待。
@@ -9,10 +9,10 @@
 
 | 分段 | 时间轴 | 主题 | 核心展示素材 / 命令 | 评委记忆点 |
 | :--- | :---: | :--- | :--- | :--- |
-| **Scene 1** | `0:00 – 0:25` | 痛点开场 + 存量/野生多页 `.eprj3` 重构 | `README.md` 首屏 + `audit_before_after.png` + `wild_eprj3_bench` | 告别 LLM 画板四大幻觉：SHA-256 零改原件、跨页混信号体检 0 误报、1 轮缺陷 `14→0` |
-| **Scene 2** | `0:25 – 1:05` | 示波器 `.csv` 10 秒 FFT 反演 & 精密误差预算 | `outputs/bench_csv_diagnosis_plot.png` + `outputs/precision_error_budget_chart.png` | 拖入 Rigol/Tek `.csv` 10 秒锁定 `LM358` 削波根因；4 源噪声 vs `ngspice` 偏差仅 `0.02%` + `-20°C~+85°C` 零漂温漂对比 |
-| **Scene 3** | `1:05 – 1:50` | 双板 Sim-to-Real 对比 & 国产平替 SMT 帕累托 | `outputs/dashboard.html` Tab 2/6 + `pareto_frontier_domestic_smt.png` + Board A/B 2D 渲染 | 5V 拦下 `NE5532`、思瑞浦 `TP5552` 含 ¥20 换料费摊销降本、Board A/B 14 层 Gerber/BOM/CPL + 视觉审板 `100/100` |
-| **Scene 4** | `1:50 – 2:30` | 24/24 变异体召回 + 14 MCP 工具 + 终局收尾 | `outputs/dashboard.html` Tab 4/5/7 + `COMPATIBILITY.md` + `pytest -v` 92 全绿 | 24/24 全链路召回、误差压降 `110×`（`0.010%`）、14 工具纯标准库 MCP 生态与诚实多模型实测 |
+| **Scene 1** | `0:00 – 0:25` | 痛点开场 + 一键 Golden Demo 与无模板原生 `.eprj3` 重构 | `python -m engine.afe_demo golden` + `audit_before_after.png` + 语义网表 Diff | 6 秒离线出报告（`REPLAY_RECORDED_SESSION`）、真抓反接 `IN+/IN-` 与漏线、`0` 越界改动 |
+| **Scene 2** | `0:25 – 1:05` | 容性负载 Middlebrook 稳定性自愈 & 精密误差预算 | `outputs/s2_stability_r_iso_comparison.png` + `outputs/precision_error_budget_chart.png` + `outputs/bench_csv_diagnosis_plot.png` | `10 nF` 负载 `PM 18.2° → 60.4°`、阶跃过冲 `58.6% → 7.4%`；白噪声代码自洽 `0.02%` + `-20°C~+85°C` 温漂 |
+| **Scene 3** | `1:05 – 1:50` | 极简 3 图看板 + 28 留出集 `0%` 误报 & AST 变异测试 | `outputs/dashboard.html` + `s3_holdout_eval_report.json` + `s3_mutation_audit_report.json` | 28 留出集 `Recall 100% / FPR 0.0%`、AST 代码变异 `89.13%` 杀死率、S4 置信度与实板复核诚实分级 |
+| **Scene 4** | `1:50 – 2:30` | 14 冻结 MCP 工具 + 零伪造多模型兼容 + 128 测试全绿 | `outputs/dashboard.html` + `COMPATIBILITY.md` + `pytest -v` 128 全绿零脏文件 | 14 工具 7 厂商 `0 Error`、社区盲测 SHA-256 预注册、全量跑完 `git status` 零脏文件 |
 
 ---
 
@@ -24,7 +24,7 @@
   - `0:12–0:25`：切换看板 `outputs/dashboard.html` **Tab 1「存量 .eprj3 重构 & 野生体检」**，展示 1 轮 14→0 缺陷清零与 Phase 9C 野生多页/混合信号 `.eprj3` 三例压测表（W1 跨页隔离 STM32、W2 拦下 `5V0` 下 `NE5532DR` 与缺去耦、W3 工业双电源健康板 0 误报 `PASS`）。
 - **口播提纲**：
   > “让大模型直接画模拟电路，最容易踩四个致命坑：瞎编芯片引脚、单电源顶轨削波、滤波级误用 X7R 电容，或者原生 DRC 全绿但丝印压焊盘、板子根本调不通。  
-  > **AFE-Pilot v2.0** 打通了 `ngspice-47` 物理仿真、嘉立创 EDA 专业版 CLI、红队审计与视觉审板全闭环——不仅能从零设计，还能在 SHA-256 零改动原件的前提下直接接管野生多页 `.eprj3` 老工程，把 14 项暗雷一轮清零。”
+  > **AFE-Pilot v3.0.0** 打通了无模板原生 `.eprj3` 网表直译 `ngspice-47` 仿真、Middlebrook 容性稳定性自愈、决策账本与 S4 诚实置信度全闭环——不仅 6 秒离线复现完整 Golden Demo，还能在 SHA-256 零改动原件的前提下直接接管野生多页 `.eprj3` 老工程并保证 0 越界改动。”
 
 ---
 
@@ -60,7 +60,7 @@
 ---
 
 ## 录屏前检查清单（Pre-Flight Check）
-- [ ] 确认 `.venv\Scripts\pytest.exe -v` 全部 92 项全绿通过；
-- [ ] 确认已执行 `.venv\Scripts\python.exe -m engine.dashboard_gen` 刷新最新 7-Tab `outputs/dashboard.html`；
+- [ ] 确认 `.venv\Scripts\pytest.exe -v` 全部 128 项全绿通过且 `git status -s` 零脏文件；
+- [ ] 确认已执行 `.venv\Scripts\python.exe -m engine.afe_demo golden` 与 `.venv\Scripts\python.exe -m engine.dashboard_gen` 刷新最新 `outputs/golden_demo_report.html` 与 3 图 `outputs/dashboard.html`；
 - [ ] 浏览器打开 `outputs/dashboard.html` 依次点击 7 个 Tab 与放大灯箱确认全部图片加载清晰；
 - [ ] 终端清屏（`cls`），预备好 `wild_eprj3_bench`、`mutation_benchmark` 与 `pytest -v` 命令历史记录。
