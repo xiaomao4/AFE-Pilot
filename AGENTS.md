@@ -1,4 +1,4 @@
-# AFE-Pilot v2.0 多厂商 Agent 仓库操作强制规范（AGENTS.md）
+# AFE-Pilot v3.0.0 多厂商 Agent 仓库操作强制规范（AGENTS.md）
 
 本文件适用于所有接入本仓库的 AI Agent 宿主与框架（**Claude Code / Codex / Trae / Qoder / Antigravity / Cline / Roo Code**），规范 **MCP 工具调用、嘉立创 EDA 专业版（JLCEDA Pro）CLI 控制与 `ngspice` 物理仿真闭环** 的强制边界。
 
@@ -27,7 +27,18 @@
 
 ### 0.2 无 MCP 宿主时的等价 CLI 兜底命令
 ```powershell
-# 查看全部 MCP 工具定义
+# 3 分钟纯离线 Golden Demo 与环境一键体检（v3.0.0）
+.venv\Scripts\python.exe -m engine.afe_demo golden
+.venv\Scripts\python.exe -m engine.afe_doctor
+
+# S2 容性稳定性 / S3 留出集 / AST 代码变异 / 物理审计 / 社区盲测指纹冻结
+.venv\Scripts\python.exe -m engine.stability_analyzer
+.venv\Scripts\python.exe -m engine.holdout_eval_suite
+.venv\Scripts\python.exe -m engine.physics_mutation_audit
+.venv\Scripts\python.exe -m engine.physical_audit_report
+.venv\Scripts\python.exe -m engine.community_blind_bench --freeze
+
+# 查看全部 14 个冻结 MCP 工具定义
 .venv\Scripts\python.exe -m engine.mcp_server --list-tools
 
 # 帕累托寻优（含国产平替与 SMT 换料费） / SPICE 自愈 / 软硬校准 / 红队审计 / 存量 .eprj3 重构 / 离线看板 / 动态入库 / 版图寄生反标 / 实板故障反演 / ADC 反冲缓冲

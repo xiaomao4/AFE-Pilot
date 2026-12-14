@@ -91,9 +91,9 @@ def test_dashboard_html_includes_phase6b_to_8a_assets_and_zero_leaks(tmp_path: P
         repo_root=PROJECT_ROOT,
         out_html=tmp_path / "dashboard.html",
         embed_images=False,
-        pytest_passed_count=73,
+        pytest_passed_count=128,
     )
-    assert tmp_html.exists() and tmp_html.stat().st_size > 30_000
+    assert tmp_html.exists() and tmp_html.stat().st_size > 15_000
 
     prod_html_path = PROJECT_ROOT / "outputs" / "dashboard.html"
     assert prod_html_path.exists()
@@ -123,9 +123,9 @@ def test_dashboard_html_includes_phase6b_to_8a_assets_and_zero_leaks(tmp_path: P
     m_pass = re.search(r"(\d+)\s*/\s*(\d+)\s*PASS", html_text)
     assert m_pass is not None and int(m_pass.group(1)) >= 73 and m_pass.group(1) == m_pass.group(2)
 
-    # Verify every <img src="..."> in outputs/dashboard.html resolves to an existing file
-    imgs = [s for s in IMG_SRC_RE.findall(html_text) if not s.startswith("data:")]
-    assert len(imgs) >= 10
+    # S7 subtraction: strictly 3 killer <img> charts, all resolving to valid PNGs
+    imgs = [s for s in IMG_SRC_RE.findall(html_text) if s and not s.startswith("data:")]
+    assert len(imgs) == 3
     for src in imgs:
         resolved = (prod_html_path.parent / src).resolve()
         assert resolved.exists(), f"Broken image link in dashboard.html: {src!r} -> {resolved}"

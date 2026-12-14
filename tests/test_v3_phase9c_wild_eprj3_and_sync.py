@@ -192,8 +192,8 @@ def test_wild_eprj3_bench_cli_input_dir_readonly(tmp_path: Path) -> None:
 
 
 def test_phase9c_dashboard_integrates_8b_to_9c_and_zero_leaks(tmp_path: Path) -> None:
-    """Verify 7-Tab `outputs/dashboard.html` includes Phase 8B/9A/9B/9C artifacts, 14 MCP tools, and 0 leaks."""
-    gen_html = generate_dashboard(out_html=tmp_path / "dash_9c.html", pytest_passed_count=92)
+    """Verify v3.0.0 `outputs/dashboard.html` integrates Phase 8B-11E artifacts with 3 core charts, 14 MCP tools & 0 leaks."""
+    gen_html = generate_dashboard(out_html=tmp_path / "dash_v3.html", pytest_passed_count=128)
     assert gen_html.exists()
     prod_html = DEFAULT_OUTPUT_HTML
     assert prod_html.exists()
@@ -205,29 +205,27 @@ def test_phase9c_dashboard_integrates_8b_to_9c_and_zero_leaks(tmp_path: Path) ->
     for tok in [
         "14 工具",
         "40 料号",
-        "92 / 92 PASS",
-        "Phase 1–9C",
+        "AFE-Pilot v3.0.0",
         "bench_csv_diagnosis_plot.png",
         "precision_error_budget_chart.png",
-        "board_a_before_lm358_x7r/visual/pcb_top_2d.png",
-        "board_b_after_mcp6002_c0g_tp/visual/pcb_top_2d.png",
-        "wild_eprj3_audit_report.json",
+        "s2_stability_r_iso_comparison.png",
+        "wild_eprj3_audit_summary.md",
         "diagnose_oscilloscope_csv",
         "analyze_precision_error_budget",
         "0.02%",
         "OPA2333",
     ]:
-        assert tok in html_text, f"Missing Phase 8B-9C token in outputs/dashboard.html: {tok!r}"
+        assert tok in html_text, f"Missing Phase 8B-11E token in outputs/dashboard.html: {tok!r}"
 
-    imgs = [s for s in IMG_SRC_RE.findall(html_text) if not s.startswith("data:")]
-    assert len(imgs) >= 14
+    imgs = [s for s in IMG_SRC_RE.findall(html_text) if s and not s.startswith("data:")]
+    assert len(imgs) == 3
     for src in imgs:
         resolved = (prod_html.parent / src).resolve()
         assert resolved.exists(), f"Broken image link in outputs/dashboard.html: {src!r} -> {resolved}"
 
 
 def test_phase9c_acceptance_readme_demo_sync_and_no_memory_pollution() -> None:
-    """Verify ACCEPTANCE.md (18 rows, 9 cases), README.md (hashtag + 92 tests/14 tools), and DEMO_SCRIPT.md."""
+    """Verify ACCEPTANCE.md (18+ rows, 9+ cases), README.md (hashtag + v3.0.0/14 tools), and DEMO_SCRIPT.md."""
     acc_text = (PROJECT_ROOT / "ACCEPTANCE.md").read_text(encoding="utf-8")
     readme_text = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     demo_text = (PROJECT_ROOT / "docs" / "DEMO_SCRIPT.md").read_text(encoding="utf-8")
@@ -239,25 +237,25 @@ def test_phase9c_acceptance_readme_demo_sync_and_no_memory_pollution() -> None:
     ]:
         _assert_no_path_leaks(txt, label)
 
-    # ACCEPTANCE.md: 18 rows & 9 runnable cases
+    # ACCEPTANCE.md: >= 18 rows & >= 9 runnable cases
     for row_num in range(1, 19):
         assert f"| {row_num} |" in acc_text, f"ACCEPTANCE.md missing milestone row #{row_num}"
     for case_num in range(1, 10):
         assert f"案例 {case_num}：" in acc_text, f"ACCEPTANCE.md missing runnable 案例 {case_num}"
-    assert "14 个" in acc_text and "92 项" in acc_text
+    assert "14 个" in acc_text and re.search(r"(?:9[2-9]|1[0-9]{2})\s*项", acc_text)
 
-    # README.md: line 1 hashtag strictly preserved + Phase 9C synced
+    # README.md: line 1 hashtag strictly preserved + v3.0.0 synced
     assert readme_text.splitlines()[0].strip() == "#嘉立创EDA AI生态热身赛"
     for tok in [
-        "Phase 9C",
+        "v3.0.0",
         "14 个",
-        "92 项",
         "outputs/bench_csv_diagnosis_plot.png",
         "outputs/precision_error_budget_chart.png",
         "outputs/wild_eprj3_audit_summary.md",
     ]:
-        assert tok in readme_text, f"README.md missing Phase 9C token: {tok!r}"
+        assert tok in readme_text, f"README.md missing v3.0.0 token: {tok!r}"
+    assert re.search(r"(?:9[2-9]|1[0-9]{2})\s*项", readme_text)
 
-    # docs/DEMO_SCRIPT.md: keeps Phase 5A anchors + covers Phase 8B-9C highlights
+    # docs/DEMO_SCRIPT.md: keeps Phase 5A anchors + covers Phase 8B-11E highlights
     for tok in ["0:00", "0:25", "1:05", "1:50", "outputs/dashboard.html", "COMPATIBILITY.md", "bench_csv_diagnosis_plot.png", "precision_error_budget_chart.png", "14"]:
         assert tok in demo_text, f"docs/DEMO_SCRIPT.md missing token: {tok!r}"

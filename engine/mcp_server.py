@@ -161,6 +161,24 @@ def _tool_query_engineering_memory(args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _s4_env(
+    evidence_type: str,
+    *,
+    opamp: str | None = None,
+    heuristic: bool = False,
+    extra_note: str | None = None,
+) -> dict[str, Any]:
+    from engine.confidence_layer import build_confidence_envelope
+
+    return build_confidence_envelope(
+        evidence_type=evidence_type,
+        opamp=opamp,
+        heuristic=heuristic,
+        extra_note=extra_note,
+        compact=True,
+    )
+
+
 def _tool_parse_afe_spec(args: dict[str, Any]) -> dict[str, Any]:
     from engine.spec_parser import parse_fuzzy_requirement
 
@@ -242,6 +260,10 @@ def _tool_explore_pareto_candidates(args: dict[str, Any]) -> dict[str, Any]:
             "summary_md": _rel_or_name(out_dir / "pareto_summary.md"),
             "frontier_png": _rel_or_name(out_dir / "pareto_frontier.png"),
         },
+        "confidence_envelope": _s4_env(
+            "simulation",
+            opamp=str((rep.get("recommendation") or {}).get("opamp") or "MCP6002"),
+        ),
     }
 
 
@@ -376,6 +398,7 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
         "checks": sim_rep.get("checks") or {},
         "failure_codes": sim_rep.get("failure_codes") or [],
         "model_provenance": _compact_prov(str(res["final_opamp"])),
+        "confidence_envelope": _s4_env("simulation", opamp=str(res["final_opamp"])),
         "artifacts": {
             "circuit_params_json": _rel_or_name(out_dir / "outputs" / "circuit_params.json"),
             "sim_report_json": _rel_or_name(sim_rep_p),
@@ -489,6 +512,7 @@ def _tool_audit_and_refactor_eprj3(args: dict[str, Any]) -> dict[str, Any]:
         "format_validate_ok": after["format_validate"]["ok"],
         "patches_applied_count": len(rep["patches_applied"]),
         "memory_recorded_ids": rep["memory_recorded_ids"],
+        "confidence_envelope": _s4_env("simulation", opamp=str(after["extracted_summary"]["opamp"])),
         "artifacts": {
             "report_json": _rel_or_name(out_dir / "audit_refactor_report.json"),
             "summary_md": _rel_or_name(out_dir / "audit_refactor_summary.md"),
@@ -859,6 +883,7 @@ def _tool_design_adc_kickback_filter(args: dict[str, Any]) -> dict[str, Any]:
             "bench_verification_required": prov.get("bench_verification_required"),
         },
         "improvement": rep["improvement"],
+        "confidence_envelope": _s4_env("simulation", opamp=str(prov.get("part_name") or spec.opamp)),
         "iterations_evaluated": len(rep.get("iterations") or []),
         "artifacts": {
             "report_json": _rel_or_name(out_dir / "adc_kickback_report.json"),
@@ -1006,6 +1031,11 @@ def _tool_analyze_precision_error_budget(args: dict[str, Any]) -> dict[str, Any]
         "r_scale_factor": rep.get("r_scale_factor"),
         "noise_budget": rep.get("noise_budget"),
         "thermal_drift_budget": tdb_slim,
+        "confidence_envelope": _s4_env(
+            "closed_form_calc",
+            opamp=str(rep.get("opamp") or "MCP6002"),
+            extra_note="0.02% RSS vs ngspice .noise is white-noise code self-consistency (no 1/f flicker modeled); bench verification required.",
+        ),
         "artifacts": {
             "report_json": _rel_or_name(out_json),
             "chart_png": _rel_or_name(out_png),

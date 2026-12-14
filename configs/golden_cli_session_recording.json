@@ -1,0 +1,68 @@
+{
+  "schema_version": "3.0.0",
+  "payload_sha256": "56a9110dcc193f03a0ede78a493482991d170c119618dab52e487e4ad63ebec3",
+  "recording": {
+    "recorded_at_utc": "2026-12-14T09:42:48.022985+00:00",
+    "editor_product": "JLCEDA Pro (lceda-pro)",
+    "editor_version": "4.1.126",
+    "execution_mode": "REPLAY_RECORDED_SESSION",
+    "source_project_label": "s2r-board-b-mcp6002-tp (sanitized isolated clone)",
+    "session_provenance": {
+      "distinct_dual_sessions_verified": true,
+      "session_1_id": "4fd427d3-e8c1-477f-8b99-9b5f03056f9a",
+      "session_2_id": "f19d910e-07d7-4263-b36c-a2aefa61020a",
+      "session_1_destroyed_verified": true,
+      "session_2_destroyed_verified": true,
+      "format_validate_ok": true
+    },
+    "patches_applied": [
+      {
+        "action": "UPDATE_VALUE",
+        "designator": "R_F",
+        "new_value": "270kΩ"
+      }
+    ],
+    "before_netlist_summary": {
+      "source_kind": "live_cli_getNetlist_JLCEDA",
+      "component_count": 22,
+      "spice_element_count": 22,
+      "spice_gain_vv": 49.4394,
+      "spice_thd_pct": 0.1293
+    },
+    "after_netlist_summary": {
+      "source_kind": "live_cli_getNetlist_JLCEDA",
+      "component_count": 22,
+      "spice_element_count": 22,
+      "spice_gain_vv": 40.6312,
+      "spice_thd_pct": 0.1292
+    },
+    "semantic_netlist_diff": {
+      "schema_version": "3.0.0",
+      "intent_guard_applied": true,
+      "diff_pass": true,
+      "summary_counts": {
+        "added_components": 0,
+        "removed_components": 0,
+        "value_or_part_changed": 1,
+        "net_connectivity_changes": 0,
+        "unexpected_mutations": 0
+      },
+      "added_components": [],
+      "removed_components": [],
+      "value_or_part_changed": [
+        {
+          "designator": "R_F",
+          "changes": {
+            "raw_value": {
+              "before": "330kΩ",
+              "after": "270kΩ"
+            }
+          }
+        }
+      ],
+      "net_connectivity_changes": [],
+      "unexpected_mutations": []
+    },
+    "source_immutable_verified": true
+  }
+}
