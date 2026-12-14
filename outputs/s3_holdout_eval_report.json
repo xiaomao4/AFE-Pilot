@@ -1,0 +1,420 @@
+{
+  "schema_version": "3.0.0",
+  "generated_at_utc": "2026-12-14T09:11:31.074773+00:00",
+  "holdout_seed": 20261214,
+  "execution_order_shuffled": true,
+  "total_cases": 28,
+  "fault_cases_count": 16,
+  "healthy_cases_count": 12,
+  "confusion_matrix": {
+    "TP": 16,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0
+  },
+  "metrics": {
+    "recall_pct": 100.0,
+    "recall_wilson_95ci_pct": [
+      80.64,
+      100.0
+    ],
+    "precision_pct": 100.0,
+    "precision_wilson_95ci_pct": [
+      80.64,
+      100.0
+    ],
+    "false_positive_rate_pct": 0.0,
+    "fpr_wilson_95ci_pct": [
+      0.0,
+      24.25
+    ],
+    "specificity_pct": 100.0,
+    "f1_score_pct": 100.0
+  },
+  "total_duration_s": 5.64,
+  "cases": [
+    {
+      "case_id": "HF01",
+      "category": "native_wiring",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Swapped IN+/IN- pins on MCP6002 native .eprj3",
+      "engine": "netlist_translator + ngspice-47",
+      "codes": [
+        "TOPOLOGY_LATCHUP_OR_OPEN_LOOP",
+        "CLIPPING_HIGH_RAIL"
+      ],
+      "evidence": "status=FAIL codes=['TOPOLOGY_LATCHUP_OR_OPEN_LOOP', 'CLIPPING_HIGH_RAIL']",
+      "duration_s": 0.099
+    },
+    {
+      "case_id": "HF02",
+      "category": "native_wiring",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Open feedback wire R_f on 2-page mixed-signal .eprj3",
+      "engine": "netlist_translator + ngspice-47",
+      "codes": [
+        "TOPOLOGY_LATCHUP_OR_OPEN_LOOP",
+        "CLIPPING_HIGH_RAIL"
+      ],
+      "evidence": "status=FAIL stubs=12 codes=['TOPOLOGY_LATCHUP_OR_OPEN_LOOP', 'CLIPPING_HIGH_RAIL']",
+      "duration_s": 0.105
+    },
+    {
+      "case_id": "HF03",
+      "category": "native_wiring",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Open lower virtual-ground divider arm R_bias2",
+      "engine": "netlist_translator + ngspice-47",
+      "codes": [
+        "TOPOLOGY_LATCHUP_OR_OPEN_LOOP",
+        "CLIPPING_HIGH_RAIL"
+      ],
+      "evidence": "status=FAIL vout_dc=None codes=['TOPOLOGY_LATCHUP_OR_OPEN_LOOP', 'CLIPPING_HIGH_RAIL']",
+      "duration_s": 0.118
+    },
+    {
+      "case_id": "HF04",
+      "category": "native_wiring",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Broken inter-stage net S1_OUT -> R_sk1 alias typo",
+      "engine": "netlist_translator + ngspice-47",
+      "codes": [
+        "TOPOLOGY_LATCHUP_OR_OPEN_LOOP"
+      ],
+      "evidence": "status=FAIL gain=None codes=['TOPOLOGY_LATCHUP_OR_OPEN_LOOP']",
+      "duration_s": 0.099
+    },
+    {
+      "case_id": "HF05",
+      "category": "passive_and_dielectric",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Shorthand 47n X5R Class-II cap in Sallen-Key filter",
+      "engine": "project_auditor + ngspice-47",
+      "codes": [
+        "MC_YIELD_LOW",
+        "FILTER_CAP_DIELECTRIC_X7R",
+        "FILTER_CAP_DIELECTRIC_X7R"
+      ],
+      "evidence": "overall=FAIL defects=['MC_YIELD_LOW', 'FILTER_CAP_DIELECTRIC_X7R', 'FILTER_CAP_DIELECTRIC_X7R']",
+      "duration_s": 0.375
+    },
+    {
+      "case_id": "HF06",
+      "category": "passive_and_dielectric",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Gain resistor Rf/Rg order-of-magnitude swap saturating 5V rail",
+      "engine": "ngspice-47 + verify_sim",
+      "codes": [
+        "GAIN_ERROR_HIGH",
+        "GBW_INSUFFICIENT",
+        "CLIPPING_HIGH_RAIL",
+        "CLIPPING_LOW_RAIL",
+        "VOUT_PP_COMPRESSED",
+        "THD_EXCESSIVE"
+      ],
+      "evidence": "sim=FAIL (gain=679.774705, fc=None, thd=37.9607%), rt=PASS(100)",
+      "duration_s": 0.1
+    },
+    {
+      "case_id": "HF07",
+      "category": "passive_and_dielectric",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Sallen-Key filter R_sk1/R_sk2 10x shift collapsing fc",
+      "engine": "ngspice-47 + verify_sim",
+      "codes": [
+        "FC_ERROR_HIGH"
+      ],
+      "evidence": "sim=FAIL (gain=24.865947, fc=None, thd=0.095%), rt=PASS(100)",
+      "duration_s": 0.07
+    },
+    {
+      "case_id": "HF08",
+      "category": "supply_and_headroom",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "OPA2188 (vcc_min=4.0V) under-voltage on 3.3V rail",
+      "engine": "red_team_critic",
+      "codes": [
+        "OPAMP_SUPPLY_VIOLATION"
+      ],
+      "evidence": "verdict=REJECT codes=['OPAMP_SUPPLY_VIOLATION']",
+      "duration_s": 0.004
+    },
+    {
+      "case_id": "HF09",
+      "category": "supply_and_headroom",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "TL072 (vcc_min=7.0V) under-voltage on 5.0V rail",
+      "engine": "red_team_critic",
+      "codes": [
+        "OPAMP_SUPPLY_VIOLATION"
+      ],
+      "evidence": "verdict=REJECT codes=['OPAMP_SUPPLY_VIOLATION']",
+      "duration_s": 0.004
+    },
+    {
+      "case_id": "HF10",
+      "category": "supply_and_headroom",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "LM358 single-supply 3.3V top-rail clipping (VOH=1.8V)",
+      "engine": "ngspice-47 + red_team",
+      "codes": [
+        "CLIPPING_HIGH_RAIL",
+        "VOUT_PP_COMPRESSED",
+        "THD_EXCESSIVE",
+        "NON_R2R_LARGE_SWING_RISK"
+      ],
+      "evidence": "sim=FAIL (gain=49.497128, fc=None, thd=38.5216%), rt=REJECT(65)",
+      "duration_s": 0.209
+    },
+    {
+      "case_id": "HF11",
+      "category": "decap_and_testability",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "2-page .eprj3 missing analog-page decoupling cap C_DEC",
+      "engine": "project_auditor",
+      "codes": [
+        "MISSING_DECOUPLING_CAP"
+      ],
+      "evidence": "overall=FAIL defects=['MISSING_DECOUPLING_CAP']",
+      "duration_s": 0.353
+    },
+    {
+      "case_id": "HF12",
+      "category": "decap_and_testability",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "PCB decoupling cap placed 9.8 mm (> 5.0 mm) from U1 VCC",
+      "engine": "visual_auditor",
+      "codes": [],
+      "evidence": "status=FAIL score=None codes=[]",
+      "duration_s": 0.001
+    },
+    {
+      "case_id": "HF13",
+      "category": "decap_and_testability",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "Unannotated test point silkscreen U? instead of TP_*",
+      "engine": "project_auditor",
+      "codes": [
+        "TEST_POINT_BAD_DESIGNATOR",
+        "MISSING_TEST_POINTS",
+        "UNANNOTATED_DESIGNATOR",
+        "TEST_POINT_BAD_SILKSCREEN_REF",
+        "VISUAL_MISSING_TEST_POINTS"
+      ],
+      "evidence": "overall=FAIL defects=['TEST_POINT_BAD_DESIGNATOR', 'MISSING_TEST_POINTS', 'UNANNOTATED_DESIGNATOR', 'TEST_POINT_BAD_SILKSCREEN_REF', 'VISUAL_MISSING_TEST_POINTS']",
+      "duration_s": 0.482
+    },
+    {
+      "case_id": "HF14",
+      "category": "stability_and_adc",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "MCP6002 direct 8.2 nF capacitive load instability (R_iso=0)",
+      "engine": "stability_analyzer (ngspice-47)",
+      "codes": [
+        "CAP_LOAD_LOW_PHASE_MARGIN"
+      ],
+      "evidence": "PM=20.1deg overshoot=55.26%",
+      "duration_s": 0.13
+    },
+    {
+      "case_id": "HF15",
+      "category": "stability_and_adc",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "OPA2333 calibrated Ro=360ohm direct 4.7 nF instability",
+      "engine": "stability_analyzer (ngspice-47)",
+      "codes": [
+        "CAP_LOAD_LOW_PHASE_MARGIN"
+      ],
+      "evidence": "PM=23.64deg overshoot=48.54%",
+      "duration_s": 0.127
+    },
+    {
+      "case_id": "HF16",
+      "category": "stability_and_adc",
+      "expected_defective": true,
+      "predicted_defective": true,
+      "outcome": "TP",
+      "description": "ADS1115 undersized 1.0 nF charge bucket (>0.5 LSB error)",
+      "engine": "adc_driver_loop (ngspice-47)",
+      "codes": [
+        "ADC_KICKBACK_UNSETTLED"
+      ],
+      "evidence": "err=29.364 LSB droop=34.382 mV",
+      "duration_s": 0.066
+    },
+    {
+      "case_id": "HH01",
+      "category": "healthy_native_wiring",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy wired MCP6002 5V C0G .eprj3",
+      "engine": "netlist_translator + ngspice-47",
+      "codes": [],
+      "evidence": "status=PASS thd=0.1082%",
+      "duration_s": 0.141
+    },
+    {
+      "case_id": "HH02",
+      "category": "healthy_native_wiring",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy 2-page European-shorthand TP5552 mixed-signal .eprj3",
+      "engine": "netlist_translator + ngspice-47",
+      "codes": [],
+      "evidence": "status=PASS stubs=12 thd=0.1082%",
+      "duration_s": 0.227
+    },
+    {
+      "case_id": "HH03",
+      "category": "healthy_multirail",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy 3.3V OPA2333 zero-drift C0G + X7R-decap AFE",
+      "engine": "ngspice-47 + red_team",
+      "codes": [],
+      "evidence": "sim=PASS (gain=20.057186, fc=None, thd=0.0727%), rt=PASS(100)",
+      "duration_s": 0.18
+    },
+    {
+      "case_id": "HH04",
+      "category": "healthy_multirail",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy 5.0V domestic GS8552 zero-drift precision AFE",
+      "engine": "ngspice-47 + red_team",
+      "codes": [],
+      "evidence": "sim=PASS (gain=24.972959, fc=None, thd=0.0935%), rt=PASS(100)",
+      "duration_s": 0.078
+    },
+    {
+      "case_id": "HH05",
+      "category": "healthy_multirail",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy 5.0V domestic COS722 rail-to-rail AFE",
+      "engine": "ngspice-47 + red_team",
+      "codes": [],
+      "evidence": "sim=PASS (gain=9.996432, fc=None, thd=0.0526%), rt=PASS(100)",
+      "duration_s": 0.092
+    },
+    {
+      "case_id": "HH06",
+      "category": "healthy_multirail",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy 5.0V ultra-low-noise OPA2376 precision AFE",
+      "engine": "ngspice-47 + red_team",
+      "codes": [],
+      "evidence": "sim=PASS (gain=49.521638, fc=None, thd=0.025%), rt=PASS(100)",
+      "duration_s": 0.073
+    },
+    {
+      "case_id": "HH07",
+      "category": "healthy_multirail",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy 10.0V-span NE5532 within valid [10V, 30V] rail",
+      "engine": "ngspice-47 + red_team",
+      "codes": [],
+      "evidence": "sim=PASS (gain=9.995511, fc=None, thd=0.0526%), rt=PASS(100)",
+      "duration_s": 0.086
+    },
+    {
+      "case_id": "HH08",
+      "category": "healthy_multipage_eprj3",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Healthy 2-page dual-supply (+5V/VEE/AGND) OPA2333 .eprj3",
+      "engine": "project_auditor + ngspice-47",
+      "codes": [],
+      "evidence": "overall=PASS defects=0",
+      "duration_s": 0.403
+    },
+    {
+      "case_id": "HH09",
+      "category": "healthy_pcb_layout",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "Clean 2-layer PCB with C_DEC 2.6 mm from U1 VCC",
+      "engine": "visual_auditor",
+      "codes": [],
+      "evidence": "status=PASS score=None",
+      "duration_s": 0.001
+    },
+    {
+      "case_id": "HH10",
+      "category": "healthy_stability_adc",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "MCP6002 + 10 nF compensated with E24 R_iso = 47 ohm",
+      "engine": "stability_analyzer (ngspice-47)",
+      "codes": [],
+      "evidence": "PM=60.38deg overshoot=7.43%",
+      "duration_s": 0.128
+    },
+    {
+      "case_id": "HH11",
+      "category": "healthy_stability_adc",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "OPA2376 + 4.7 nF compensated with E24 R_iso = 68 ohm",
+      "engine": "stability_analyzer (ngspice-47)",
+      "codes": [],
+      "evidence": "PM=79.67deg overshoot=0.0%",
+      "duration_s": 0.135
+    },
+    {
+      "case_id": "HH12",
+      "category": "healthy_stability_adc",
+      "expected_defective": false,
+      "predicted_defective": false,
+      "outcome": "TN",
+      "description": "12-bit SAR ADC joint-optimal RC buffer (<0.5 LSB & PM>=45deg)",
+      "engine": "adc_driver_loop + stability_analyzer",
+      "codes": [],
+      "evidence": "R=22.0ohm C=220nF err=0.417LSB PM=79.57deg",
+      "duration_s": 1.678
+    }
+  ]
+}

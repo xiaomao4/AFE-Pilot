@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import shutil
 from pathlib import Path
 
 from engine.afe_loop import run_afe_loop
@@ -29,16 +30,19 @@ from engine.pareto_explorer import DEFAULT_PARETO_JSON, DEFAULT_PARETO_PNG, plot
 from engine.red_team_critic import DEFAULT_RED_TEAM_REPORT, run_red_team_audit
 
 
-def test_pareto_frontier_png_regenerated_cleanly() -> None:
+def test_pareto_frontier_png_regenerated_cleanly(tmp_path: Path) -> None:
     rep = json.loads(DEFAULT_PARETO_JSON.read_text(encoding="utf-8"))
-    out = plot_pareto_frontier(rep, DEFAULT_PARETO_PNG)
+    out = plot_pareto_frontier(rep, tmp_path / "pareto_frontier.png")
     assert out.exists() and out.stat().st_size > 20_000
+    assert DEFAULT_PARETO_PNG.exists() and DEFAULT_PARETO_PNG.stat().st_size > 20_000
 
 
-def test_firmware_calibration_driver_and_sub_0p05pct_error() -> None:
+def test_firmware_calibration_driver_and_sub_0p05pct_error(tmp_path: Path) -> None:
+    fw_dir = tmp_path / "firmware"
+    cal_rep_path = tmp_path / "calibration_report.json"
     rep = generate_calibration_bundle(
-        firmware_dir=DEFAULT_FIRMWARE_DIR,
-        cal_report_path=DEFAULT_CAL_REPORT_PATH,
+        firmware_dir=fw_dir,
+        cal_report_path=cal_rep_path,
     )
     assert rep["status"] == "PASS"
     v = rep["verification"]
@@ -48,18 +52,19 @@ def test_firmware_calibration_driver_and_sub_0p05pct_error() -> None:
     assert v["error_reduction_ratio"] >= 20.0
 
     # Verify generated C99 header/source & Python driver exist with ADS1115 & calibration symbols
-    h_text = (DEFAULT_FIRMWARE_DIR / "afe_cal_driver.h").read_text(encoding="utf-8")
-    c_text = (DEFAULT_FIRMWARE_DIR / "afe_cal_driver.c").read_text(encoding="utf-8")
-    py_text = (DEFAULT_FIRMWARE_DIR / "afe_cal_driver.py").read_text(encoding="utf-8")
+    h_text = (fw_dir / "afe_cal_driver.h").read_text(encoding="utf-8")
+    c_text = (fw_dir / "afe_cal_driver.c").read_text(encoding="utf-8")
+    py_text = (fw_dir / "afe_cal_driver.py").read_text(encoding="utf-8")
 
     assert "AFE_ADS1115_CONFIG_WORD" in h_text
     assert "AFE_GAIN_CORRECTION_FACTOR" in h_text
     assert "afe_recover_input_from_raw" in h_text and "afe_recover_input_from_raw" in c_text
     assert "recover_input_from_raw" in py_text
+    assert cal_rep_path.exists()
     assert DEFAULT_CAL_REPORT_PATH.exists()
 
 
-def test_eda_bridge_test_points_forced_tp_designators_and_debug_manual() -> None:
+def test_eda_bridge_test_points_forced_tp_designators_and_debug_manual(tmp_path: Path) -> None:
     catalog = load_parts_catalog()
     params = json.loads((PROJECT_ROOT / "outputs" / "circuit_params.json").read_text(encoding="utf-8"))
 
@@ -91,22 +96,28 @@ def test_eda_bridge_test_points_forced_tp_designators_and_debug_manual() -> None
     pcb_des = {c["designator"] for c in pcb_tp["components"]}
     assert {"TP_VBIAS", "TP_S1", "TP_VOUT", "TP_GND"}.issubset(pcb_des)
 
-    # 3. Generate bench bring-up & troubleshooting manual
-    manual_res = generate_debug_manual(out_md_path=DEFAULT_DEBUG_MANUAL_PATH)
-    md = DEFAULT_DEBUG_MANUAL_PATH.read_text(encoding="utf-8")
+    # 3. Generate bench bring-up & troubleshooting manual (isolated in tmp_path)
+    out_manual = tmp_path / "debug_manual.md"
+    manual_res = generate_debug_manual(out_md_path=out_manual)
+    md = out_manual.read_text(encoding="utf-8")
     for required_token in ("TP_VBIAS", "TP_S1", "TP_VOUT", "TP_GND", "C2906768", "2.500 V", "ADS1115", "flowchart TD"):
         assert required_token in md, f"Missing expected debug manual token: {required_token}"
     assert len(manual_res["test_points"]) == 4
+    assert DEFAULT_DEBUG_MANUAL_PATH.exists()
 
 
-def test_red_team_critic_catches_x7r_filter_cap_and_passes_clean_design() -> None:
+def test_red_team_critic_catches_x7r_filter_cap_and_passes_clean_design(tmp_path: Path) -> None:
     catalog = load_parts_catalog()
     params = json.loads((PROJECT_ROOT / "outputs" / "circuit_params.json").read_text(encoding="utf-8"))
     sim_rep = json.loads((PROJECT_ROOT / "outputs" / "sim_report.json").read_text(encoding="utf-8"))
-    cal_rep = generate_calibration_bundle()
+    cal_rep = generate_calibration_bundle(
+        firmware_dir=tmp_path / "cal_fw",
+        cal_report_path=tmp_path / "cal_report.json",
+    )
     sch_tp = plan_zoned_layout(params, catalog, enable_test_points=True)
 
     # 1. Clean design with C0G filter caps, MCP6002 R2R, verified cal, and TP_* -> PASS (100/100)
+    rt_out_path = tmp_path / "red_team_report.json"
     clean_audit = run_red_team_audit(
         params,
         sim_report=sim_rep,
@@ -114,10 +125,12 @@ def test_red_team_critic_catches_x7r_filter_cap_and_passes_clean_design() -> Non
         sch_layout=sch_tp,
         require_high_precision=True,
         require_test_points=True,
-        out_report_path=DEFAULT_RED_TEAM_REPORT,
+        out_report_path=rt_out_path,
     )
     assert clean_audit["verdict"] == "PASS", f"Clean design rejected: {clean_audit['findings']}"
     assert clean_audit["score_100"] == 100
+    assert rt_out_path.exists()
+    assert DEFAULT_RED_TEAM_REPORT.exists()
 
     # 2. Sabotaged design: swap Sallen-Key filter capacitor C_SK1 to X7R + omit cal + bad U2 TP designator
     sabotaged = copy.deepcopy(params)
@@ -135,7 +148,7 @@ def test_red_team_critic_catches_x7r_filter_cap_and_passes_clean_design() -> Non
         require_high_precision=True,
         require_test_points=True,
         record_to_memory=True,
-        memory_path=DEFAULT_MEMORY_PATH,
+        memory_path=tmp_path / "red_team_lessons.json",
     )
     assert bad_audit["verdict"] == "REJECT"
     codes = {f["code"] for f in bad_audit["findings"]}
@@ -205,17 +218,13 @@ def test_long_term_memory_turns_2iter_self_heal_into_1iter_direct_pass(tmp_path:
     assert res_warm["final_opamp"] == "MCP6002"
     assert len(res_warm["memory_trace"]["pre_matched_lesson_ids"]) >= 1
 
-    # Also seed the real repo memory/lessons_learned.json with the same verified SPICE self-heal lesson
-    run_afe_loop(
-        initial_spec=clip_spec,
-        work_dir=tmp_path / "seed_repo_mem" / "work",
-        outputs_dir=tmp_path / "seed_repo_mem" / "out",
-        max_iters=5,
-        use_memory=False,
-    )
-    # Persist both verified lessons (LM358 large-swing self-heal + X7R filter dielectric) in repo memory
+    # Verify idempotent lesson recording against an isolated copy of the repo memory store
+    # (strictly read-only on tracked memory/lessons_learned.json -> zero dirty git files!)
     from engine.memory_store import record_lesson
 
+    assert DEFAULT_MEMORY_PATH.exists()
+    repo_mem_copy = tmp_path / "repo_lessons_copy.json"
+    shutil.copyfile(DEFAULT_MEMORY_PATH, repo_mem_copy)
     record_lesson(
         lesson_id="spice_self_heal_avoid_lm358_single_supply_large_swing",
         source="spice_self_heal",
@@ -227,8 +236,9 @@ def test_long_term_memory_turns_2iter_self_heal_into_1iter_direct_pass(tmp_path:
         },
         root_cause="LM358 clips near Vcc-1.5V (~3.5V on 5V rail) under large single-supply swings; MCP6002 resolves clipping.",
         avoidance_action={"avoid_opamps": ["LM358"], "prefer_opamp": "MCP6002"},
-        store_path=DEFAULT_MEMORY_PATH,
+        store_path=repo_mem_copy,
     )
-    assert DEFAULT_MEMORY_PATH.exists()
+    copied_mem = load_memory_store(repo_mem_copy)
+    assert len(copied_mem["lessons"]) >= 2
     repo_mem = load_memory_store(DEFAULT_MEMORY_PATH)
     assert len(repo_mem["lessons"]) >= 2

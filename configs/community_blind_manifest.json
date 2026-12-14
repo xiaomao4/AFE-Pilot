@@ -1,0 +1,41 @@
+{
+  "schema_version": "3.0.0",
+  "protocol": "pre_registered_community_blind_benchmark",
+  "status": "PRE_REGISTERED_AWAITING_EXTERNAL_PROJECTS",
+  "frozen_at_utc": "2026-12-14T09:13:21.359372+00:00",
+  "git_head_at_freeze": "5fe23f7244b43b585ff9c4abc72eda44bfea5f9e",
+  "anti_fabrication_policy": "External community .eprj3 projects must be manually registered with real source_url, spdx_license, archive_sha256, and human_ground_truth_labels before running --run. Never fabricate entries.",
+  "frozen_ruleset": {
+    "ruleset_fingerprint_sha256": "f6a2ac6792888997accb61cbaf12db82367f33b9cb2fbe4044de1f1cf455e4fa",
+    "file_count": 8,
+    "missing_files": [],
+    "files_sha256": {
+      "engine/project_auditor.py": "d268bebb72a36e850f83cb1c2d14c084c68776fb25ac31de6290b18911014bfa",
+      "engine/red_team_critic.py": "229891cadf34ac3a8d166f1132f54d4e954da2fa89ba315d817dc91c049f0148",
+      "engine/netlist_translator.py": "a72d8ada5acc8e0f81da7ddc476bb5064b6800d250f4af39e7b280962d6c34bb",
+      "engine/stability_analyzer.py": "3f87d665ed783b21bcd9de5121d2501db71749e293e9a2213f2b7d4e9dda0050",
+      "engine/verify_sim.py": "3510416a40d36304c7e72a8c96b86e750587c7521a87c8d6e27337d0451eb148",
+      "engine/calc_afe.py": "f3f6a99801ffe231ed7273c441c9c6edf46506ea7fa49fb05c1283d386501730",
+      "configs/jlc_basic_parts.json": "e801036d7b828a8a90a0c4bc3e0e0c8ccb8f226f98a408426961ac37f7d6893e",
+      "configs/spice_model_provenance.json": "de31fe5cbd47eaae48d3ab2810a2e2a488c7dacaf1ea2897b3827270d6e3b5dd"
+    }
+  },
+  "project_entry_schema": {
+    "project_id": "OSHWHUB_001",
+    "title": "Human-readable open-source board title",
+    "source_url": "https://oshwhub.com/...",
+    "spdx_license": "CERN-OHL-S-2.0 | MIT | CC-BY-SA-4.0",
+    "archive_rel_path": "relative/path/to/board.eprj3",
+    "archive_sha256": "<sha256 of immutable .eprj3 file or canonical folder tree>",
+    "erc_drc_baseline_defects": 0,
+    "human_ground_truth_labels": {
+      "has_analog_defect": true,
+      "expected_defect_codes": [
+        "CLIPPING_HIGH_RAIL",
+        "FILTER_CAP_DIELECTRIC_X7R"
+      ],
+      "reviewer_notes": "Manual schematic review ground truth recorded prior to running AFE-Pilot"
+    }
+  },
+  "projects": []
+}

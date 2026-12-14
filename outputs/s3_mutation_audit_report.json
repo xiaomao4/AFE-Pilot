@@ -1,0 +1,244 @@
+{
+  "schema_version": "3.0.0",
+  "generated_at_utc": "2026-12-14T09:10:55.766870+00:00",
+  "platform": "win32",
+  "engine_type": "python_ast_in_memory_mutator",
+  "mutmut_windows_note": "win32 lacks POSIX os.fork() required by mutmut; deterministic in-memory AST mutator executed with zero disk side effects.",
+  "all_source_files_unchanged": true,
+  "closed_form_oracles": {
+    "all_passed": true,
+    "oracle_count": 6,
+    "results": [
+      {
+        "module": "engine.calc_afe",
+        "passed": true,
+        "hand_gain_vv": 49.5294,
+        "hand_fc_hz": 999.02,
+        "hand_q": 0.70617,
+        "hand_vbias_asym_v": 1.2023
+      },
+      {
+        "module": "engine.error_budget_analyzer",
+        "passed": true,
+        "enbw_hand_hz": 1109.63,
+        "mcp6002_onoise_uv": 49.922,
+        "opa2333_85c_rti_uv": 524.851
+      },
+      {
+        "module": "engine.oscilloscope_parser",
+        "passed": true,
+        "thd_true_pct": 2.5,
+        "thd_measured_pct": 2.4999,
+        "thd_abs_err_pct": 0.0001
+      },
+      {
+        "module": "engine.parasitic_backannotator",
+        "passed": true,
+        "z0_2layer_hand_ohm": 138.27,
+        "c_2layer_hand_pf_per_mm": 0.04104,
+        "c_pad_0805_hand_pf": 0.0552
+      },
+      {
+        "module": "engine.adc_driver_loop + engine.stability_analyzer",
+        "passed": true,
+        "sar_charge_share_droop_mv": 22.523,
+        "middlebrook_2pole_pm_exact_deg": 51.828,
+        "middlebrook_2pole_pm_err_deg": 3e-05
+      },
+      {
+        "module": "engine.verify_sim + engine.red_team_critic",
+        "passed": true,
+        "checked_gates": 10
+      }
+    ]
+  },
+  "summary": {
+    "modules_audited": 8,
+    "functions_audited": 12,
+    "total_mutants": 92,
+    "killed_mutants": 82,
+    "survived_mutants": 10,
+    "mutation_kill_rate_pct": 89.13,
+    "gate_min_kill_rate_pct": 85.0,
+    "gate_passed": true,
+    "duration_s": 1.006
+  },
+  "per_module": [
+    {
+      "module": "engine.calc_afe",
+      "functions": [
+        "select_bias_divider",
+        "select_stage1_gain_resistors",
+        "select_sallen_key_butterworth"
+      ],
+      "total_mutants": 24,
+      "killed": 18,
+      "survived": 6,
+      "kill_rate_pct": 75.0
+    },
+    {
+      "module": "engine.verify_sim",
+      "functions": [
+        "verify_simulation"
+      ],
+      "total_mutants": 10,
+      "killed": 10,
+      "survived": 0,
+      "kill_rate_pct": 100.0
+    },
+    {
+      "module": "engine.error_budget_analyzer",
+      "functions": [
+        "compute_thermal_drift_budget"
+      ],
+      "total_mutants": 10,
+      "killed": 10,
+      "survived": 0,
+      "kill_rate_pct": 100.0
+    },
+    {
+      "module": "engine.oscilloscope_parser",
+      "functions": [
+        "analyze_waveform_channel"
+      ],
+      "total_mutants": 10,
+      "killed": 7,
+      "survived": 3,
+      "kill_rate_pct": 70.0
+    },
+    {
+      "module": "engine.parasitic_backannotator",
+      "functions": [
+        "compute_microstrip_c_pf_per_mm",
+        "_estimate_pad_cap_pf"
+      ],
+      "total_mutants": 14,
+      "killed": 13,
+      "survived": 1,
+      "kill_rate_pct": 92.86
+    },
+    {
+      "module": "engine.adc_driver_loop",
+      "functions": [
+        "_lsb_voltage"
+      ],
+      "total_mutants": 4,
+      "killed": 4,
+      "survived": 0,
+      "kill_rate_pct": 100.0
+    },
+    {
+      "module": "engine.stability_analyzer",
+      "functions": [
+        "evaluate_capacitive_stability"
+      ],
+      "total_mutants": 8,
+      "killed": 8,
+      "survived": 0,
+      "kill_rate_pct": 100.0
+    },
+    {
+      "module": "engine.red_team_critic",
+      "functions": [
+        "_check_filter_dielectrics",
+        "_check_opamp_supply_and_swing"
+      ],
+      "total_mutants": 12,
+      "killed": 12,
+      "survived": 0,
+      "kill_rate_pct": 100.0
+    }
+  ],
+  "survived_mutant_list": [
+    {
+      "module": "engine.calc_afe",
+      "function": "select_bias_divider",
+      "line": 110,
+      "kind": "BinOp",
+      "swap": "Sub -> Add",
+      "before": "ratio_target - 0.5",
+      "after": "ratio_target + 0.5"
+    },
+    {
+      "module": "engine.calc_afe",
+      "function": "select_stage1_gain_resistors",
+      "line": 157,
+      "kind": "BoolOp",
+      "swap": "Or -> And",
+      "before": "rf_ideal < rf_pool[0] * 0.5 or rf_ideal > rf_pool[-1] * 2.0",
+      "after": "rf_ideal < rf_pool[0] * 0.5 and rf_ideal > rf_pool[-1] * 2.0"
+    },
+    {
+      "module": "engine.calc_afe",
+      "function": "select_stage1_gain_resistors",
+      "line": 157,
+      "kind": "BinOp",
+      "swap": "Mult -> Div",
+      "before": "rf_pool[0] * 0.5",
+      "after": "rf_pool[0] / 0.5"
+    },
+    {
+      "module": "engine.calc_afe",
+      "function": "select_sallen_key_butterworth",
+      "line": 215,
+      "kind": "BoolOp",
+      "swap": "Or -> And",
+      "before": "r2_th < 500.0 or r1_th > 400000.0",
+      "after": "r2_th < 500.0 and r1_th > 400000.0"
+    },
+    {
+      "module": "engine.calc_afe",
+      "function": "select_sallen_key_butterworth",
+      "line": 232,
+      "kind": "BinOp",
+      "swap": "Add -> Sub",
+      "before": "abs(math.log10(r1 / 10000.0)) + abs(math.log10(r2 / 10000.0))",
+      "after": "abs(math.log10(r1 / 10000.0)) - abs(math.log10(r2 / 10000.0))"
+    },
+    {
+      "module": "engine.calc_afe",
+      "function": "select_sallen_key_butterworth",
+      "line": 232,
+      "kind": "BinOp",
+      "swap": "Div -> Mult",
+      "before": "r1 / 10000.0",
+      "after": "r1 * 10000.0"
+    },
+    {
+      "module": "engine.oscilloscope_parser",
+      "function": "analyze_waveform_channel",
+      "line": 388,
+      "kind": "Compare",
+      "swap": "Gt -> LtE",
+      "before": "expected_freq_hz > 0",
+      "after": "expected_freq_hz <= 0"
+    },
+    {
+      "module": "engine.oscilloscope_parser",
+      "function": "analyze_waveform_channel",
+      "line": 455,
+      "kind": "BoolOp",
+      "swap": "Or -> And",
+      "before": "top_band_ratio >= 0.24 and top_plateau_ratio >= 0.1 or (thd_pct >= 3.0 and (top_band_ratio >= 0.145 or top_plateau_ratio",
+      "after": "(top_band_ratio >= 0.24 and top_plateau_ratio >= 0.1) and (thd_pct >= 3.0 and (top_band_ratio >= 0.145 or top_plateau_ra"
+    },
+    {
+      "module": "engine.oscilloscope_parser",
+      "function": "analyze_waveform_channel",
+      "line": 459,
+      "kind": "Compare",
+      "swap": "GtE -> Lt",
+      "before": "bot_band_ratio >= 0.24",
+      "after": "bot_band_ratio < 0.24"
+    },
+    {
+      "module": "engine.parasitic_backannotator",
+      "function": "_estimate_pad_cap_pf",
+      "line": 127,
+      "kind": "BinOp",
+      "swap": "Mult -> Div",
+      "before": "0.9 * 1.0",
+      "after": "0.9 / 1.0"
+    }
+  ]
+}
