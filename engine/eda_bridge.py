@@ -1086,6 +1086,81 @@ def parse_jlceda_netlist(netlist_raw: str) -> dict[str, dict[str, str]]:
     return parsed
 
 
+def parse_jlceda_netlist_full(netlist_raw: str) -> dict[str, Any]:
+    """Parse `SCH_Netlist.getNetlist('JLCEDA')` JSON preserving both `{des: {pin: net}}` and component properties."""
+    pin_to_net = parse_jlceda_netlist(netlist_raw)
+    components: dict[str, dict[str, Any]] = {}
+    if not netlist_raw or not netlist_raw.strip():
+        return {"pin_to_net": pin_to_net, "components": components}
+
+    data = json.loads(netlist_raw)
+    comps = data.get("components")
+
+    def _consume_meta(comp_obj: dict[str, Any], fallback_key: str = "") -> None:
+        props = comp_obj.get("props") or comp_obj.get("properties") or {}
+        raw_des = (
+            comp_obj.get("designator")
+            or props.get("Designator")
+            or props.get("designator")
+            or comp_obj.get("name")
+            or fallback_key
+        )
+        if not raw_des:
+            return
+        raw_s = str(raw_des).strip()
+        base = _canonical_base_designator(raw_s)
+        entry = components.setdefault(
+            base,
+            {
+                "designator": base,
+                "raw_designators": [],
+                "primitive_ids": [],
+                "value": "",
+                "lcsc_part_id": "",
+                "device_name": "",
+                "dielectric": "",
+                "props": {},
+            },
+        )
+        if raw_s not in entry["raw_designators"]:
+            entry["raw_designators"].append(raw_s)
+        if fallback_key and fallback_key not in entry["primitive_ids"]:
+            entry["primitive_ids"].append(fallback_key)
+        if isinstance(props, dict):
+            for pk, pv in props.items():
+                if pv not in (None, ""):
+                    entry["props"][str(pk)] = str(pv)
+            val = (
+                props.get("Value")
+                or props.get("Resistance")
+                or props.get("Capacitance")
+                or props.get("value")
+                or ""
+            )
+            if val and not entry["value"]:
+                entry["value"] = str(val).strip()
+            lcsc = props.get("Supplier Part") or props.get("LCSC Part") or props.get("lcsc") or ""
+            if lcsc and not entry["lcsc_part_id"]:
+                entry["lcsc_part_id"] = str(lcsc).strip()
+            dev = props.get("DeviceName") or props.get("Device") or props.get("Name") or comp_obj.get("name") or ""
+            if dev and not entry["device_name"]:
+                entry["device_name"] = str(dev).strip()
+            tc = props.get("Temperature Coefficient") or props.get("Dielectric") or ""
+            if tc and not entry["dielectric"]:
+                entry["dielectric"] = str(tc).strip()
+
+    if isinstance(comps, dict):
+        for k, v in comps.items():
+            if isinstance(v, dict):
+                _consume_meta(v, fallback_key=str(k))
+    elif isinstance(comps, list):
+        for v in comps:
+            if isinstance(v, dict):
+                _consume_meta(v)
+
+    return {"pin_to_net": pin_to_net, "components": components}
+
+
 def compare_topology(
     expected: ExpectedTopology,
     actual_netlist: dict[str, dict[str, str]],

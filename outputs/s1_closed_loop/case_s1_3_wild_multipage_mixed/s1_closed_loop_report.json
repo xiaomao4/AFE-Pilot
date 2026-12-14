@@ -1,0 +1,523 @@
+{
+  "schema_version": "3.0.0",
+  "generated_at_utc": "2026-12-14T02:06:04.903610+00:00",
+  "case_id": "S1-3",
+  "case_title": "Case S1-3: Wild Multi-Page Mixed-Signal MCU+AFE Refactor",
+  "session_mode": "archive_dual_session",
+  "session_provenance": {
+    "session_mode": "archive_dual_session",
+    "session_1_source": "disk_cold_read_esch2",
+    "session_2_source": "disk_cold_reload_esch2",
+    "format_validate_after_writeback": {
+      "available": true,
+      "ok": false,
+      "valid": false
+    }
+  },
+  "source_immutable_verified": true,
+  "overall_status": "PASS",
+  "before": {
+    "pages": [
+      "Page1_MCU_Power.esch2",
+      "Page2_Sensor_AFE.esch2"
+    ],
+    "component_count": 27,
+    "netlist_source": "native_pin_translated",
+    "translation_ok": true,
+    "spice_element_count": 30,
+    "floating_pins": [],
+    "stubbed_components": [
+      {
+        "designator": "D_LED",
+        "part_title": "LED_0805_GREEN",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+3V3",
+          "DGND"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_IN",
+        "part_title": "A2541WV-2P",
+        "category": "header",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "AGND",
+          "VIN"
+        ],
+        "reason": "Non-analog/peripheral category 'header' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_OUT",
+        "part_title": "A2541WV-2P",
+        "category": "header",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "AGND",
+          "VOUT"
+        ],
+        "reason": "Non-analog/peripheral category 'header' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_PWR",
+        "part_title": "A2541WV-2P",
+        "category": "header",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+5V",
+          "AGND"
+        ],
+        "reason": "Non-analog/peripheral category 'header' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_USB",
+        "part_title": "TYPE-C-31-M-12",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+5V",
+          "DGND"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "TP_GND",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "AGND"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "TP_S1",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "S1_OUT"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "TP_VBIAS",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "VBIAS"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "TP_VOUT",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "VOUT"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "U_LDO",
+        "part_title": "AMS1117-3.3",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+3V3",
+          "+5V",
+          "DGND"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "U_MCU",
+        "part_title": "STM32F103C8T6",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+3V3",
+          "DGND",
+          "VOUT"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "Y1",
+        "part_title": "8MHz_CRYSTAL",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "OSC_IN",
+          "OSC_OUT"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      }
+    ],
+    "unmapped_components": [],
+    "spice": {
+      "status": "FAIL",
+      "netlist_source": "native_pin_translated",
+      "failure_codes": [
+        "CLIPPING_HIGH_RAIL",
+        "THD_EXCESSIVE"
+      ],
+      "metrics": {
+        "gain_out_vv": 49.4594,
+        "gain_out_db": 33.885,
+        "gain_err_pct": -1.081,
+        "fc_hz": 997.43,
+        "fc_err_pct": -0.257,
+        "vout_pp_v": 3.01838,
+        "vout_max_v": 3.4981,
+        "vout_min_v": 0.47972,
+        "vout_avg_v": 2.32273,
+        "thd_pct": 22.0283,
+        "snr_total_db": 83.752
+      },
+      "checks": {
+        "not_latched_or_open": true,
+        "gain_ok": true,
+        "fc_ok": true,
+        "no_clipping": false,
+        "thd_ok": false
+      }
+    }
+  },
+  "writeback": {
+    "patches": [
+      {
+        "action": "REPLACE_PART_AND_VALUE",
+        "designator": "U1",
+        "from_part": "LM358",
+        "new_value": "MCP6002",
+        "lcsc_part_id": "C116706",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "device_name": "MCP6002-I/SN",
+        "allow_property_only_if_offline_replace": true,
+        "reason": "Upgrade LM358 to RRIO MCP6002 (C116706) to eliminate rail clipping."
+      },
+      {
+        "action": "REPLACE_PART_AND_VALUE",
+        "designator": "C_SK1",
+        "from_dielectric": "X7R",
+        "dielectric": "C0G",
+        "new_value": "10n",
+        "lcsc_part_id": "C49326666",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "device_name": "0805C0G103J500NT",
+        "allow_property_only_if_offline_replace": true,
+        "reason": "Upgrade active filter cap C_SK1 from X7R to C0G/NP0 (C49326666)."
+      },
+      {
+        "action": "REPLACE_PART_AND_VALUE",
+        "designator": "C_SK2",
+        "from_dielectric": "X7R",
+        "dielectric": "C0G",
+        "new_value": "4n7",
+        "lcsc_part_id": "C49326666",
+        "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+        "device_name": "0805C0G103J500NT",
+        "allow_property_only_if_offline_replace": true,
+        "reason": "Upgrade active filter cap C_SK2 from X7R to C0G/NP0 (C49326666)."
+      }
+    ],
+    "expected_intent": {
+      "allowed_added_designators": [],
+      "allowed_removed_designators": [],
+      "allowed_modified_designators": [
+        "C_SK1",
+        "C_SK2",
+        "U1"
+      ],
+      "allowed_rewired_pins": []
+    },
+    "result": {
+      "mode": "archive_dual_session",
+      "applied_count": 4,
+      "all_ok": true,
+      "results": [
+        {
+          "action": "REPLACE_PART_AND_VALUE",
+          "designator": "C_SK1",
+          "lcsc_part_id": "C49326666",
+          "ok": true
+        },
+        {
+          "action": "REPLACE_PART_AND_VALUE",
+          "designator": "C_SK2",
+          "lcsc_part_id": "C49326666",
+          "ok": true
+        },
+        {
+          "action": "REPLACE_PART_AND_VALUE",
+          "designator": "U1",
+          "lcsc_part_id": "C116706",
+          "ok": true
+        },
+        {
+          "action": "REPLACE_PART_AND_VALUE",
+          "designator": "U1",
+          "lcsc_part_id": "C116706",
+          "ok": true
+        }
+      ]
+    }
+  },
+  "semantic_netlist_diff": {
+    "schema_version": "3.0.0",
+    "intent_guard_applied": true,
+    "diff_pass": true,
+    "summary_counts": {
+      "added_components": 0,
+      "removed_components": 0,
+      "value_or_part_changed": 3,
+      "net_connectivity_changes": 0,
+      "unexpected_mutations": 0
+    },
+    "added_components": [],
+    "removed_components": [],
+    "value_or_part_changed": [
+      {
+        "designator": "C_SK1",
+        "changes": {
+          "catalog_key": {
+            "before": "capacitor_0805_x7r_decoupling_template",
+            "after": "capacitor_0805_c0g_filter_template"
+          },
+          "lcsc_part_id": {
+            "before": "C49678",
+            "after": "C49326666"
+          },
+          "dielectric": {
+            "before": "X7R",
+            "after": "C0G"
+          }
+        }
+      },
+      {
+        "designator": "C_SK2",
+        "changes": {
+          "catalog_key": {
+            "before": "capacitor_0805_x7r_decoupling_template",
+            "after": "capacitor_0805_c0g_filter_template"
+          },
+          "lcsc_part_id": {
+            "before": "C49678",
+            "after": "C49326666"
+          },
+          "dielectric": {
+            "before": "X7R",
+            "after": "C0G"
+          }
+        }
+      },
+      {
+        "designator": "U1",
+        "changes": {
+          "catalog_key": {
+            "before": "LM358",
+            "after": "MCP6002"
+          },
+          "lcsc_part_id": {
+            "before": "C5145450",
+            "after": "C116706"
+          },
+          "raw_value": {
+            "before": "LM358",
+            "after": "MCP6002"
+          }
+        }
+      }
+    ],
+    "net_connectivity_changes": [],
+    "unexpected_mutations": []
+  },
+  "after": {
+    "pages": [
+      "Page1_MCU_Power.esch2",
+      "Page2_Sensor_AFE.esch2"
+    ],
+    "component_count": 27,
+    "netlist_source": "native_pin_translated",
+    "translation_ok": true,
+    "spice_element_count": 30,
+    "floating_pins": [],
+    "stubbed_components": [
+      {
+        "designator": "D_LED",
+        "part_title": "LED_0805_GREEN",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+3V3",
+          "DGND"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_IN",
+        "part_title": "A2541WV-2P",
+        "category": "header",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "AGND",
+          "VIN"
+        ],
+        "reason": "Non-analog/peripheral category 'header' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_OUT",
+        "part_title": "A2541WV-2P",
+        "category": "header",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "AGND",
+          "VOUT"
+        ],
+        "reason": "Non-analog/peripheral category 'header' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_PWR",
+        "part_title": "A2541WV-2P",
+        "category": "header",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+5V",
+          "AGND"
+        ],
+        "reason": "Non-analog/peripheral category 'header' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "J_USB",
+        "part_title": "TYPE-C-31-M-12",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+5V",
+          "DGND"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "TP_GND",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "AGND"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "TP_S1",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "S1_OUT"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "TP_VBIAS",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "VBIAS"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "TP_VOUT",
+        "part_title": "5015_C2906768",
+        "category": "test_point_smd",
+        "stub_model": "HIGH_Z_TEST_PROBE_100GOHM",
+        "attached_nets": [
+          "VOUT"
+        ],
+        "reason": "SMD test point modeled as 100G-ohm probe anchor."
+      },
+      {
+        "designator": "U_LDO",
+        "part_title": "AMS1117-3.3",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+3V3",
+          "+5V",
+          "DGND"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "U_MCU",
+        "part_title": "STM32F103C8T6",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "+3V3",
+          "DGND",
+          "VOUT"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      },
+      {
+        "designator": "Y1",
+        "part_title": "8MHz_CRYSTAL",
+        "category": "digital_or_aux",
+        "stub_model": "OPEN_CIRCUIT_HIGH_Z_100MOHM",
+        "attached_nets": [
+          "OSC_IN",
+          "OSC_OUT"
+        ],
+        "reason": "Non-analog/peripheral category 'digital_or_aux' explicitly stubbed at 100M-ohm."
+      }
+    ],
+    "unmapped_components": [],
+    "spice": {
+      "status": "PASS",
+      "netlist_source": "native_pin_translated",
+      "failure_codes": [],
+      "metrics": {
+        "gain_out_vv": 49.4808,
+        "gain_out_db": 33.889,
+        "gain_err_pct": -1.038,
+        "fc_hz": 997.5,
+        "fc_err_pct": -0.25,
+        "vout_pp_v": 4.1824,
+        "vout_max_v": 4.56588,
+        "vout_min_v": 0.38348,
+        "vout_avg_v": 2.47212,
+        "thd_pct": 0.1082,
+        "snr_total_db": 89.428
+      },
+      "checks": {
+        "not_latched_or_open": true,
+        "gain_ok": true,
+        "fc_ok": true,
+        "no_clipping": true,
+        "thd_ok": true
+      }
+    }
+  },
+  "decision_ledger_validation": {
+    "valid": true,
+    "entry_count": 2,
+    "pass_count": 1,
+    "rejected_count": 1,
+    "clarification_stop_count": 0,
+    "errors": []
+  },
+  "artifacts": {
+    "report_json": "outputs/s1_closed_loop/case_s1_3_wild_multipage_mixed/s1_closed_loop_report.json",
+    "report_md": "outputs/s1_closed_loop/case_s1_3_wild_multipage_mixed/s1_closed_loop_report.md",
+    "waveform_png": "outputs/s1_closed_loop/case_s1_3_wild_multipage_mixed/before_after_waveform.png",
+    "decisions_jsonl": "outputs/s1_closed_loop/case_s1_3_wild_multipage_mixed/decisions.jsonl"
+  }
+}
