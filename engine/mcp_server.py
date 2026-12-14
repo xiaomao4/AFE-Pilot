@@ -117,11 +117,19 @@ def _tool_query_engineering_memory(args: dict[str, Any]) -> dict[str, Any]:
     store = load_memory_store(mem_path)
     all_lessons = store.get("lessons") or []
 
+    def _slim_lesson(lsn: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "lesson_id": lsn.get("lesson_id"),
+            "symptom_code": lsn.get("symptom_code"),
+            "root_cause": lsn.get("root_cause"),
+            "avoidance_action": lsn.get("avoidance_action"),
+        }
+
     if _opt_bool(args, "list_all", False):
         return {
             "memory_store": _rel_or_name(mem_path),
             "total_lessons_in_store": len(all_lessons),
-            "lessons": all_lessons,
+            "lessons": [_slim_lesson(x) for x in all_lessons],
         }
 
     vcc_v = _opt_float(args, "vcc_v", 5.0)
@@ -148,7 +156,7 @@ def _tool_query_engineering_memory(args: dict[str, Any]) -> dict[str, Any]:
         "memory_store": _rel_or_name(mem_path),
         "total_lessons_in_store": len(all_lessons),
         "matched_count": res["matched_count"],
-        "matched_lessons": res["matched_lessons"],
+        "matched_lessons": [_slim_lesson(x) for x in (res.get("matched_lessons") or [])],
         "recommended_overrides": res["recommended_overrides"],
     }
 
@@ -207,7 +215,10 @@ def _tool_explore_pareto_candidates(args: dict[str, Any]) -> dict[str, Any]:
         "batch_qty": batch_qty,
         "include_domestic_alt": include_domestic_alt,
         "eligible_opamps": rep["eligible_opamps"],
-        "excluded_opamps": rep["excluded_opamps"],
+        "excluded_opamps": [
+            {"part_name": ex.get("part_name"), "reason": ex.get("reason")}
+            for ex in (rep.get("excluded_opamps") or [])
+        ],
         "recommendation": rep["recommendation"],
         "branches": [
             {
@@ -216,7 +227,7 @@ def _tool_explore_pareto_candidates(args: dict[str, Any]) -> dict[str, Any]:
                 "opamp": b["opamp"],
                 "opamp_lcsc": b["opamp_lcsc"],
                 "total_board_cny": b["bom"]["total_board_cny"],
-                "smt_cost": b["bom"].get("smt_cost"),
+                "effective_board_cny": (b["bom"].get("smt_cost") or {}).get("effective_board_cny"),
                 "sim_status": b["sim_status"],
                 "clipping_detected": b["clipping_detected"],
                 "thd_pct": b["metrics"]["thd_pct"],
@@ -342,17 +353,19 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
         use_memory=use_memory,
         memory_path=mem_path,
     )
-    rep = res["final_report"]
+    sim_rep_p = out_dir / "outputs" / "sim_report.json"
+    sim_rep = json.loads(sim_rep_p.read_text(encoding="utf-8")) if sim_rep_p.exists() else {}
     return {
         "topology": "standard_afe",
-        "status": rep["status"],
-        "iterations": res["iterations"],
-        "final_opamp": res["final_params"]["opamp"]["part_name"],
-        "metrics": rep["metrics"],
-        "checks": rep["checks"],
+        "status": res["final_status"],
+        "iterations": res["total_iterations"],
+        "final_opamp": res["final_opamp"],
+        "metrics": sim_rep.get("metrics") or {},
+        "checks": sim_rep.get("checks") or {},
+        "failure_codes": sim_rep.get("failure_codes") or [],
         "artifacts": {
             "circuit_params_json": _rel_or_name(out_dir / "outputs" / "circuit_params.json"),
-            "sim_report_json": _rel_or_name(out_dir / "outputs" / "sim_report.json"),
+            "sim_report_json": _rel_or_name(sim_rep_p),
             "bode_plot_png": _rel_or_name(out_dir / "outputs" / "bode_plot.png"),
             "transient_plot_png": _rel_or_name(out_dir / "outputs" / "transient_plot.png"),
         },
@@ -408,8 +421,8 @@ def _tool_audit_and_refactor_eprj3(args: dict[str, Any]) -> dict[str, Any]:
     src_raw = args.get("source_eprj3")
     if use_demo:
         src_eprj3 = create_sample_eprj3_project(
-            out_dir / "demo_source",
-            project_name="mcp-demo-legacy-bad-afe",
+            out_dir / "src",
+            project_name="demo-bad-afe",
             opamp_key=str(args.get("demo_opamp") or "LM358"),
             vcc_v=_opt_float(args, "vcc_v", 5.0),
             filter_cap_dielectric="X7R",
@@ -489,14 +502,16 @@ def _tool_generate_firmware_calibration(args: dict[str, Any]) -> dict[str, Any]:
         firmware_dir=out_dir / "firmware",
         cal_report_path=out_dir / "calibration_report.json",
     )
-    debug_md_path: Path | None = None
+    debug_md_rel: str | None = None
     if _opt_bool(args, "generate_debug_manual", True):
-        debug_md_path = generate_debug_manual(
+        debug_res = generate_debug_manual(
             params_path=params_p,
             sim_report_path=sim_p,
             cal_report_path=out_dir / "calibration_report.json",
             out_md_path=out_dir / "debug_manual.md",
         )
+        raw_md = debug_res.get("manual_path") if isinstance(debug_res, dict) else debug_res
+        debug_md_rel = _rel_or_name(raw_md) if raw_md else _rel_or_name(out_dir / "debug_manual.md")
     ver = cal_rep["verification"]
     ads = cal_rep["calibration_profile"]["ads1115"]
     return {
@@ -511,7 +526,7 @@ def _tool_generate_firmware_calibration(args: dict[str, Any]) -> dict[str, Any]:
             "source_c": _rel_or_name(out_dir / "firmware" / "afe_cal_driver.c"),
             "driver_py": _rel_or_name(out_dir / "firmware" / "afe_cal_driver.py"),
             "calibration_report_json": _rel_or_name(out_dir / "calibration_report.json"),
-            "debug_manual_md": _rel_or_name(debug_md_path) if debug_md_path else None,
+            "debug_manual_md": debug_md_rel,
         },
     }
 
@@ -700,11 +715,42 @@ def _tool_back_annotate_pcb_parasitics(args: dict[str, Any]) -> dict[str, Any]:
         out_png=out_dir / "post_layout_parasitic_bode.png",
         work_dir=out_dir / "work",
     )
-    rep["artifacts"] = {
+    artifacts = {
         "report_json": _rel_or_name(out_dir / "post_layout_parasitic_report.json"),
-        "bode_png": _rel_or_name(out_dir / "post_layout_parasitic_bode.png") if rep["artifacts"].get("bode_png") else None,
+        "bode_png": _rel_or_name(out_dir / "post_layout_parasitic_bode.png") if (rep.get("artifacts") or {}).get("bode_png") else None,
     }
-    return rep
+    std_raw = rep.get("standard_afe_post_layout")
+    std_slim = None
+    if isinstance(std_raw, dict):
+        std_nodes = ((std_raw.get("extraction") or {}).get("nodes") or {})
+        std_slim = {
+            "status": std_raw.get("status"),
+            "post_layout_alert": std_raw.get("post_layout_alert"),
+            "deltas": std_raw.get("deltas"),
+            "pre_layout": std_raw.get("pre_layout"),
+            "post_layout": std_raw.get("post_layout"),
+            "node_c_par_pf": {k: v.get("c_par_total_pf") for k, v in std_nodes.items() if isinstance(v, dict)},
+        }
+    tia_raw = rep.get("tia_post_layout")
+    tia_slim = None
+    if isinstance(tia_raw, dict):
+        tia_nodes = ((tia_raw.get("extraction") or {}).get("nodes") or {})
+        tia_slim = {
+            "self_heal_status": tia_raw.get("self_heal_status"),
+            "peaking_alert_triggered": tia_raw.get("peaking_alert_triggered"),
+            "pre_layout": tia_raw.get("pre_layout"),
+            "post_layout": tia_raw.get("post_layout"),
+            "compensated": tia_raw.get("compensated"),
+            "mitigation_recommendations": tia_raw.get("mitigation_recommendations"),
+            "node_c_par_pf": {k: v.get("c_par_total_pf") for k, v in tia_nodes.items() if isinstance(v, dict)},
+        }
+    return {
+        "topology_mode": rep.get("topology_mode", topo),
+        "stackup_name": stackup,
+        "standard_afe_post_layout": std_slim,
+        "tia_post_layout": tia_slim,
+        "artifacts": artifacts,
+    }
 
 
 def _tool_diagnose_bench_measurements(args: dict[str, Any]) -> dict[str, Any]:
@@ -733,8 +779,23 @@ def _tool_diagnose_bench_measurements(args: dict[str, Any]) -> dict[str, Any]:
     )
     out_json = out_dir / "bench_diagnosis_report.json"
     out_json.write_text(json.dumps(diag, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    diag["report_json"] = _rel_or_name(out_json)
-    return diag
+    return {
+        "stimulus": diag.get("stimulus"),
+        "observed_symptoms": diag.get("observed_symptoms"),
+        "hypotheses_evaluated": diag.get("hypotheses_evaluated"),
+        "top_diagnosis": diag.get("top_diagnosis"),
+        "ranked_candidates": [
+            {
+                "hypothesis_id": c.get("hypothesis_id"),
+                "title_cn": c.get("title_cn"),
+                "confidence_pct": c.get("confidence_pct"),
+                "residual_score": c.get("residual_score"),
+                "rework_action": c.get("rework_action"),
+            }
+            for c in (diag.get("ranked_candidates") or [])[:top_k]
+        ],
+        "report_json": _rel_or_name(out_json),
+    }
 
 
 def _tool_design_adc_kickback_filter(args: dict[str, Any]) -> dict[str, Any]:
@@ -827,11 +888,43 @@ def _tool_diagnose_oscilloscope_csv(args: dict[str, Any]) -> dict[str, Any]:
         out_json=out_json,
         out_png=out_png,
     )
-    res["artifacts"] = {
-        "report_json": _rel_or_name(out_json),
-        "diagnosis_plot_png": _rel_or_name(out_png),
+    wf_slim = {
+        ch: {
+            "dc_v": info.get("dc_v"),
+            "vpp_v": info.get("vpp_v"),
+            "vmax_v": info.get("vmax_v"),
+            "vmin_v": info.get("vmin_v"),
+            "fundamental_hz": info.get("fundamental_hz"),
+            "thd_pct": info.get("thd_pct"),
+            "clipping_top": info.get("clipping_top"),
+            "clipping_bottom": info.get("clipping_bottom"),
+            "high_freq_oscillation": info.get("high_freq_oscillation"),
+        }
+        for ch, info in (res.get("waveform_analysis") or {}).items()
+        if isinstance(info, dict)
     }
-    return res
+    diag_sub = res.get("diagnosis") or {}
+    top_diag = res.get("top_diagnosis") or diag_sub.get("top_diagnosis")
+    ranked_raw = res.get("ranked_candidates") or diag_sub.get("ranked_candidates") or []
+    return {
+        "source_csv_files": res.get("source_csv_files"),
+        "waveform_analysis": wf_slim,
+        "top_diagnosis": top_diag,
+        "ranked_candidates": [
+            {
+                "hypothesis_id": c.get("hypothesis_id"),
+                "title_cn": c.get("title_cn"),
+                "confidence_pct": c.get("confidence_pct"),
+                "residual_score": c.get("residual_score"),
+                "rework_action": c.get("rework_action"),
+            }
+            for c in ranked_raw[:top_k]
+        ],
+        "artifacts": {
+            "report_json": _rel_or_name(out_json),
+            "diagnosis_plot_png": _rel_or_name(out_png),
+        },
+    }
 
 
 def _tool_analyze_precision_error_budget(args: dict[str, Any]) -> dict[str, Any]:
@@ -859,11 +952,36 @@ def _tool_analyze_precision_error_budget(args: dict[str, Any]) -> dict[str, Any]
         out_json=out_json,
         out_png=out_png,
     )
-    rep["artifacts"] = {
-        "report_json": _rel_or_name(out_json),
-        "chart_png": _rel_or_name(out_png),
+    tdb = rep.get("thermal_drift_budget") or {}
+    tdb_slim = {
+        "temp_range_c": tdb.get("temp_range_c"),
+        "temp_ref_c": tdb.get("temp_ref_c"),
+        "gain_vv": tdb.get("gain_vv"),
+        "vin_full_scale_mv": tdb.get("vin_full_scale_mv"),
+        "best_dc_precision_opamp": tdb.get("best_dc_precision_opamp"),
+        "comparisons": [
+            {
+                "opamp": c.get("opamp"),
+                "vos_25c_uv": c.get("vos_25c_uv"),
+                "vos_drift_uv_per_c": c.get("vos_drift_uv_per_c"),
+                "worst_temp_c": c.get("worst_temp_c"),
+                "worst_case_rti_error_uv": c.get("worst_case_rti_error_uv"),
+                "worst_case_fs_error_pct": c.get("worst_case_fs_error_pct"),
+                "enob_loss_vs_16bit": c.get("enob_loss_vs_16bit"),
+            }
+            for c in (tdb.get("comparisons") or [])
+        ],
     }
-    return rep
+    return {
+        "opamp": rep.get("opamp"),
+        "r_scale_factor": rep.get("r_scale_factor"),
+        "noise_budget": rep.get("noise_budget"),
+        "thermal_drift_budget": tdb_slim,
+        "artifacts": {
+            "report_json": _rel_or_name(out_json),
+            "chart_png": _rel_or_name(out_png),
+        },
+    }
 
 
 # ============================================================================
@@ -1444,7 +1562,7 @@ def handle_jsonrpc_message(msg: Any) -> dict[str, Any] | None:
             return _jsonrpc_result(
                 req_id,
                 {
-                    "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}],
+                    "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}],
                     "structuredContent": payload,
                     "isError": False,
                 },

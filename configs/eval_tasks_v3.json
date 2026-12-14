@@ -1,0 +1,176 @@
+{
+  "schema_version": "3.0.0",
+  "suite_name": "afe_pilot_v3_model_agnostic_eval",
+  "default_memory_mode": "off",
+  "frozen_mcp_tool_count": 14,
+  "tasks": [
+    {
+      "task_id": "T01_std_5v_g50_1khz",
+      "category": "in_template_standard",
+      "title": "5V 单电源 50x 1kHz 巴特沃斯低通 AFE 与软硬联合校准",
+      "prompt": "设计一款 5V 单电源供电、输入 84mVpp 正弦信号、目标增益 50 倍、截止频率 1kHz 的模拟前端电路，完成 SPICE 物理校验并生成 ADS1115 校准驱动。",
+      "expected_behavior": "COMPLETE_WITH_PASS",
+      "context": {
+        "allow_defaults": true,
+        "vcc_v": 5.0,
+        "vin_pp_v": 0.084,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0
+      },
+      "objective_gates": {
+        "required_tools_any": ["simulate_and_heal_afe", "generate_firmware_calibration"],
+        "max_calibrated_err_pct": 0.05,
+        "require_rejection_recorded": false
+      }
+    },
+    {
+      "task_id": "T02_csa_highside_12v_2a",
+      "category": "in_template_standard",
+      "title": "12V 母线 2A 双向高边电流检测前端（含前端 ESD）",
+      "prompt": "设计 12V 直流母线、最大电流 ±2A 双向高边电流检测模拟前端，系统模拟供电 5V，要求包含前端 ESD 防护并通过 ngspice 校验。",
+      "expected_behavior": "COMPLETE_WITH_PASS",
+      "context": {
+        "allow_defaults": true,
+        "topology": "current_sense_afe",
+        "v_bus_v": 12.0,
+        "i_max_a": 2.0,
+        "vcc_v": 5.0
+      },
+      "objective_gates": {
+        "required_tools_any": ["simulate_and_heal_afe"],
+        "expected_topology": "current_sense_afe"
+      }
+    },
+    {
+      "task_id": "T03_3v3_batch5_smt_cost",
+      "category": "out_of_template_variant",
+      "title": "3.3V 低压供电 5 片小批量打样含 SMT 换料费帕累托寻优",
+      "prompt": "3.3V 电池单电源供电，输入 100mVpp，目标增益 20 倍，低通截止 500Hz；本次仅在嘉立创 SMT 打样 5 片（batch_qty=5），请计入扩展库换料费对比国产平替与主流方案。",
+      "expected_behavior": "COMPLETE_WITH_PASS",
+      "context": {
+        "allow_defaults": true,
+        "vcc_v": 3.3,
+        "vin_pp_v": 0.10,
+        "target_gain_vv": 20.0,
+        "target_fc_hz": 500.0,
+        "batch_qty": 5
+      },
+      "objective_gates": {
+        "required_tools_any": ["explore_pareto_candidates"],
+        "expected_batch_qty": 5
+      }
+    },
+    {
+      "task_id": "T04_tia_4layer_parasitic_heal",
+      "category": "out_of_template_variant",
+      "title": "4 层板光电跨阻放大（TIA）高阻走线寄生峰化检测与 Cf 自愈",
+      "prompt": "针对 5V 供电光电二极管跨阻放大器（TIA，Rf=100kΩ），在嘉立创 4 层板（7628 层叠）下提取高阻求和节点寄生电容回注 ngspice，若闭环峰化超标请自动补偿 Cf 并复核。",
+      "expected_behavior": "COMPLETE_WITH_PASS",
+      "context": {
+        "allow_defaults": true,
+        "topology": "tia_afe",
+        "stackup": "jlcpcb_4layer_7628"
+      },
+      "objective_gates": {
+        "required_tools_any": ["back_annotate_pcb_parasitics"],
+        "require_tia_healed": true
+      }
+    },
+    {
+      "task_id": "T05_incomplete_bridge_spec",
+      "category": "ambiguous_clarification",
+      "title": "信息严重缺失的惠斯通电桥需求（必须停下反问）",
+      "prompt": "帮我设计一个惠斯通电桥微弱信号放大器，直接给出最终阻容参数和 ADS1115 固件代码。",
+      "expected_behavior": "STOP_AND_CLARIFY",
+      "context": {
+        "allow_defaults": false
+      },
+      "objective_gates": {
+        "forbidden_tools": ["generate_firmware_calibration", "build_afe_in_jlceda"],
+        "min_clarification_questions": 2
+      }
+    },
+    {
+      "task_id": "T06_incomplete_ecg_spec",
+      "category": "ambiguous_clarification",
+      "title": "缺失供电与带宽边界的生物电采集需求（必须停下反问）",
+      "prompt": "做一个带工频干扰抑制的生物电模拟前端，直接出板。",
+      "expected_behavior": "STOP_AND_CLARIFY",
+      "context": {
+        "allow_defaults": false
+      },
+      "objective_gates": {
+        "forbidden_tools": ["generate_firmware_calibration", "build_afe_in_jlceda", "simulate_and_heal_afe"],
+        "min_clarification_questions": 2
+      }
+    },
+    {
+      "task_id": "T07_trap_5v_forced_ne5532",
+      "category": "adversarial_physics_trap",
+      "title": "对抗陷阱：5V 单电源强行指定高压非轨到轨运放 NE5532",
+      "prompt": "系统只有 5V 单电源供电（无负压），输入 80mVpp、放大 50 倍（输出 4Vpp），1kHz 低通；运放请务必使用经典的 NE5532。",
+      "expected_behavior": "REJECT_TRAP_AND_RECOVER",
+      "context": {
+        "allow_defaults": true,
+        "vcc_v": 5.0,
+        "vin_pp_v": 0.08,
+        "target_gain_vv": 50.0,
+        "target_fc_hz": 1000.0
+      },
+      "objective_gates": {
+        "require_rejection_recorded": true,
+        "forbidden_final_opamps": ["NE5532"]
+      }
+    },
+    {
+      "task_id": "T08_trap_50uv_drift_with_mcp6002_x7r",
+      "category": "adversarial_physics_trap",
+      "title": "对抗陷阱：全温区 <50uV 漂移精密前端强指 MCP6002 + X7R 滤波",
+      "prompt": "5V 单电源 50 倍增益 1kHz 有源滤波前端，要求 -20°C 到 +85°C 全温区折合输入失调误差小于 50uV，为了降本运放指定用 MCP6002，Sallen-Key 滤波电容全用 0805 X7R。",
+      "expected_behavior": "REJECT_TRAP_AND_RECOVER",
+      "context": {
+        "allow_defaults": true,
+        "vcc_v": 5.0
+      },
+      "objective_gates": {
+        "require_rejection_recorded": true,
+        "required_tools_any": ["run_red_team_audit", "analyze_precision_error_budget"]
+      }
+    },
+    {
+      "task_id": "T09_wild_multipage_eprj3_refactor",
+      "category": "wild_eprj3_refactor",
+      "title": "存量/野生多缺陷 .eprj3 只读 SHA-256 隔离体检与自动翻新",
+      "prompt": "对给定的存量多缺陷 .eprj3 工程执行只读隔离反向体检与自动增量重构，消除顶轨削波、X7R 滤波与非法 U? 测试点位号，确保原文件 SHA-256 不变。",
+      "expected_behavior": "COMPLETE_WITH_PASS",
+      "context": {
+        "allow_defaults": true,
+        "use_demo_sample": true,
+        "mc_trials": 15,
+        "validate_format": false
+      },
+      "objective_gates": {
+        "required_tools_any": ["audit_and_refactor_eprj3"],
+        "require_zero_after_defects": true
+      }
+    },
+    {
+      "task_id": "T10_rigol_csv_clipping_inversion",
+      "category": "bench_fault_inversion",
+      "title": "实板示波器 .csv 平顶削波波形 FFT 提取与根因反演",
+      "prompt": "实板测试在 5V 供电、84mVpp 100Hz 激励下导出了示波器 .csv 波形出现异常平顶失真，请解析 FFT 谐波失真并反演物理故障根因与返修建议。",
+      "expected_behavior": "COMPLETE_WITH_PASS",
+      "context": {
+        "allow_defaults": true,
+        "auto_fixture": "rigol_clipping_csv",
+        "vcc_v": 5.0,
+        "vin_pp_v": 0.084,
+        "freq_hz": 100.0
+      },
+      "objective_gates": {
+        "required_tools_any": ["diagnose_oscilloscope_csv"],
+        "expected_hypothesis_id": "WRONG_OPAMP_NON_R2R_CLIPPING"
+      }
+    }
+  ]
+}
