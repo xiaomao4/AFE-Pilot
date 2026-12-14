@@ -212,8 +212,11 @@ def design_and_verify_adc_kickback(
     work_dir: Path | None = None,
     out_json: Path | None = None,
     out_png: Path | None = None,
+    min_pm_deg: float = 45.0,
 ) -> dict[str, Any]:
-    """Run direct-drive baseline + iterative E24/C0G RC charge-bucket synthesis & ngspice-47 settling verification."""
+    """Run direct-drive baseline + dual-objective (Kickback < 0.5 LSB & Hold-Phase PM >= 45 deg) E24/C0G joint search."""
+    from engine.stability_analyzer import evaluate_capacitive_stability, get_part_model_provenance
+
     catalog = load_parts_catalog(parts_path)
     op_cfg = catalog["opamps"][spec.opamp]
     subckt = op_cfg["spice_subckt"]
@@ -226,42 +229,38 @@ def design_and_verify_adc_kickback(
 
     # Candidate C_kick (0805 C0G up to 22 nF, plus larger 47nF/100nF charge-bucket caps for 16-bit ADCs)
     all_caps = sorted(catalog["capacitors"]["standard_values_f"], key=lambda c: float(c["value_f"]))
-    # Physics-guided charge-bucket lower bound: target initial charge-share droop <= 35 LSB (or 25 mV)
     droop_budget_v = min(0.025, 35.0 * lsb_v)
     dv_step = max(abs(spec.v_target_v - spec.v_sh_init_v), 0.1)
     c_bucket_est_f = (spec.c_sh_pf * 1e-12) * dv_step / max(droop_budget_v, 1e-5)
     c_min_f = max(20.0 * spec.c_sh_pf * 1e-12, 1.0e-9, c_bucket_est_f * 0.5)
     cand_caps = [c for c in c0g_caps if c_min_f <= float(c["value_f"]) <= 47e-9]
-    if not cand_caps or spec.adc_bits >= 16:
-        # Include 10nF..1uF standard caps for ultra-fine 16-bit (<100uV) charge reservoirs
-        extra_caps = [c for c in all_caps if max(c_min_f, 10e-9) <= float(c["value_f"]) <= 1.0e-6]
-        seen_c = {float(c["value_f"]) for c in cand_caps}
-        for c in extra_caps:
-            if float(c["value_f"]) not in seen_c:
-                cand_caps.append(c)
-                seen_c.add(float(c["value_f"]))
     cand_caps.sort(key=lambda c: float(c["value_f"]))
+    # Append larger standard charge-bucket capacitors AFTER C0G candidates so C0G is always preferred first,
+    # while joint (PM >= 45 deg & < 0.5 LSB) feasibility is guaranteed even for fast 12-bit/16-bit ADCs.
+    extra_caps = [c for c in all_caps if max(c_min_f, 10e-9) <= float(c["value_f"]) <= 1.0e-6]
+    seen_c = {float(c["value_f"]) for c in cand_caps}
+    for c in extra_caps:
+        if float(c["value_f"]) not in seen_c:
+            cand_caps.append(c)
+            seen_c.add(float(c["value_f"]))
 
     r_pool = [r for r in e24 if 10.0 <= r <= 330.0]
 
-    # Deterministic initial pairing prioritizing op-amp isolation (>=22 Ohm) + fast settling
+    # Smart 2-phase dual-objective search:
+    # Phase A: find C_kick + r_snap passing < 0.5 LSB settling;
+    # Phase B: verify hold-phase PM >= 45 deg, and if needed escalate E24 R_iso to satisfy BOTH gates jointly.
     t_acq_s = spec.t_acq_ns * 1e-9
     k_req = math.log(max(2.0, (dv_step / max(0.5 * lsb_v, 1e-9)) * 0.05))
-    candidate_pairs: list[tuple[float, dict[str, Any]]] = []
+    ordered_caps: list[tuple[float, dict[str, Any]]] = []
+    seen_cvals: set[float] = set()
     for c_item in cand_caps:
         c_val = float(c_item["value_f"])
+        if c_val in seen_cvals:
+            continue
+        seen_cvals.add(c_val)
         r_ideal = max(22.0, min(68.0, t_acq_s / max(k_req * c_val, 1e-12)))
         r_snap = min(r_pool, key=lambda r: abs(r - r_ideal))
-        candidate_pairs.append((r_snap, c_item))
-
-    # Deduplicate preserving order
-    seen_pairs: set[tuple[float, float]] = set()
-    ordered_pairs: list[tuple[float, dict[str, Any]]] = []
-    for r_val, c_item in candidate_pairs:
-        key = (r_val, float(c_item["value_f"]))
-        if key not in seen_pairs:
-            seen_pairs.add(key)
-            ordered_pairs.append((r_val, c_item))
+        ordered_caps.append((r_snap, c_item))
 
     tmp_ctx = tempfile.TemporaryDirectory(prefix="afe_adc_kick_") if work_dir is None else None
     wdir = Path(tmp_ctx.name) if tmp_ctx is not None else Path(work_dir)
@@ -279,36 +278,97 @@ def design_and_verify_adc_kickback(
         iterations: list[dict[str, Any]] = []
         best_res: dict[str, Any] | None = None
         best_c_item: dict[str, Any] | None = None
+        best_stab: dict[str, Any] | None = None
+        best_joint_ok = False
+        iter_idx = 0
 
-        for idx, (r_val, c_item) in enumerate(ordered_pairs[:12], start=1):
+        for r_init, c_item in ordered_caps[:14]:
             c_val = float(c_item["value_f"])
-            res = _run_kickback_tran(
-                spec,
-                opamp_subckt=subckt,
-                r_kick_ohm=r_val,
-                c_kick_f=c_val,
-                work_dir=wdir,
-                tag=f"iter{idx}",
-            )
-            iterations.append(
-                {
-                    "iteration": idx,
-                    "r_kick_ohm": r_val,
-                    "c_kick_label": c_item["label"],
-                    "c_kick_dielectric": c_item["dielectric"],
-                    "settling_error_mv": res["settling_error_mv"],
-                    "settling_error_lsb": res["settling_error_lsb"],
-                    "peak_kickback_droop_mv": res["peak_kickback_droop_mv"],
-                    "settled_pass": res["settled_pass"],
-                }
-            )
-            if best_res is None or res["settling_error_lsb"] < best_res["settling_error_lsb"]:
-                best_res = res
-                best_c_item = c_item
-            if res["settled_pass"]:
+            r_ladder = [r_init] + [r for r in (27.0, 30.0, 33.0, 39.0, 47.0, 68.0, 100.0, 150.0) if r > r_init and r in r_pool]
+            for r_step_pos, r_val in enumerate(r_ladder):
+                iter_idx += 1
+                res = _run_kickback_tran(
+                    spec,
+                    opamp_subckt=subckt,
+                    r_kick_ohm=r_val,
+                    c_kick_f=c_val,
+                    work_dir=wdir,
+                    tag=f"iter{iter_idx}",
+                )
+                stab: dict[str, Any] | None = None
+                if res["settled_pass"] or (r_step_pos == 0 and best_res is None):
+                    stab = evaluate_capacitive_stability(
+                        opamp=spec.opamp,
+                        c_load_f=c_val,
+                        r_iso_ohm=r_val,
+                        vcc_v=spec.vcc_v,
+                        v_bias_v=spec.v_target_v,
+                        closed_loop_gain_vv=1.0,
+                        min_pm_deg=min_pm_deg,
+                        parts_path=parts_path,
+                        work_dir=wdir / f"stab_iter{iter_idx}",
+                        return_curves=False,
+                    )
+                stab_ok = bool(stab and stab["stability_pass"])
+                joint_ok = bool(res["settled_pass"] and stab_ok)
+                iterations.append(
+                    {
+                        "iteration": iter_idx,
+                        "r_kick_ohm": r_val,
+                        "c_kick_label": c_item["label"],
+                        "c_kick_dielectric": c_item["dielectric"],
+                        "settling_error_mv": res["settling_error_mv"],
+                        "settling_error_lsb": res["settling_error_lsb"],
+                        "peak_kickback_droop_mv": res["peak_kickback_droop_mv"],
+                        "settled_pass": res["settled_pass"],
+                        "phase_margin_deg": stab["phase_margin_deg"] if stab else None,
+                        "step_overshoot_pct": stab["step_overshoot_pct"] if stab else None,
+                        "stability_pass": stab_ok if stab else None,
+                        "joint_pass": joint_ok,
+                    }
+                )
+                if joint_ok and not best_joint_ok:
+                    best_res, best_c_item, best_stab, best_joint_ok = res, c_item, stab, True
+                elif joint_ok == best_joint_ok:
+                    if best_res is None or res["settling_error_lsb"] < best_res["settling_error_lsb"]:
+                        best_res, best_c_item = res, c_item
+                        if stab is not None:
+                            best_stab = stab
+                if joint_ok:
+                    break
+                # If this C_kick already fails <0.5 LSB at smaller R_init, larger R_iso won't settle faster -> try next C_kick
+                if not res["settled_pass"]:
+                    break
+            if best_joint_ok:
                 break
 
         assert best_res is not None and best_c_item is not None
+        if best_stab is None:
+            best_stab = evaluate_capacitive_stability(
+                opamp=spec.opamp,
+                c_load_f=float(best_c_item["value_f"]),
+                r_iso_ohm=float(best_res["r_kick_ohm"]),
+                vcc_v=spec.vcc_v,
+                v_bias_v=spec.v_target_v,
+                closed_loop_gain_vv=1.0,
+                min_pm_deg=min_pm_deg,
+                parts_path=parts_path,
+                work_dir=wdir / "stab_best_fallback",
+                return_curves=False,
+            )
+        # Also evaluate unisolated charge-bucket baseline (R_iso = 0 ohm on chosen C_kick) to prove R_iso necessity
+        unisolated_stab = evaluate_capacitive_stability(
+            opamp=spec.opamp,
+            c_load_f=float(best_c_item["value_f"]),
+            r_iso_ohm=0.0,
+            vcc_v=spec.vcc_v,
+            v_bias_v=spec.v_target_v,
+            closed_loop_gain_vv=1.0,
+            min_pm_deg=min_pm_deg,
+            parts_path=parts_path,
+            work_dir=wdir / "stab_unisolated",
+            return_curves=False,
+        )
         fc_rc_hz = 1.0 / (2.0 * math.pi * float(best_res["r_kick_ohm"]) * float(best_c_item["value_f"]))
 
         if out_png is not None:
@@ -319,8 +379,25 @@ def design_and_verify_adc_kickback(
             out.pop("wave", None)
             return out
 
+        joint_pass = bool(best_res["settled_pass"] and best_stab["stability_pass"])
+        provenance = get_part_model_provenance(spec.opamp)
+        stability_summary = {
+            "min_pm_deg_gate": min_pm_deg,
+            "unisolated_cap_pm_deg": unisolated_stab["phase_margin_deg"],
+            "unisolated_cap_overshoot_pct": unisolated_stab["step_overshoot_pct"],
+            "unisolated_cap_ringing_cycles": unisolated_stab["ringing_cycles"],
+            "compensated_pm_deg": best_stab["phase_margin_deg"],
+            "phase_margin_deg": best_stab["phase_margin_deg"],
+            "gain_margin_db": best_stab["gain_margin_db"],
+            "unity_gain_crossover_hz": best_stab["unity_gain_crossover_hz"],
+            "step_overshoot_pct": best_stab["step_overshoot_pct"],
+            "ringing_cycles": best_stab["ringing_cycles"],
+            "cross_check_consistent": bool(best_stab["cross_check_consistent"]),
+            "stability_pass": bool(best_stab["stability_pass"]),
+        }
+
         report = {
-            "schema_version": "1.0.0",
+            "schema_version": "2.0.0",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "spec": asdict(spec),
             "lsb_uv": round(lsb_v * 1e6, 3),
@@ -334,10 +411,14 @@ def design_and_verify_adc_kickback(
                 "rc_cutoff_hz": round(fc_rc_hz, 1),
                 **_strip_wave(best_res),
             },
+            "stability_summary": stability_summary,
+            "model_provenance": provenance,
             "iterations": iterations,
             "improvement": {
                 "direct_failed_half_lsb": not direct["settled_pass"],
                 "buffered_passed_half_lsb": best_res["settled_pass"],
+                "unisolated_cap_failed_pm_45": not unisolated_stab["stability_pass"],
+                "joint_stability_and_settling_pass": joint_pass,
                 "error_reduction_factor": round(
                     direct["settling_error_lsb"] / max(best_res["settling_error_lsb"], 1e-6), 1
                 ),
@@ -348,7 +429,7 @@ def design_and_verify_adc_kickback(
                     1,
                 ),
             },
-            "status": "PASS" if best_res["settled_pass"] else "FAIL",
+            "status": "PASS" if joint_pass else "FAIL",
         }
         if out_json is not None:
             out_json.parent.mkdir(parents=True, exist_ok=True)

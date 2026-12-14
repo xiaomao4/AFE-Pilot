@@ -264,6 +264,18 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
 
     out_dir = _resolve_work_dir(args.get("output_dir"), f"sim_{topo}")
 
+    from engine.stability_analyzer import get_part_model_provenance
+
+    def _compact_prov(part_key: str) -> dict[str, Any]:
+        p = get_part_model_provenance(part_key)
+        return {
+            "part_name": p["part_name"],
+            "model_source": p["model_source"],
+            "confidence_tier": p["confidence_tier"],
+            "open_loop_ro_ohm": p["open_loop_ro_ohm"],
+            "bench_verification_required": p["bench_verification_required"],
+        }
+
     if topo == "ina_afe":
         ina_spec = INASpec(
             vin_diff_pp_v=float(spec_in.get("vin_diff_pp_v", 0.020)),
@@ -277,7 +289,7 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
             lpf_opamp=str(spec_in.get("lpf_opamp", "MCP6002")),
         )
         res = design_and_sim_ina_afe(ina_spec, work_dir=out_dir)
-        return {"topology": "ina_afe", **res}
+        return {"topology": "ina_afe", **res, "model_provenance": _compact_prov("INA333")}
 
     if topo == "tia_afe":
         tia_spec = TIASpec(
@@ -291,7 +303,7 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
             peaking_limit_db=float(spec_in.get("peaking_limit_db", 2.0)),
         )
         res = design_and_sim_tia_afe(tia_spec, work_dir=out_dir)
-        return {"topology": "tia_afe", **res}
+        return {"topology": "tia_afe", **res, "model_provenance": _compact_prov(str(res.get("opamp") or "OPA2376"))}
 
     if topo == "notch_50hz":
         n_spec = Notch50HzSpec(
@@ -304,7 +316,7 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
             min_notch_depth_db=float(spec_in.get("min_notch_depth_db", 20.0)),
         )
         res = design_and_sim_notch_50hz(n_spec, work_dir=out_dir)
-        return {"topology": "notch_50hz", **res}
+        return {"topology": "notch_50hz", **res, "model_provenance": _compact_prov(n_spec.opamp)}
 
     if topo == "current_sense_afe":
         from engine.topologies import CurrentSenseSpec, design_and_sim_current_sense_afe
@@ -318,7 +330,7 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
             enable_esd=bool(spec_in.get("enable_esd", True)),
         )
         res = design_and_sim_current_sense_afe(csa_spec, work_dir=out_dir)
-        return {"topology": "current_sense_afe", **res}
+        return {"topology": "current_sense_afe", **res, "model_provenance": _compact_prov("INA199B1")}
 
     if topo != "standard_afe":
         raise InvalidParamsError(
@@ -363,6 +375,7 @@ def _tool_simulate_and_heal_afe(args: dict[str, Any]) -> dict[str, Any]:
         "metrics": sim_rep.get("metrics") or {},
         "checks": sim_rep.get("checks") or {},
         "failure_codes": sim_rep.get("failure_codes") or [],
+        "model_provenance": _compact_prov(str(res["final_opamp"])),
         "artifacts": {
             "circuit_params_json": _rel_or_name(out_dir / "outputs" / "circuit_params.json"),
             "sim_report_json": _rel_or_name(sim_rep_p),
@@ -831,11 +844,27 @@ def _tool_design_adc_kickback_filter(args: dict[str, Any]) -> dict[str, Any]:
         out_json=out_dir / "adc_kickback_report.json",
         out_png=out_dir / "adc_kickback_settling.png",
     )
-    rep["artifacts"] = {
-        "report_json": _rel_or_name(out_dir / "adc_kickback_report.json"),
-        "settling_png": _rel_or_name(out_dir / "adc_kickback_settling.png"),
+    prov = rep.get("model_provenance") or {}
+    return {
+        "status": rep["status"],
+        "lsb_uv": rep["lsb_uv"],
+        "direct_drive_baseline": rep["direct_drive_baseline"],
+        "rc_buffered_solution": rep["rc_buffered_solution"],
+        "stability_summary": rep["stability_summary"],
+        "model_provenance": {
+            "part_name": prov.get("part_name"),
+            "model_source": prov.get("model_source"),
+            "confidence_tier": prov.get("confidence_tier"),
+            "open_loop_ro_ohm": prov.get("open_loop_ro_ohm"),
+            "bench_verification_required": prov.get("bench_verification_required"),
+        },
+        "improvement": rep["improvement"],
+        "iterations_evaluated": len(rep.get("iterations") or []),
+        "artifacts": {
+            "report_json": _rel_or_name(out_dir / "adc_kickback_report.json"),
+            "settling_png": _rel_or_name(out_dir / "adc_kickback_settling.png"),
+        },
     }
-    return rep
 
 
 def _tool_diagnose_oscilloscope_csv(args: dict[str, Any]) -> dict[str, Any]:
