@@ -882,6 +882,12 @@ def run_audit_and_refactor(
 
     catalog = load_parts_catalog(parts_path)
 
+    # S1 Native Netlist Baseline Snapshot (if project carries authentic PIN/WIRE geometry)
+    from engine.netlist_diff import compute_semantic_netlist_diff
+    from engine.netlist_translator import extract_native_netlist_esch2
+
+    before_native_snap = extract_native_netlist_esch2(cloned_eprj3.parent, catalog)
+
     # 1. Initial Triple Audit (BEFORE)
     before_audit = audit_project(
         cloned_eprj3,
@@ -975,6 +981,16 @@ def run_audit_and_refactor(
     if not source_immutable:
         raise RuntimeError("CRITICAL ISOLATION VIOLATION: Source .eprj3 files changed during audit/refactor!")
 
+    # S1 Cold-Reload Native Netlist Semantic Diff Check (honest source tagging)
+    after_native_snap = extract_native_netlist_esch2(cloned_eprj3.parent, catalog)
+    native_wired = bool(before_native_snap.get("has_native_pin_connectivity"))
+    native_diff_summary = compute_semantic_netlist_diff(before_native_snap, after_native_snap)
+    native_s1_verification = {
+        "netlist_source": "native_pin_translated" if native_wired else "legacy_template_fallback",
+        "has_native_pin_connectivity": native_wired,
+        "semantic_diff_counts": native_diff_summary["summary_counts"],
+    }
+
     # 4. Record newly verified lessons into configured memory_path (isolated tmp_path during pytest!)
     recorded_ids: list[str] = []
     if current_audit["overall_status"] == "PASS" and before_audit["defect_count"] > 0:
@@ -1033,6 +1049,7 @@ def run_audit_and_refactor(
         "memory_pre_matched_ids": mem_pre_matched_ids,
         "memory_recorded_ids": recorded_ids,
         "patches_applied": all_patches,
+        "native_s1_verification": native_s1_verification,
         "before_audit": before_audit,
         "after_audit": current_audit,
         "calibration_report": cal_report,

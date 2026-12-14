@@ -1,0 +1,64 @@
+{
+  "schema_version": "3.0.0",
+  "generated_at_utc": "2026-12-14T02:06:04.918123+00:00",
+  "suite": "phase11b_s1_native_closed_loop",
+  "overall_status": "PASS",
+  "passed_cases": 3,
+  "total_cases": 3,
+  "cases": [
+    {
+      "case_id": "S1-1",
+      "case_title": "Case S1-1: LM358 + X7R Part & Dielectric Upgrade",
+      "session_mode": "archive_dual_session",
+      "overall_status": "PASS",
+      "source_immutable_verified": true,
+      "before_spice_status": "FAIL",
+      "before_failures": [
+        "CLIPPING_HIGH_RAIL",
+        "THD_EXCESSIVE"
+      ],
+      "after_spice_status": "PASS",
+      "after_thd_pct": 0.1082,
+      "diff_pass": true,
+      "unexpected_mutations": 0,
+      "stubbed_count": 7,
+      "report_md": "outputs/s1_closed_loop/case_s1_1_lm358_x7r_upgrade/s1_closed_loop_report.md"
+    },
+    {
+      "case_id": "S1-2",
+      "case_title": "Case S1-2: Swapped U1 IN+/IN- Wiring Fault Recovery",
+      "session_mode": "archive_dual_session",
+      "overall_status": "PASS",
+      "source_immutable_verified": true,
+      "before_spice_status": "FAIL",
+      "before_failures": [
+        "TOPOLOGY_LATCHUP_OR_OPEN_LOOP",
+        "CLIPPING_HIGH_RAIL"
+      ],
+      "after_spice_status": "PASS",
+      "after_thd_pct": 0.1082,
+      "diff_pass": true,
+      "unexpected_mutations": 0,
+      "stubbed_count": 7,
+      "report_md": "outputs/s1_closed_loop/case_s1_2_swapped_in_pins_rewire/s1_closed_loop_report.md"
+    },
+    {
+      "case_id": "S1-3",
+      "case_title": "Case S1-3: Wild Multi-Page Mixed-Signal MCU+AFE Refactor",
+      "session_mode": "archive_dual_session",
+      "overall_status": "PASS",
+      "source_immutable_verified": true,
+      "before_spice_status": "FAIL",
+      "before_failures": [
+        "CLIPPING_HIGH_RAIL",
+        "THD_EXCESSIVE"
+      ],
+      "after_spice_status": "PASS",
+      "after_thd_pct": 0.1082,
+      "diff_pass": true,
+      "unexpected_mutations": 0,
+      "stubbed_count": 12,
+      "report_md": "outputs/s1_closed_loop/case_s1_3_wild_multipage_mixed/s1_closed_loop_report.md"
+    }
+  ]
+}
