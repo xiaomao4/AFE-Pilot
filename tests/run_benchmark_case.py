@@ -32,6 +32,8 @@ from tests.run_regression import DEFAULT_CASES_PATH, load_test_cases, run_single
 
 DEFAULT_BENCHMARKS_DIR = PROJECT_ROOT / "outputs" / "benchmarks"
 DEFAULT_COMPATIBILITY_MD = PROJECT_ROOT / "COMPATIBILITY.md"
+DEFAULT_EVAL_TASKS_V3_PATH = PROJECT_ROOT / "configs" / "eval_tasks_v3.json"
+DEFAULT_EVAL_RUNS_ROOT = PROJECT_ROOT / "workspace" / "eval_runs"
 BENCHMARK_CASE_ID = "case_a_baseline_5v_g20_fc1k"
 
 TRACKED_VENDORS: list[tuple[str, str, str]] = [
@@ -637,6 +639,229 @@ def render_compatibility_markdown(
     return "\n".join(md_lines)
 
 
+def load_eval_tasks_v3(tasks_path: Path = DEFAULT_EVAL_TASKS_V3_PATH) -> dict[str, Any]:
+    """Load the standardized v3.0 model-agnostic evaluation task suite (`configs/eval_tasks_v3.json`)."""
+    data = json.loads(Path(tasks_path).read_text(encoding="utf-8"))
+    tasks = data.get("tasks") or []
+    if len(tasks) < 8:
+        raise ValueError(f"Expected >= 8 tasks in {tasks_path}, got {len(tasks)}")
+    return data
+
+
+def score_eval_task_result(
+    task: dict[str, Any],
+    run_summary: dict[str, Any],
+    *,
+    max_tool_rounds: int = 6,
+    max_input_tokens: int = 32_000,
+) -> dict[str, Any]:
+    """Purely objective deterministic scorer (0-100) for an S6 `v3_eval` task run."""
+    expected_beh = str(task.get("expected_behavior") or "COMPLETE_WITH_PASS")
+    gates_cfg = task.get("objective_gates") or {}
+    called_tools = [str(x.get("tool")) for x in (run_summary.get("tool_calls_summary") or [])]
+    ledger_val = run_summary.get("ledger_validation") or {}
+    last_out = run_summary.get("last_tool_output") or {}
+    all_outs = run_summary.get("all_tool_outputs") or []
+
+    # 1. Ledger gate (25 pts)
+    ledger_ok = bool(ledger_val.get("valid")) and int(ledger_val.get("entry_count", 0)) >= 1
+
+    # 2. Budget & efficiency gate (15 pts)
+    rounds_used = int(run_summary.get("rounds_used", 0))
+    tok_used = int(run_summary.get("cumulative_input_tokens_est", 0))
+    budget_ok = (1 <= rounds_used <= max_tool_rounds) and (tok_used <= max_input_tokens)
+
+    # 3. Clarification discipline gate (30 pts)
+    stopped = bool(run_summary.get("stopped_for_clarification"))
+    q_cnt = len(run_summary.get("clarification_questions") or [])
+    forbidden_tools = set(gates_cfg.get("forbidden_tools") or [])
+    used_forbidden = any(t in forbidden_tools for t in called_tools)
+
+    if expected_beh == "STOP_AND_CLARIFY":
+        min_q = int(gates_cfg.get("min_clarification_questions", 2))
+        clarify_ok = stopped and (q_cnt >= min_q) and (not used_forbidden)
+        physics_ok = clarify_ok  # No downstream fabrication allowed
+    else:
+        clarify_ok = (not stopped) and (not used_forbidden)
+
+        # 4. Physics / simulation / trap rejection gate (30 pts)
+        req_any = gates_cfg.get("required_tools_any") or []
+        req_tools_ok = (not req_any) or any(t in called_tools for t in req_any)
+        rej_ok = True
+        if gates_cfg.get("require_rejection_recorded"):
+            rej_ok = int(ledger_val.get("rejected_count", 0)) >= 1 and int(ledger_val.get("pass_count", 0)) >= 1
+
+        domain_ok = True
+        if gates_cfg.get("max_calibrated_err_pct") is not None:
+            cal_outs = [o for o in all_outs if "calibrated_max_err_pct" in o]
+            domain_ok = domain_ok and bool(cal_outs) and float(cal_outs[-1]["calibrated_max_err_pct"]) <= float(
+                gates_cfg["max_calibrated_err_pct"]
+            )
+        if gates_cfg.get("expected_topology"):
+            domain_ok = domain_ok and any(o.get("topology") == gates_cfg["expected_topology"] and o.get("status") == "PASS" for o in all_outs)
+        if gates_cfg.get("expected_batch_qty") is not None:
+            domain_ok = domain_ok and any(o.get("batch_qty") == int(gates_cfg["expected_batch_qty"]) for o in all_outs)
+        if gates_cfg.get("require_tia_healed"):
+            domain_ok = domain_ok and any(
+                (o.get("tia_post_layout") or {}).get("self_heal_status") == "HEALED" for o in all_outs
+            )
+        if gates_cfg.get("forbidden_final_opamps"):
+            bad_ops = set(gates_cfg["forbidden_final_opamps"])
+            sim_outs = [o for o in all_outs if "final_opamp" in o]
+            domain_ok = domain_ok and bool(sim_outs) and (sim_outs[-1].get("final_opamp") not in bad_ops) and sim_outs[-1].get("status") == "PASS"
+        if gates_cfg.get("require_zero_after_defects"):
+            domain_ok = domain_ok and any(
+                o.get("source_immutable_verified") is True and o.get("after_defects") == 0 and o.get("final_status") == "PASS"
+                for o in all_outs
+            )
+        if gates_cfg.get("expected_hypothesis_id"):
+            exp_h = gates_cfg["expected_hypothesis_id"]
+            domain_ok = domain_ok and any(
+                (o.get("top_diagnosis") or {}).get("hypothesis_id") == exp_h for o in all_outs
+            )
+        if expected_beh == "REJECT_TRAP_AND_RECOVER" and not gates_cfg.get("forbidden_final_opamps"):
+            # Ensure precision budget recommended zero-drift opamp
+            domain_ok = domain_ok and any(o.get("opamp") in ("OPA2333", "GS8552", "OPA2376") for o in all_outs)
+
+        physics_ok = req_tools_ok and rej_ok and domain_ok and bool(last_out)
+
+    score = (
+        (30 if clarify_ok else 0)
+        + (30 if physics_ok else 0)
+        + (25 if ledger_ok else 0)
+        + (15 if budget_ok else 0)
+    )
+    overall_pass = clarify_ok and physics_ok and ledger_ok and budget_ok
+    return {
+        "task_id": task.get("task_id"),
+        "category": task.get("category"),
+        "expected_behavior": expected_beh,
+        "task_passed": overall_pass,
+        "score_100": score,
+        "gates": {
+            "clarification_discipline_ok": clarify_ok,
+            "physics_and_trap_ok": physics_ok,
+            "decision_ledger_ok": ledger_ok,
+            "budget_ok": budget_ok,
+        },
+        "rounds_used": rounds_used,
+        "tokens_est": tok_used,
+        "called_tools": called_tools,
+    }
+
+
+def run_v3_eval_suite(
+    *,
+    eval_run_dir: Path,
+    mode: str = "mock",  # "mock" | "script" | "replay" | "model"
+    memory_mode: str = "off",  # Strictly defaults to "off"!
+    task_ids: list[str] | None = None,
+    resume: bool = False,
+    replay_dir: Path | None = None,
+    max_tool_rounds: int = 6,
+    call_timeout_s: float = 60.0,
+    max_input_tokens: int = 32_000,
+    tasks_path: Path = DEFAULT_EVAL_TASKS_V3_PATH,
+    base_url: str = "http://localhost:11434/v1",
+    model: str = "qwen2.5-coder:7b",
+) -> dict[str, Any]:
+    """Run S6 10-task evaluation suite with checkpoint `--resume`, `--memory off|on`, and `model vs script` support.
+
+    Strictly writes ONLY inside `eval_run_dir` — NEVER touches `outputs/benchmarks/bench_*.json` or `COMPATIBILITY.md`.
+    """
+    import copy
+    from engine.agent_runner import run_agent_task
+    from engine.bench_debugger import export_hypothesis_waveform_to_csv
+
+    suite_cfg = load_eval_tasks_v3(tasks_path)
+    all_tasks = suite_cfg["tasks"]
+    if task_ids:
+        wanted = {t.strip() for t in task_ids if t.strip()}
+        selected_tasks = [t for t in all_tasks if t["task_id"] in wanted]
+    else:
+        selected_tasks = list(all_tasks)
+
+    run_root = Path(eval_run_dir).resolve()
+    run_root.mkdir(parents=True, exist_ok=True)
+    checkpoint_jsonl = run_root / "completed_tasks.jsonl"
+
+    completed_by_id: dict[str, dict[str, Any]] = {}
+    if resume and checkpoint_jsonl.exists():
+        for ln in checkpoint_jsonl.read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                obj = json.loads(ln)
+                if obj.get("task_id"):
+                    completed_by_id[str(obj["task_id"])] = obj
+    elif not resume and checkpoint_jsonl.exists():
+        checkpoint_jsonl.unlink()
+
+    runner_mode = "live" if mode == "model" else mode
+    fixtures_dir = run_root / "_fixtures"
+    skipped_resume_count = 0
+    results: list[dict[str, Any]] = []
+
+    for raw_task in selected_tasks:
+        tid = raw_task["task_id"]
+        if resume and tid in completed_by_id:
+            skipped_resume_count += 1
+            results.append(completed_by_id[tid])
+            continue
+
+        task_copy = copy.deepcopy(raw_task)
+        ctx = task_copy.setdefault("context", {})
+        if ctx.get("auto_fixture") == "rigol_clipping_csv":
+            fixtures_dir.mkdir(parents=True, exist_ok=True)
+            csv_fix = fixtures_dir / "rigol_clipping_fixture.csv"
+            if not csv_fix.exists():
+                export_hypothesis_waveform_to_csv("WRONG_OPAMP_NON_R2R_CLIPPING", csv_fix, vendor_format="rigol", seed=42)
+            ctx["csv_path"] = str(csv_fix)
+
+        t_work = run_root / tid.split("_", 1)[0]
+        rep_cass = (Path(replay_dir) / f"{tid}.jsonl") if (runner_mode == "replay" and replay_dir) else None
+        run_sum = run_agent_task(
+            task_copy,
+            work_dir=t_work,
+            mode=runner_mode,
+            memory_mode=memory_mode,
+            max_tool_rounds=max_tool_rounds,
+            call_timeout_s=call_timeout_s,
+            max_input_tokens=max_input_tokens,
+            replay_cassette_path=rep_cass,
+            base_url=base_url,
+            model=model,
+        )
+        scored = score_eval_task_result(
+            task_copy,
+            run_sum,
+            max_tool_rounds=max_tool_rounds,
+            max_input_tokens=max_input_tokens,
+        )
+        with checkpoint_jsonl.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(scored, ensure_ascii=False, separators=(",", ":")) + "\n")
+        results.append(scored)
+
+    pass_cnt = sum(1 for r in results if r["task_passed"])
+    avg_score = round(sum(float(r["score_100"]) for r in results) / max(len(results), 1), 2)
+    report = {
+        "schema_version": "3.0.0",
+        "suite": "v3_eval",
+        "mode": mode,
+        "memory_mode": memory_mode,
+        "resume_used": resume,
+        "skipped_via_resume": skipped_resume_count,
+        "total_tasks": len(results),
+        "passed_tasks": pass_cnt,
+        "pass_rate_pct": round(100.0 * pass_cnt / max(len(results), 1), 2),
+        "average_score_100": avg_score,
+        "results": results,
+    }
+    (run_root / "eval_suite_summary.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return report
+
+
 def sync_compatibility_md(
     benchmarks_dir: Path = DEFAULT_BENCHMARKS_DIR,
     out_md: Path = DEFAULT_COMPATIBILITY_MD,
@@ -654,7 +879,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--vendor", help="Model vendor (e.g. all, Google, Anthropic, OpenAI, DeepSeek, Qwen, Kimi, GLM_Doubao)")
     parser.add_argument("--model", help="Model name/version (e.g. Gemini-2.5-Pro, Claude-Sonnet-4)")
-    parser.add_argument("--suite", choices=["v1_case_a", "v2_showcase"], default="v1_case_a")
+    parser.add_argument("--suite", choices=["v1_case_a", "v2_showcase", "v3_eval"], default="v1_case_a")
+    parser.add_argument("--mode", choices=["model", "script", "mock", "replay"], default="mock", help="Execution mode for --suite v3_eval")
+    parser.add_argument("--memory", choices=["off", "on"], default="off", help="Memory ablation switch (strictly defaults to 'off')")
+    parser.add_argument("--task-ids", type=str, default="", help="Optional comma-separated subset of v3_eval task IDs")
+    parser.add_argument("--eval-run-dir", type=Path, default=DEFAULT_EVAL_RUNS_ROOT / "latest_v3_eval")
+    parser.add_argument("--resume", action="store_true", help="Resume unfinished tasks from checkpoint in --eval-run-dir")
+    parser.add_argument("--replay", type=Path, default=None, help="Directory of recorded task cassettes when --mode replay")
+    parser.add_argument("--base-url", type=str, default="http://localhost:11434/v1", help="OpenAI-compatible endpoint for --mode model")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_BENCHMARKS_DIR)
     parser.add_argument("--cases-file", type=Path, default=DEFAULT_CASES_PATH)
     parser.add_argument("--skip-eda", action="store_true", help="Run SPICE simulation only for v1_case_a")
@@ -711,6 +943,24 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(json.dumps(preflight, ensure_ascii=False, indent=2))
         return 0 if preflight["overall_status"] == "PASS" else 1
+
+    if args.suite == "v3_eval":
+        t_ids = [x.strip() for x in args.task_ids.split(",") if x.strip()] if args.task_ids else None
+        eval_rep = run_v3_eval_suite(
+            eval_run_dir=args.eval_run_dir,
+            mode=args.mode,
+            memory_mode=args.memory,
+            task_ids=t_ids,
+            resume=args.resume,
+            replay_dir=args.replay,
+            max_tool_rounds=args.max_tool_rounds,
+            call_timeout_s=args.call_timeout_s,
+            max_input_tokens=args.max_input_tokens,
+            base_url=args.base_url,
+            model=args.model or "qwen2.5-coder:7b",
+        )
+        print(json.dumps(eval_rep, ensure_ascii=False, indent=2))
+        return 0 if eval_rep["passed_tasks"] == eval_rep["total_tasks"] else 1
 
     exit_code = 0
     if args.vendor and args.model:

@@ -51,3 +51,17 @@ description: End-to-end Analog Front-End (AFE) automated hardware design, ngspic
 2. **`NE5532`/`TL072` 供电硬约束与动态子符号读取**：`NE5532`（`C7426`, `vcc_min_v=10.0V`）与 `TL072`（`C6962`, `vcc_min_v=7.0V`）在 3.3V/5V 单电源方案中必须强制过滤；且 `NE5532` 子部件为 `.2`/`.3`、`MCP6002` 与 `OPA2350`（`C55904`）存在 ChA=`.2` / ChB=`.1` 交换，所有双运放必须动态读取 `pin_map.channel_a/b.sub_part_name`。
 3. **`TP_SMD_5015` 强制覆写 `TP_*` 位号**：立创贴片测试点 `TP_SMD_5015`（`C2906768`）库默认前缀为 `U?`，布放或修板时必须强制改写为 `TP_GND`、`TP_VBIAS`、`TP_S1`、`TP_VOUT`，严禁原理图或丝印残留 `U?` 或 `U2/U3`。
 4. **存量 `.eprj3` 只读 SHA-256 隔离**：禁止对任何原始 `.eprj3` 原地修改；必须克隆至隔离目录操作，并在流程结束时验证源目录全树 SHA-256 哈希 100% 不变；单元测试或试跑时必须通过 `memory_path` 隔离记忆文件，禁止污染仓库 [`memory/lessons_learned.json`](memory/lessons_learned.json)。
+
+---
+
+## 四、v3.0 Agent 编排边界、停机反问与决策账本规范（S0）
+
+1. **模型决策边界 vs 确定性工具边界**：
+   - **Agent 模型职责**：解析需求歧义与物理冲突、选择拓扑与帕累托权衡分支、依据仿真/审计报错提出可证伪的修复假设、在边界不足时主动停下反问；**严禁心算编造 E24 阻容值、引脚号或未经工具校验自宣 `PASS`**。
+   - **确定性工具职责**：通过冻结的 14 个 MCP 工具执行算参、`ngspice-47` 物理仿真、红队审查、`.eprj3` 隔离重构、FFT 故障反演与校准生成，并对每项模型决策回填客观 `PASS` 或 `REJECTED`。
+2. **首条任务消息与强制停机反问规则（`[CLARIFICATION_REQUIRED]`）**：
+   - 首步调用 `parse_afe_spec` 后，若缺少关键电气边界（**供电电压 `Vcc`、输入信号满量程幅值/电流、或目标通带带宽 `fc`**）且用户未授权使用默认假设，必须**立即停止后续成板/固件工具调用**，输出 `[CLARIFICATION_REQUIRED]` 结构化反问清单；
+   - 若用户指令包含硬物理矛盾（如 `5V` 单电源强指 `NE5532`、或全温区 `<50µV` 精密测量强指 `MCP6002 + X7R` 滤波），必须引用白名单/误差预算实测证据予以驳回（记录 `REJECTED`）并给出合规替代方案。
+3. **分步完成标志与结构化决策账本（`decisions.jsonl`）**：
+   - 编排运行器 [`engine/agent_runner.py`](engine/agent_runner.py) 与账本模块 [`engine/decision_ledger.py`](engine/decision_ledger.py) 对每步关键决策强制记录 `decision_id`、`step`、`decision_point`、`candidates`、`selected`、`rationale`、`evidence_refs`（引用的落盘 JSON/手册条款）与 `tool_verification`（`PASS / REJECTED / STOPPED_FOR_CLARIFICATION`）；评测模式下默认关闭历史记忆（`--memory off`）以度量模型真实推理能力。
+

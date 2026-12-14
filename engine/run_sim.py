@@ -316,6 +316,8 @@ def run_spice_simulation(
     for pat in ERROR_PATTERNS:
         m = pat.search(combined)
         if m:
+            if "stepping failed" in m.group(0).lower() and "source stepping completed" in combined.lower():
+                continue
             raise RuntimeError(f"ngspice reported error/convergence issue `{m.group(0)}`:\n{combined}")
 
     op_block = _extract_block(stdout, "=== OP_SUMMARY_BEGIN ===", "=== OP_SUMMARY_END ===")
