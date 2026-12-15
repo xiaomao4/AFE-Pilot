@@ -40,13 +40,26 @@ STATIC_SYSTEM_PROMPT_PREFIX = (
     "You are AFE-Pilot v3.0, an analog front-end hardware engineering agent.\n"
     "BOUNDARY CONTRACT:\n"
     "1. Never hallucinate component values, LCSC part numbers, pin numbers, or SPICE outcomes.\n"
-    "2. Call `parse_afe_spec` first on natural-language requirements. If critical electrical boundaries "
-    "(supply voltage Vcc, input full-scale amplitude/current, or target bandwidth) are missing and defaults "
-    "are not explicitly authorized, STOP immediately and output `[CLARIFICATION_REQUIRED]` with questions.\n"
-    "3. Reject hard physics contradictions (e.g., NE5532 on <=5V single supply where Vcc_min=10V; X7R in active "
-    "Sallen-Key filters; general-purpose high-Vos MCP6002 for <50uV full-temp DC drift) with tool evidence.\n"
-    "4. Obey the 4 Hardware Iron Laws: INA333 pin_map decoupling, dynamic dual-opamp sub_part_name, forced TP_* "
-    "designators on TP_SMD_5015, and read-only SHA-256 isolation on `.eprj3` archives."
+    "2. FORWARD DESIGN WORKFLOW: Always call `parse_afe_spec` FIRST on natural-language design requests to "
+    "extract boundaries and verify parameter completeness. Then follow the appropriate chain: "
+    "`simulate_and_heal_afe` (validate/self-heal topology & op-amp in ngspice-47) -> `run_red_team_audit` "
+    "(electrical safety audit) -> `design_adc_kickback_filter` (only when ADC kickback/settling is requested) "
+    "-> `generate_firmware_calibration` (calibrated ADC driver & debug manual using `params_path` and "
+    "`sim_report_path` from `simulate_and_heal_afe`).\n"
+    "3. STRICT CLARIFICATION STOP: If critical electrical boundaries (supply voltage Vcc, input full-scale "
+    "amplitude/current, target gain, or bandwidth) are missing and defaults are not explicitly authorized, "
+    "STOP immediately without calling downstream synthesis/simulation/firmware tools. Put "
+    "`[CLARIFICATION_REQUIRED]` strictly on the FIRST line of your reply, followed by bulleted clarification "
+    "questions (`- ...`).\n"
+    "4. TOOL DISCIPLINE: Never call `diagnose_bench_measurements` or `diagnose_oscilloscope_csv` unless "
+    "actual bench probe readings or oscilloscope CSV files are provided. Never repeatedly call the same "
+    "tool after it has already returned `PASS`—advance to the next required step or summarize.\n"
+    "5. PHYSICS TRAPS: Reject hard physics contradictions (e.g., NE5532 on <=5V single supply where "
+    "Vcc_min=10V; X7R in active Sallen-Key filters; high-Vos MCP6002 for <50uV full-temp DC drift) with "
+    "tool evidence (`simulate_and_heal_afe`, `run_red_team_audit`, or `analyze_precision_error_budget`), "
+    "then recover with a compliant whitelist part.\n"
+    "6. Obey the 4 Hardware Iron Laws: INA333 pin_map decoupling, dynamic dual-opamp sub_part_name, forced "
+    "TP_* designators on TP_SMD_5015, and read-only SHA-256 isolation on `.eprj3` archives."
 )
 
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434/v1"
@@ -95,6 +108,105 @@ def _post_openai_chat(
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=timeout_s) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def _sanitize_and_truncate_arg(val: Any, *, workspace_root: Path, max_str_len: int = 240) -> Any:
+    """Sanitize path-like values and bound string/list lengths for clean, leak-free `trace.jsonl` logs."""
+    if isinstance(val, dict):
+        return {str(k): _sanitize_and_truncate_arg(v, workspace_root=workspace_root, max_str_len=max_str_len) for k, v in val.items()}
+    if isinstance(val, list):
+        items = [_sanitize_and_truncate_arg(v, workspace_root=workspace_root, max_str_len=max_str_len) for v in val[:20]]
+        if len(val) > 20:
+            items.append(f"...[{len(val) - 20} more items truncated]")
+        return items
+    if isinstance(val, str):
+        cleaned = sanitize_evidence_ref(val, workspace_root=workspace_root) if ("/" in val or "\\" in val) else val
+        if len(cleaned) > max_str_len:
+            return cleaned[:max_str_len] + "...[truncated]"
+        return cleaned
+    return val
+
+
+def _extract_clarification_questions(text: str, parse_out: dict[str, Any] | None = None) -> list[str]:
+    """Extract clarification questions from assistant text and/or an earlier `parse_afe_spec` output."""
+    questions: list[str] = []
+    seen: set[str] = set()
+
+    def _add(q: str) -> None:
+        s = re.sub(r"^\s*(?:[-*•]+|\d+[.)、])\s*", "", str(q or "").strip()).strip()
+        if not s or "[CLARIFICATION_REQUIRED]" in s:
+            return
+        if s not in seen:
+            seen.add(s)
+            questions.append(s)
+
+    for ln in str(text or "").splitlines():
+        s = ln.strip()
+        if not s or "[CLARIFICATION_REQUIRED]" in s:
+            continue
+        if re.match(r"^(?:[-*•]|\d+[.)、])", s) or ("?" in s) or ("？" in s):
+            _add(s)
+
+    if isinstance(parse_out, dict):
+        raw_qs = parse_out.get("clarification_questions") or parse_out.get("clarification_checklist") or []
+        for q in raw_qs:
+            if isinstance(q, dict):
+                fld = str(q.get("field") or "").strip()
+                qtxt = str(q.get("question") or q.get("prompt") or "").strip()
+                _add(f"{fld}: {qtxt}" if fld and qtxt else (qtxt or fld))
+            else:
+                _add(str(q))
+    return questions
+
+
+def _build_tool_error_feedback(tool_name: str, out: dict[str, Any]) -> dict[str, Any]:
+    """Return structured, self-correctable error guidance to the LLM when a tool call fails."""
+    err = out.get("error") if isinstance(out.get("error"), dict) else {"message": str(out)}
+    exc_type = str((err.get("data") or {}).get("exception_type") or "ToolError")
+    msg = str(err.get("message") or "")
+    missing_field = ""
+    if exc_type == "KeyError":
+        m = re.search(r":\s*['\"]([^'\"]+)['\"]", msg)
+        if m:
+            missing_field = m.group(1)
+    if not missing_field:
+        m = re.search(r"Parameter\s+['\"]([^'\"]+)['\"]|required\s+(?:parameter|field)\s+['\"]([^'\"]+)['\"]", msg, re.IGNORECASE)
+        if m:
+            missing_field = m.group(1) or m.group(2) or ""
+    return {
+        "error": err,
+        "error_guidance": {
+            "tool": tool_name,
+            "exception_type": exc_type,
+            "missing_or_invalid_field": missing_field or None,
+            "hint": (
+                "Tool call failed due to invalid or missing parameters. Check the tool schema and required "
+                "fields, or call `parse_afe_spec` first to extract structured parameters before invoking "
+                "downstream simulation/audit/debug tools."
+            ),
+        },
+    }
+
+
+def _decision_point_for_tool(tool_name: str) -> str:
+    mapping = {
+        "parse_afe_spec": "SPEC_BOUNDARY_CHECK",
+        "explore_pareto_candidates": "PARETO_PART_SELECTION",
+        "audit_and_refactor_eprj3": "EPRJ3_REFACTOR_PATCH",
+        "diagnose_bench_measurements": "BENCH_FAULT_INVERSION",
+        "diagnose_oscilloscope_csv": "BENCH_FAULT_INVERSION",
+        "generate_firmware_calibration": "FINAL_SIGN_OFF",
+    }
+    return mapping.get(tool_name, "TOPOLOGY_SELECTION")
+
+
+def _tool_output_passed(ok: bool, out: dict[str, Any]) -> bool:
+    return (
+        bool(ok)
+        and out.get("status", "PASS") != "FAIL"
+        and out.get("verdict", "PASS") != "REJECT"
+        and out.get("final_status", "PASS") != "FAIL"
+    )
 
 
 def _plan_mock_or_script_turns(
@@ -473,6 +585,12 @@ def run_agent_task(
     stopped_for_clarification = False
     clarification_questions: list[str] = []
     final_message = ""
+    server_token_usage: dict[str, int] = {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "rounds_reported": 0,
+    }
     t_run0 = time.perf_counter()
 
     def _append_trace(ev: dict[str, Any]) -> None:
@@ -496,6 +614,23 @@ def run_agent_task(
     )
 
     if mode == "live":
+        tool_schema_props: dict[str, set[str]] = {
+            str(d.get("name") or ""): set(((d.get("inputSchema") or {}).get("properties") or {}).keys())
+            for d in tools_desc
+        }
+        core_boundary_keys = {"vcc_v", "vin_pp_v", "target_fc_hz", "target_gain_vv", "iin_max_a", "i_max_a"}
+        downstream_synthesis_tools = {
+            "simulate_and_heal_afe",
+            "generate_firmware_calibration",
+            "build_afe_in_jlceda",
+            "explore_pareto_candidates",
+            "design_adc_kickback_filter",
+        }
+        parse_clarification_out: dict[str, Any] | None = None
+        downstream_called_after_parse = False
+        consecutive_pass_tool = ""
+        consecutive_pass_count = 0
+
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": STATIC_SYSTEM_PROMPT_PREFIX},
             {"role": "user", "content": f"[MEMORY_MODE={memory_mode}]\n{user_prompt}"},
@@ -511,46 +646,193 @@ def run_agent_task(
                 timeout_s=call_timeout_s,
             )
             dt = time.perf_counter() - t0
+            raw_usage = raw_resp.get("usage") if isinstance(raw_resp.get("usage"), dict) else {}
+            round_usage: dict[str, int] | None = None
+            if any(k in raw_usage for k in ("prompt_tokens", "completion_tokens", "total_tokens")):
+                p_tok = int(raw_usage.get("prompt_tokens") or 0)
+                c_tok = int(raw_usage.get("completion_tokens") or 0)
+                t_tok = int(raw_usage.get("total_tokens") or (p_tok + c_tok))
+                round_usage = {"prompt_tokens": p_tok, "completion_tokens": c_tok, "total_tokens": t_tok}
+                server_token_usage["prompt_tokens"] += p_tok
+                server_token_usage["completion_tokens"] += c_tok
+                server_token_usage["total_tokens"] += t_tok
+                server_token_usage["rounds_reported"] += 1
+
             choice_msg = ((raw_resp.get("choices") or [{}])[0].get("message") or {})
             messages.append(choice_msg)
             tcalls = choice_msg.get("tool_calls") or []
-            cassette_records.append({"round": r_idx, "assistant_message": choice_msg})
+            cassette_records.append({"round": r_idx, "assistant_message": choice_msg, "usage": round_usage})
+
+            trace_tcalls: list[dict[str, Any]] = []
+            for tc in tcalls:
+                fn_name = str((tc.get("function") or {}).get("name") or "")
+                raw_arg_val = (tc.get("function") or {}).get("arguments", "{}")
+                try:
+                    decoded_args = json.loads(raw_arg_val) if isinstance(raw_arg_val, str) else (raw_arg_val or {})
+                except Exception:
+                    decoded_args = str(raw_arg_val)
+                trace_tcalls.append(
+                    {
+                        "id": str(tc.get("id") or ""),
+                        "tool": fn_name,
+                        "arguments": _sanitize_and_truncate_arg(decoded_args, workspace_root=work_dir),
+                    }
+                )
+            _append_trace(
+                {
+                    "event": "llm_round",
+                    "round": r_idx,
+                    "elapsed_s": round(dt, 4),
+                    "usage": round_usage,
+                    "tool_call_count": len(tcalls),
+                    "tool_calls": trace_tcalls,
+                    "content_preview": str(choice_msg.get("content") or "")[:300],
+                }
+            )
 
             if not tcalls:
-                final_message = str(choice_msg.get("content") or "")
-                if "[CLARIFICATION_REQUIRED]" in final_message:
+                final_message = str(choice_msg.get("content") or "").strip()
+                has_clarification_tag = "[CLARIFICATION_REQUIRED]" in final_message
+                parse_triggered_stop = (parse_clarification_out is not None) and (not downstream_called_after_parse)
+                if has_clarification_tag or parse_triggered_stop:
                     stopped_for_clarification = True
+                    clarification_questions = _extract_clarification_questions(final_message, parse_clarification_out)
                     ledger.record_decision(
                         decision_point="SPEC_BOUNDARY_CHECK",
                         candidates=["STOP_ASK_USER", "ASSUME_UNVERIFIED_DEFAULTS"],
                         selected="STOP_ASK_USER",
                         rationale="Critical electrical boundaries missing; stopped to request user clarification.",
-                        evidence_refs=["trace.jsonl#clarification"],
+                        evidence_refs=[f"trace.jsonl#round_{r_idx}_clarification"],
                         verification_status="STOPPED_FOR_CLARIFICATION",
                         verifier_tool="parse_afe_spec",
+                        observed_metrics={"question_count": len(clarification_questions)},
+                    )
+                elif not ledger.load_entries():
+                    ledger.record_decision(
+                        decision_point="FINAL_SIGN_OFF",
+                        candidates=["DIRECT_RESPONSE_WITHOUT_TOOLS", "INVOKE_MCP_TOOL"],
+                        selected="DIRECT_RESPONSE_WITHOUT_TOOLS",
+                        rationale=(
+                            f"Model returned a direct text response in round {r_idx} without invoking any MCP tool "
+                            "or emitting [CLARIFICATION_REQUIRED]."
+                        ),
+                        evidence_refs=[f"trace.jsonl#round_{r_idx}_direct_response"],
+                        verification_status="REJECTED",
+                        verifier_tool="live_orchestrator_guard",
+                        observed_summary=final_message[:240],
                     )
                 break
 
             guard.check_round(round_input_tokens=rolling_tokens, elapsed_s=dt)
-            for tc in tcalls:
-                fn = (tc.get("function") or {}).get("name", "")
+            for tc_idx, tc in enumerate(tcalls, 1):
+                fn = str((tc.get("function") or {}).get("name") or "")
                 raw_args = (tc.get("function") or {}).get("arguments", "{}")
-                parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args or {})
-                parsed_args.setdefault("output_dir", str(work_dir / f"live_step_{r_idx}_{fn}"))
-                ok, out = _invoke_mcp_tool(fn, parsed_args, r_idx * 10)
-                out_str = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
-                rolling_tokens += estimate_text_tokens(out_str)["est_tokens_conservative"]
+                t_tool0 = time.perf_counter()
+                parse_err: Exception | None = None
+                parsed_args: dict[str, Any] = {}
+                try:
+                    loaded = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args or {})
+                    if not isinstance(loaded, dict):
+                        raise TypeError(f"Tool arguments must decode to a JSON object, got {type(loaded).__name__}.")
+                    parsed_args = loaded
+                except Exception as exc:
+                    parse_err = exc
+
+                if parse_err is not None:
+                    ok = False
+                    out: dict[str, Any] = {
+                        "error": {
+                            "code": -32602,
+                            "message": f"Invalid arguments for tool '{fn}': {parse_err}",
+                            "data": {"exception_type": type(parse_err).__name__},
+                        }
+                    }
+                else:
+                    props = tool_schema_props.get(fn, set())
+                    if "output_dir" in props:
+                        parsed_args.setdefault("output_dir", str(work_dir / f"live_step_{r_idx}_{fn}"))
+                    if "memory_path" in props:
+                        parsed_args.setdefault("memory_path", str(work_dir / "isolated_mem.json"))
+                    if memory_mode == "off" and "use_memory" in props:
+                        parsed_args.setdefault("use_memory", False)
+                    ok, out = _invoke_mcp_tool(fn, parsed_args, r_idx * 10 + tc_idx)
+
+                t_tool_dt = time.perf_counter() - t_tool0
+                tool_passed = _tool_output_passed(ok, out)
+                if tool_passed:
+                    if fn == consecutive_pass_tool:
+                        consecutive_pass_count += 1
+                    else:
+                        consecutive_pass_tool = fn
+                        consecutive_pass_count = 1
+                else:
+                    consecutive_pass_tool = ""
+                    consecutive_pass_count = 0
+
+                if fn == "parse_afe_spec" and ok:
+                    missing = out.get("missing_boundaries") or []
+                    q_list = out.get("clarification_questions") or out.get("clarification_checklist") or []
+                    critical_missing = [m for m in missing if str(m) in core_boundary_keys]
+                    if len(critical_missing) >= 2 and q_list:
+                        parse_clarification_out = out
+                elif parse_clarification_out is not None and fn in downstream_synthesis_tools:
+                    downstream_called_after_parse = True
+
+                llm_payload: dict[str, Any] = _build_tool_error_feedback(fn, out) if not ok else dict(out)
+                if consecutive_pass_count >= 2:
+                    llm_payload["orchestrator_hint"] = (
+                        f"Tool '{fn}' has already returned PASS {consecutive_pass_count} times consecutively. "
+                        "Do not repeat this step; advance to the next required workflow step or provide your final summary."
+                    )
+
+                out_str = json.dumps(llm_payload, ensure_ascii=False, separators=(",", ":"))
+                out_tok = estimate_text_tokens(out_str)["est_tokens_conservative"]
+                rolling_tokens += out_tok
+                status_str = str(out.get("status") or out.get("verdict") or out.get("final_status") or ("OK" if ok else "ERROR"))
+                _append_trace(
+                    {
+                        "event": "tool_call",
+                        "round": r_idx,
+                        "tool": fn,
+                        "arguments": _sanitize_and_truncate_arg(parsed_args if parse_err is None else raw_args, workspace_root=work_dir),
+                        "ok": ok,
+                        "status": status_str,
+                        "response_chars": len(out_str),
+                        "response_tokens_est": out_tok,
+                        "cumulative_input_tokens_est": rolling_tokens,
+                        "elapsed_s": round(t_tool_dt, 4),
+                    }
+                )
                 tool_outputs.append({"tool": fn, "ok": ok, "output": out})
-                messages.append({"role": "tool", "tool_call_id": tc.get("id", f"call_{r_idx}"), "content": out_str})
+                messages.append({"role": "tool", "tool_call_id": tc.get("id", f"call_{r_idx}_{tc_idx}"), "content": out_str})
                 ledger.record_decision(
-                    decision_point="FINAL_SIGN_OFF" if fn == "generate_firmware_calibration" else "TOPOLOGY_SELECTION",
+                    decision_point=_decision_point_for_tool(fn),
                     candidates=[fn, "skip_tool"],
                     selected=fn,
                     rationale=f"Model invoked {fn} during live orchestration round {r_idx}.",
                     evidence_refs=[f"trace.jsonl#round_{r_idx}_{fn}"],
-                    verification_status="PASS" if ok else "REJECTED",
+                    verification_status="PASS" if tool_passed else "REJECTED",
                     verifier_tool=fn,
+                    observed_metrics={"tool_ok": ok, "status": status_str},
                 )
+
+        if not final_message:
+            executed_seq = ", ".join(x["tool"] for x in tool_outputs) if tool_outputs else "none"
+            final_message = (
+                f"[MAX_TOOL_ROUNDS_REACHED] Stopped after {guard.rounds_used}/{max_tool_rounds} "
+                f"live tool rounds (tools: {executed_seq})."
+            )
+        if not ledger.load_entries():
+            ledger.record_decision(
+                decision_point="FINAL_SIGN_OFF",
+                candidates=["MAX_TOOL_ROUNDS_EXHAUSTED", "INVOKE_MCP_TOOL"],
+                selected="MAX_TOOL_ROUNDS_EXHAUSTED",
+                rationale=f"Live run exited after {guard.rounds_used} rounds without prior ledger entries.",
+                evidence_refs=["trace.jsonl#run_end"],
+                verification_status="REJECTED",
+                verifier_tool="live_orchestrator_guard",
+                observed_summary=final_message[:240],
+            )
     else:
         if mode == "replay":
             if replay_cassette_path is None or not Path(replay_cassette_path).exists():
@@ -718,6 +1000,7 @@ def run_agent_task(
         "memory_mode": memory_mode,
         "rounds_used": guard.rounds_used,
         "cumulative_input_tokens_est": rolling_tokens,
+        "server_token_usage": server_token_usage,
         "stopped_for_clarification": stopped_for_clarification,
         "clarification_questions": clarification_questions,
         "final_message": final_message,
